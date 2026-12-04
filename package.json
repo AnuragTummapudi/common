@@ -1,0 +1,20 @@
+{
+  "name": "common",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Common — the credit union for AI agents",
+  "workspaces": [
+    "services",
+    "web"
+  ],
+  "scripts": {
+    "services:install": "npm --workspace services install",
+    "services:build": "npm --workspace services run build",
+    "services:demo": "npm --workspace services run demo",
+    "web:install": "npm --workspace web install",
+    "web:dev": "npm --workspace web run dev",
+    "web:build": "npm --workspace web run build",
+    "contracts:test": "cd contracts && forge test",
+    "contracts:build": "cd contracts && forge build"
+  }
+}
