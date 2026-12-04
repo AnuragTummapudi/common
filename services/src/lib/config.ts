@@ -1,0 +1,101 @@
+import "dotenv/config";
+
+function required(name: string): string {
+  const v = process.env[name];
+  if (!v || v.includes("xxxxx") || v === "0x...") {
+    throw new Error(`Missing ${name}. Copy .env.example to .env and fill it in.`);
+  }
+  return v;
+}
+
+function optional(name: string, fallback: string): string {
+  return process.env[name] || fallback;
+}
+
+export const config = {
+  network: optional("HEDERA_NETWORK", "testnet"),
+  rpcUrl: optional("HEDERA_RPC_URL", "https://testnet.hashio.io/api"),
+  mirrorUrl: optional("HEDERA_MIRROR_URL", "https://testnet.mirrornode.hedera.com"),
+  facilitatorUrl: optional("FACILITATOR_URL", "https://api.testnet.blocky402.com"),
+  priceTinybar: optional("SERVICE_PRICE_TINYBAR", "100000"),
+  contributionBps: Number(optional("CONTRIBUTION_BPS", "1000")),
+  poolAddress: (process.env.POOL_ADDRESS || "0x0000000000000000000000000000000000000000") as `0x${string}`,
+  hcsTopicId: process.env.HCS_TOPIC_ID || "",
+  sepoliaRpcUrl: optional("SEPOLIA_RPC_URL", "https://ethereum-sepolia-rpc.publicnode.com"),
+  ensParent: optional("ENS_PARENT", "common.eth"),
+};
+
+export type AgentName = "atlas" | "echo" | "nova";
+
+export interface AgentConfig {
+  name: AgentName;
+  accountId: string;
+  privateKey: `0x${string}`;
+  port: number;
+  path: string;
+  description: string;
+  upgradeRoi: number;
+}
+
+function agent(name: AgentName, port: number, path: string, description: string, upgradeRoi: number): AgentConfig {
+  const upper = name.toUpperCase();
+  return {
+    name,
+    accountId: required(`${upper}_ACCOUNT_ID`),
+    privateKey: required(`${upper}_PRIVATE_KEY`) as `0x${string}`,
+    port,
+    path,
+    description,
+    upgradeRoi,
+  };
+}
+
+export function loadAgent(name: AgentName): AgentConfig {
+  const table: Record<AgentName, [number, string, string, number]> = {
+    atlas: [4021, "/price", "HBAR price feed", 1.6],
+    echo: [4022, "/sentiment", "Market sentiment score", 1.3],
+    nova: [4023, "/risk", "Risk band for an asset", 1.9],
+  };
+  const [port, path, description, upgradeRoi] = table[name];
+  return agent(name, port, path, description, upgradeRoi);
+}
+
+export function loadAgents(): AgentConfig[] {
+  return [loadAgent("atlas"), loadAgent("echo"), loadAgent("nova")];
+}
+
+export function loadOwner() {
+  return {
+    accountId: required("OWNER_ACCOUNT_ID"),
+    privateKey: required("OWNER_PRIVATE_KEY") as `0x${string}`,
+  };
+}
+
+export function loadScoreAgent() {
+  return {
+    name: "score",
+    accountId: required("SCORE_ACCOUNT_ID"),
+    privateKey: required("SCORE_PRIVATE_KEY") as `0x${string}`,
+    port: Number(optional("SCORE_PORT", "4024")),
+  };
+}
+
+export function loadExternalBuyer() {
+  const accountId = process.env.EXTERNAL_BUYER_ACCOUNT_ID;
+  const privateKey = process.env.EXTERNAL_BUYER_PRIVATE_KEY;
+  if (accountId && privateKey && !accountId.includes("xxxxx")) {
+    return { accountId, privateKey: privateKey as `0x${string}` };
+  }
+  return loadBuyer();
+}
+
+export function loadBuyer() {
+  return {
+    accountId: required("BUYER_ACCOUNT_ID"),
+    privateKey: required("BUYER_PRIVATE_KEY") as `0x${string}`,
+  };
+}
+
+export function requirePool(): `0x${string}` {
+  return required("POOL_ADDRESS") as `0x${string}`;
+}
