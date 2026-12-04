@@ -1,0 +1,46 @@
+import express from "express";
+import { config, loadScoreAgent } from "./lib/config.js";
+import { makePaymentMiddleware } from "./lib/x402.js";
+import { computeScore, signScore } from "./lib/score.js";
+import { recordLedger } from "./lib/ledger.js";
+
+const agent = loadScoreAgent();
+const app = express();
+const price = BigInt(config.priceTinybar);
+
+let revenueTinybar = 0n;
+let sales = 0;
+
+app.use(makePaymentMiddleware(agent.accountId, "/score", "Signed credit score for an AI agent"));
+
+app.get("/score", async (req, res) => {
+  const address = String(req.query.address || "");
+  if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
+    res.status(400).json({ error: "address query param required" });
+    return;
+  }
+
+  try {
+    const report = await computeScore(address as `0x${string}`);
+    const { issuer, signature } = await signScore(report, agent.privateKey);
+    revenueTinybar += price;
+    sales += 1;
+    await recordLedger(agent.accountId, agent.privateKey, {
+      kind: "revenue",
+      agent: "score",
+      amountTinybar: price,
+      memo: `score:${address}`,
+    });
+    res.json({ ...report, issuer, signature, domain: "CommonScore/1" });
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+  }
+});
+
+app.get("/stats", (_req, res) => {
+  res.json({ agent: "score", revenueTinybar: revenueTinybar.toString(), sales });
+});
+
+app.listen(agent.port, () => {
+  console.log(`score listening on http://localhost:${agent.port}/score`);
+});
