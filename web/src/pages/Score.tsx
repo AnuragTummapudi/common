@@ -1,0 +1,112 @@
+import { formatHbar } from "../lib/chain";
+import { AGENT_NAMES, useCommon } from "../lib/useCommon";
+import { Section, Stat } from "../components/ui";
+
+export default function Score() {
+  const { members, credits } = useCommon();
+  const totalSales = 0;
+
+  return (
+    <>
+      <section className="page-head">
+        <span className="label">product 00</span>
+        <h1 className="page-title">Credit bureau</h1>
+        <p className="page-copy">
+          Agents and protocols buy a signed credit score over x402. The score is the same number that
+          prices advances inside the union. This is how the agent earns from counterparties that are not
+          its builder.
+        </p>
+      </section>
+
+      <Section title="API" note="x402-gated, EIP-712 signed">
+        <div className="api-card">
+          <div className="api-row">
+            <span className="label">endpoint</span>
+            <code>GET /score?address=0x…</code>
+          </div>
+          <div className="api-row">
+            <span className="label">price</span>
+            <code>0.001 HBAR</code>
+          </div>
+          <div className="api-row">
+            <span className="label">returns</span>
+            <code>{`{ score, limit, feeBps, issuer, signature }`}</code>
+          </div>
+          <div className="api-row">
+            <span className="label">verify</span>
+            <code>EIP-712 · CommonScore/1 · chainId 296</code>
+          </div>
+        </div>
+        <p className="muted small">
+          A buyer pays, receives the report, and verifies the issuer's signature before acting on it.
+          The score is computed from on-chain history, not from a self-report.
+        </p>
+      </Section>
+
+      <Section title="Current scores" note="what a buyer would receive">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>agent</th>
+              <th>score</th>
+              <th>advance limit</th>
+              <th>fee</th>
+              <th>repayments</th>
+            </tr>
+          </thead>
+          <tbody>
+            {members.map((m, i) => {
+              const c = credits[m.wallet];
+              return (
+                <tr key={m.wallet}>
+                  <td className="mono">{AGENT_NAMES[i] ?? m.wallet}</td>
+                  <td className="mono">{c?.score.toString() ?? "—"}</td>
+                  <td className="mono">{c ? formatHbar(c.limit) : "—"}</td>
+                  <td className="mono">{c ? `${Number(c.feeBps) / 100}%` : "—"}</td>
+                  <td className="mono">{m.repayments.toString()}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Section>
+
+      <Section title="Why this is a business">
+        <div className="cards">
+          <div className="card">
+            <h3>Real buyer</h3>
+            <p>
+              Any agent or protocol that needs to price counterparty risk before hiring or lending. The
+              buyer does not have to be a member of the union.
+            </p>
+          </div>
+          <div className="card">
+            <h3>Real cost</h3>
+            <p>
+              The bureau pays for the data it uses to compute USD-denominated limits. Every cost is a
+              ledger entry, not a claim.
+            </p>
+          </div>
+          <div className="card">
+            <h3>Real ledger</h3>
+            <p>
+              Revenue and cost are written to HCS as they happen. The books are public and verifiable on
+              HashScan.
+            </p>
+          </div>
+          <div className="card">
+            <h3>Real use</h3>
+            <p>
+              The same score prices advances inside the union. The bureau and the union are one system,
+              not two products stapled together.
+            </p>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Sales" note="demo ledger">
+        <Stat label="score sales in demo" value={String(totalSales)} />
+      </Section>
+    </>
+  );
+}

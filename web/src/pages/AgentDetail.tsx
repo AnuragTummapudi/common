@@ -1,0 +1,110 @@
+import { Link, useParams } from "react-router-dom";
+import { formatHbar, shortAddress } from "../lib/chain";
+import { AGENT_NAMES, useCommon } from "../lib/useCommon";
+import { LogList, ScoreMeter, Section, Stat } from "../components/ui";
+
+export default function AgentDetail() {
+  const { name } = useParams();
+  const { members, credits, ens, audit } = useCommon();
+  const idx = AGENT_NAMES.indexOf((name ?? "") as (typeof AGENT_NAMES)[number]);
+
+  if (idx < 0) {
+    return (
+      <Section title="Agent not found">
+        <p className="muted">
+          No agent named {name}. <Link to="/agents" className="link">Back to directory</Link>
+        </p>
+      </Section>
+    );
+  }
+
+  const member = members[idx];
+  const credit = member ? credits[member.wallet] : undefined;
+  const profile = ens[AGENT_NAMES[idx]];
+  const agentAudit = audit.filter((e) => e.agent === AGENT_NAMES[idx]);
+
+  if (!member) {
+    return (
+      <Section title={AGENT_NAMES[idx]}>
+        <p className="muted">This agent has not joined the pool yet.</p>
+      </Section>
+    );
+  }
+
+  return (
+    <>
+      <section className="profile-head">
+        <div>
+          <span className="label">agent passport</span>
+          <h1 className="profile-name">{AGENT_NAMES[idx]}</h1>
+          <p className="ens">{profile?.name ?? `${AGENT_NAMES[idx]}.common.eth`}</p>
+          <p className="wallet">{shortAddress(member.wallet)}</p>
+        </div>
+        <div className="profile-score">{credit ? <ScoreMeter score={credit.score} /> : null}</div>
+      </section>
+
+      <Section title="Position">
+        <div className="stat-grid">
+          <Stat label="contributed" value={formatHbar(member.contributed)} unit="HBAR" />
+          <Stat label="received" value={formatHbar(member.received)} unit="HBAR" />
+          <Stat label="repayments" value={member.repayments.toString()} />
+          <Stat label="advances" value={member.advancesTaken.toString()} />
+          <Stat label="current bid" value={`${Number(member.bid) / 100}%`} />
+          <Stat label="status" value={member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"} />
+        </div>
+      </Section>
+
+      <Section title="Credit line" note="priced by the on-chain score">
+        <div className="stat-grid">
+          <Stat label="limit" value={credit ? formatHbar(credit.limit) : "—"} unit="HBAR" />
+          <Stat label="fee" value={credit ? `${Number(credit.feeBps) / 100}%` : "—"} />
+          <Stat
+            label="open advance"
+            value={credit?.active ? formatHbar(credit.principal) : "none"}
+            unit={credit?.active ? "HBAR" : undefined}
+          />
+          <Stat
+            label="repaid"
+            value={credit ? formatHbar(credit.repaid) : "—"}
+            unit="HBAR"
+          />
+        </div>
+      </Section>
+
+      <Section title="ENS records" note="ENSIP-26, resolved live on Sepolia">
+        <table className="table">
+          <tbody>
+            <tr>
+              <td className="mono muted">agent-context</td>
+              <td className="mono">{profile?.context ?? "not set"}</td>
+            </tr>
+            <tr>
+              <td className="mono muted">agent-endpoint[web]</td>
+              <td className="mono">{profile?.endpoint ?? "not set"}</td>
+            </tr>
+            <tr>
+              <td className="mono muted">common.score</td>
+              <td className="mono">{profile?.score ?? "not set"}</td>
+            </tr>
+            <tr>
+              <td className="mono muted">common.contributed</td>
+              <td className="mono">{profile?.contributed ?? "not set"}</td>
+            </tr>
+            <tr>
+              <td className="mono muted">common.received</td>
+              <td className="mono">{profile?.received ?? "not set"}</td>
+            </tr>
+            <tr>
+              <td className="mono muted">common.model</td>
+              <td className="mono">{profile?.model ?? "not set"}</td>
+            </tr>
+          </tbody>
+        </table>
+      </Section>
+
+      <Section title="History" note={`${agentAudit.length} events`}>
+        <LogList entries={agentAudit} />
+      </Section>
+    </>
+  );
+}

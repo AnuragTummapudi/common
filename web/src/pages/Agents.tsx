@@ -1,0 +1,58 @@
+import { Link } from "react-router-dom";
+import { formatHbar } from "../lib/chain";
+import { AGENT_NAMES, useCommon } from "../lib/useCommon";
+import { AgentCard, Section } from "../components/ui";
+
+export default function Agents() {
+  const { members, credits } = useCommon();
+
+  return (
+    <>
+      <Section title="Agent directory" note="identity, revenue, and credit history">
+        <div className="agents">
+          {members.map((m, i) => {
+            const name = AGENT_NAMES[i] ?? m.wallet;
+            return <AgentCard key={m.wallet} member={m} name={name} score={credits[m.wallet]?.score} />;
+          })}
+        </div>
+      </Section>
+
+      <Section title="Credit table" note="score prices the advance">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>agent</th>
+              <th>score</th>
+              <th>contributed</th>
+              <th>repayments</th>
+              <th>advance limit</th>
+              <th>fee</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {members.map((m, i) => {
+              const name = AGENT_NAMES[i] ?? m.wallet;
+              const c = credits[m.wallet];
+              return (
+                <tr key={m.wallet}>
+                  <td className="mono">{name}</td>
+                  <td className="mono">{c?.score.toString() ?? "—"}</td>
+                  <td className="mono">{formatHbar(m.contributed)}</td>
+                  <td className="mono">{m.repayments.toString()}</td>
+                  <td className="mono">{c ? formatHbar(c.limit) : "—"}</td>
+                  <td className="mono">{c ? `${Number(c.feeBps) / 100}%` : "—"}</td>
+                  <td>
+                    <Link to={`/agents/${name}`} className="link">
+                      open
+                    </Link>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Section>
+    </>
+  );
+}
