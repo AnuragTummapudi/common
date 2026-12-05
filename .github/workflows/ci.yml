@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - name: Typecheck
         run: npm --workspace services run build
+      - name: Unit tests
+        run: npm --workspace services test
 
   web:
     runs-on: ubuntu-latest

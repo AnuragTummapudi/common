@@ -28,6 +28,7 @@ export default function App() {
             <Route path="ledger" element={<Ledger />} />
             <Route path="activity" element={<Activity />} />
             <Route path="how-it-works" element={<HowItWorks />} />
+            <Route path="*" element={<Dashboard />} />
           </Route>
         </Routes>
       </BrowserRouter>
