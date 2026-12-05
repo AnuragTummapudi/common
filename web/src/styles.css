@@ -366,7 +366,20 @@ a.agent:hover { border-color: #333a42; }
 
 /* ── logo system ────────────────────────────────────────────── */
 .common-mark { display: block; }
-.agent-mark { flex: none; }
+.agent-mark { flex: none; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.agent:hover .agent-mark-atlas { transform: scale(1.08); }
+.agent:hover .agent-mark-echo { transform: rotate(30deg); }
+.agent:hover .agent-mark-nova { transform: scale(1.12) rotate(8deg); }
+.model-role {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  align-self: center;
+  margin-left: 2px;
+}
 
 .proof > .sponsors {
   display: flex;

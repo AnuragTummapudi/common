@@ -4,6 +4,12 @@ const AGENT_COLORS: Record<string, string> = {
   nova: "#7cc7ff",
 };
 
+export const AGENT_ROLES: Record<string, string> = {
+  atlas: "reasoning",
+  echo: "retrieval",
+  nova: "synthesis",
+};
+
 export function CommonMark({ size = 22 }: { size?: number }) {
   return (
     <svg
@@ -28,6 +34,11 @@ export function CommonMark({ size = 22 }: { size?: number }) {
   );
 }
 
+/**
+ * Agent marks are original glyphs in the visual language of frontier-model
+ * logos: a node graph, an orbit, and a generative spark. They are not copies
+ * of any provider's trademark.
+ */
 export function AgentMark({ name, size = 18 }: { name: string; size?: number }) {
   const color = AGENT_COLORS[name] ?? "#8a8f98";
   const common = {
@@ -36,26 +47,51 @@ export function AgentMark({ name, size = 18 }: { name: string; size?: number }) 
     viewBox: "0 0 18 18",
     fill: "none",
     "aria-hidden": true as const,
-    className: "agent-mark",
+    className: `agent-mark agent-mark-${name}`,
   };
 
   if (name === "atlas") {
+    // A hidden layer: five nodes, four edges.
     return (
       <svg {...common}>
-        <path d="M9 2 L16 15.5 H2 Z" fill={color} />
+        <g stroke={color} strokeWidth="1.1" strokeLinecap="round" opacity="0.5">
+          <path d="M9 9 3.6 3.6M9 9l5.4-5.4M9 9l-5.4 5.4M9 9l5.4 5.4" />
+        </g>
+        <circle cx="9" cy="9" r="2.1" fill={color} />
+        <circle cx="3.6" cy="3.6" r="1.35" fill={color} />
+        <circle cx="14.4" cy="3.6" r="1.35" fill={color} />
+        <circle cx="3.6" cy="14.4" r="1.35" fill={color} />
+        <circle cx="14.4" cy="14.4" r="1.35" fill={color} />
       </svg>
     );
   }
+
   if (name === "echo") {
+    // An orbit: a core with a satellite on the ring.
     return (
       <svg {...common}>
-        <circle cx="9" cy="9" r="6.5" stroke={color} strokeWidth="2.5" />
+        <ellipse
+          cx="9"
+          cy="9"
+          rx="7"
+          ry="3.1"
+          transform="rotate(-32 9 9)"
+          stroke={color}
+          strokeWidth="1.5"
+        />
+        <circle cx="9" cy="9" r="1.9" fill={color} />
+        <circle cx="14.9" cy="5.3" r="1.3" fill={color} />
       </svg>
     );
   }
+
+  // A generative spark: four concave points.
   return (
     <svg {...common}>
-      <path d="M9 1.5 L15.5 5.25 V12.75 L9 16.5 L2.5 12.75 V5.25 Z" stroke={color} strokeWidth="2" />
+      <path
+        d="M9 1.1c.7 4.5 3.4 7.2 7.9 7.9-4.5.7-7.2 3.4-7.9 7.9-.7-4.5-3.4-7.2-7.9-7.9 4.5-.7 7.2-3.4 7.9-7.9Z"
+        fill={color}
+      />
     </svg>
   );
 }

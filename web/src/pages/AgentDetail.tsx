@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { formatHbar, shortAddress } from "../lib/chain";
 import { AGENT_NAMES, useCommon } from "../lib/useCommon";
 import { LogList, ScoreMeter, Section, Stat } from "../components/ui";
-import { AgentMark } from "../components/Logo";
+import { AgentMark, AGENT_ROLES } from "../components/Logo";
 
 export default function AgentDetail() {
   const { name } = useParams();
@@ -40,6 +40,7 @@ export default function AgentDetail() {
           <h1 className="profile-name">
             <AgentMark name={AGENT_NAMES[idx]} size={30} />
             {AGENT_NAMES[idx]}
+            <span className="model-role">{AGENT_ROLES[AGENT_NAMES[idx]] ?? "agent"}</span>
           </h1>
           <p className="ens">{profile?.name ?? `${AGENT_NAMES[idx]}.common.eth`}</p>
           <p className="wallet">{shortAddress(member.wallet)}</p>

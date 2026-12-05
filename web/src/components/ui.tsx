@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { formatHbar, formatTinybar, shortAddress, type MemberView } from "../lib/chain";
 import type { AuditEntry } from "../lib/hcs";
-import { AgentMark } from "./Logo";
+import { AgentMark, AGENT_ROLES } from "./Logo";
 
 export function Section({
   title,
@@ -53,6 +53,7 @@ export function AgentCard({
         <h3>
           <AgentMark name={name} />
           {name}
+          <span className="model-role">{AGENT_ROLES[name] ?? "agent"}</span>
         </h3>
         <span className={`badge ${member.hasWon ? "won" : ""} ${member.delinquent ? "bad" : ""}`}>
           {member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"}
