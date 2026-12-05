@@ -2,6 +2,20 @@
 
 Adversarial review of the mechanism, the code, and the pitch. Written as if a hostile judge and a hostile borrower were in the room.
 
+## 0. Implemented since this review
+
+| Fix | Where |
+|---|---|
+| Commit–reveal auction | `CommonPool.commitBid` / `revealBid`; bids are sealed until reveal |
+| Membership stake + cap | `join{value}` requires 0.01 HBAR; `MAX_MEMBERS = 50` |
+| Stake as collateral | `slash` forfeits the stake and half the contribution |
+| Zero-bid bug | `closeAuction` tracks bid existence via `bidAt` |
+| Overdue advance | −150 score and bidding blocked |
+| Score idempotency | `Idempotency-Key` header on the score API |
+| Invariant tests | `CommonPool.invariants.t.sol` (stake solvency, score bounds, pot backing) |
+
+Still open: Sybil resistance beyond a stake, collateral beyond the stake, score signer rotation, relayer request IDs, HTS/USDC, pause/upgradeability.
+
 ## 1. Attack scenarios
 
 | # | Attack | Impact | Current defence | Recommended fix | Severity |
@@ -100,7 +114,7 @@ Commit–reveal auctions, membership stake, collateral, HTS/USDC, ERC-8004 ident
 | Web | Production build | No component or accessibility tests |
 | Integration | Manual demo script | No end-to-end CI against testnet |
 
-## 5. What 48 more hours would buy
+## 5. What is still open
 
 1. Commit–reveal auction with a test suite.
 2. Membership stake and a cap on members.

@@ -11,6 +11,10 @@ A candid audit of what is strong, what is weak, and what to improve next. Writte
 - **The committee is enforced.** Bloxchain rejects both a pre-policy transfer and a non-allowlisted token.
 - **27 contract tests**, including fuzz tests for the payout invariant and score bounds.
 
+## 1.1 Status update
+
+Implemented after this review: commit–reveal auction, membership stake and cap, stake as collateral, the zero-bid fix, the overdue-advance penalty, score idempotency, and a stateful invariant suite. The audit below is the original assessment; the open items are still open.
+
 ## 2. Contract audit
 
 | Area | Finding | Severity | Status |
