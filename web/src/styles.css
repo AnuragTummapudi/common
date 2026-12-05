@@ -116,7 +116,7 @@ body {
 }
 .agent.winner { border-color: var(--accent-dim); }
 .agent-top { display: flex; align-items: center; justify-content: space-between; }
-.agent h3 { margin: 0; font-size: 18px; text-transform: capitalize; }
+.agent h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; text-transform: capitalize; }
 .badge {
   font-family: var(--mono);
   font-size: 10px;
@@ -135,8 +135,8 @@ body {
 .wallet { font-family: var(--mono); font-size: 11px; color: var(--muted); margin: 0; }
 
 .bids { display: flex; flex-direction: column; gap: 12px; }
-.bid-row { display: grid; grid-template-columns: 80px 1fr 60px; align-items: center; gap: 14px; }
-.bid-name { font-family: var(--mono); font-size: 12px; text-transform: capitalize; }
+.bid-row { display: grid; grid-template-columns: 96px 1fr 60px; align-items: center; gap: 14px; }
+.bid-name { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 12px; text-transform: capitalize; }
 .bar { height: 8px; background: #171a1e; border: 1px solid var(--line); }
 .fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
 .bid-value { font-family: var(--mono); font-size: 12px; text-align: right; }
@@ -303,7 +303,7 @@ a.agent:hover { border-color: #333a42; }
 
 /* ── agent profile ──────────────────────────────────────────── */
 .profile-head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 48px 0 32px; border-bottom: 1px solid var(--line); align-items: end; }
-.profile-name { font-size: clamp(40px, 7vw, 72px); letter-spacing: -0.04em; margin: 8px 0; text-transform: capitalize; }
+.profile-name { display: flex; align-items: center; gap: 14px; font-size: clamp(40px, 7vw, 72px); letter-spacing: -0.04em; margin: 8px 0; text-transform: capitalize; }
 .profile-score { display: flex; justify-content: flex-end; }
 .score { width: 100%; max-width: 360px; }
 .score-head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -363,3 +363,30 @@ a.agent:hover { border-color: #333a42; }
 }
 .verify-actions { display: flex; align-items: center; gap: 14px; }
 .verify-actions .btn { cursor: pointer; }
+
+/* ── logo system ────────────────────────────────────────────── */
+.common-mark { display: block; }
+.agent-mark { flex: none; }
+
+.proof > .sponsors {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding-right: 24px;
+  border-right: 1px solid var(--line);
+}
+.sponsor {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+  border-radius: 999px;
+}
+.sponsor:hover { color: var(--text); border-color: var(--accent-dim); }
+@media (max-width: 820px) {
+  .proof > .sponsors { border-right: none; padding-right: 0; width: 100%; }
+}

@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { isConfigured, poolAddress, topicId } from "../lib/chain";
 import { useCommon } from "../lib/useCommon";
+import { CommonMark, SponsorStrip } from "./Logo";
 
 const NAV = [
   { to: "/", label: "Pool", end: true },
@@ -21,7 +22,9 @@ export default function Layout() {
     <div className="shell">
       <header className="top">
         <NavLink to="/" className="brand">
-          <span className="mark">◍</span>
+          <span className="mark">
+            <CommonMark />
+          </span>
           <span className="wordmark">COMMON</span>
         </NavLink>
         <p className="tagline">The credit layer for AI agents.</p>
@@ -55,6 +58,7 @@ export default function Layout() {
       </main>
 
       <footer className="proof">
+        <SponsorStrip />
         <div>
           <span className="label">contract</span>
           <a href={`https://hashscan.io/testnet/contract/${poolAddress}`} target="_blank" rel="noreferrer">

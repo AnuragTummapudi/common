@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { formatHbar, formatTinybar, shortAddress, type MemberView } from "../lib/chain";
 import type { AuditEntry } from "../lib/hcs";
+import { AgentMark } from "./Logo";
 
 export function Section({
   title,
@@ -49,7 +50,10 @@ export function AgentCard({
   return (
     <Link to={`/agents/${name}`} className={`agent ${isWinner ? "winner" : ""}`}>
       <div className="agent-top">
-        <h3>{name}</h3>
+        <h3>
+          <AgentMark name={name} />
+          {name}
+        </h3>
         <span className={`badge ${member.hasWon ? "won" : ""} ${member.delinquent ? "bad" : ""}`}>
           {member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"}
         </span>
@@ -80,7 +84,10 @@ export function BidBar({ name, bid, max }: { name: string; bid: bigint; max: big
   const pct = max > 0n ? Number((bid * 100n) / max) : 0;
   return (
     <div className="bid-row">
-      <span className="bid-name">{name}</span>
+      <span className="bid-name">
+        <AgentMark name={name} size={14} />
+        {name}
+      </span>
       <div className="bar">
         <div className="fill" style={{ width: `${pct}%` }} />
       </div>
