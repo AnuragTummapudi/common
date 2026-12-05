@@ -9,18 +9,20 @@ export function poolAddress() {
 
 export async function readPool() {
   const address = poolAddress();
-  const [pot, round, auctionOpen, auctionEndsAt, winner, discountBps, payout, memberCount] =
+  const [pot, round, auctionOpen, commitEndsAt, revealEndsAt, auctionEndsAt, winner, discountBps, payout, memberCount] =
     await Promise.all([
       publicClient.readContract({ address, abi: poolAbi, functionName: "pot" }),
       publicClient.readContract({ address, abi: poolAbi, functionName: "round" }),
       publicClient.readContract({ address, abi: poolAbi, functionName: "auctionOpen" }),
+      publicClient.readContract({ address, abi: poolAbi, functionName: "commitEndsAt" }),
+      publicClient.readContract({ address, abi: poolAbi, functionName: "revealEndsAt" }),
       publicClient.readContract({ address, abi: poolAbi, functionName: "auctionEndsAt" }),
       publicClient.readContract({ address, abi: poolAbi, functionName: "winner" }),
       publicClient.readContract({ address, abi: poolAbi, functionName: "discountBps" }),
       publicClient.readContract({ address, abi: poolAbi, functionName: "payout" }),
       publicClient.readContract({ address, abi: poolAbi, functionName: "memberCount" }),
     ]);
-  return { pot, round, auctionOpen, auctionEndsAt, winner, discountBps, payout, memberCount };
+  return { pot, round, auctionOpen, commitEndsAt, revealEndsAt, auctionEndsAt, winner, discountBps, payout, memberCount };
 }
 
 export async function readMembers() {
@@ -38,12 +40,23 @@ export async function readMembers() {
   );
 }
 
-export async function join(privateKey: `0x${string}`) {
+export async function join(privateKey: `0x${string}`, stake: bigint) {
   const { client, account } = walletFor(privateKey);
   return client.writeContract({
     address: poolAddress(),
     abi: poolAbi,
     functionName: "join",
+    value: stake,
+    account,
+  });
+}
+
+export async function leave(privateKey: `0x${string}`) {
+  const { client, account } = walletFor(privateKey);
+  return client.writeContract({
+    address: poolAddress(),
+    abi: poolAbi,
+    functionName: "leave",
     account,
   });
 }
@@ -59,14 +72,50 @@ export async function contribute(privateKey: `0x${string}`, tinybar: bigint) {
   });
 }
 
-export async function bid(privateKey: `0x${string}`, discountBps: number) {
+export async function commitBid(privateKey: `0x${string}`, commitment: `0x${string}`) {
   const { client, account } = walletFor(privateKey);
   return client.writeContract({
     address: poolAddress(),
     abi: poolAbi,
-    functionName: "bid",
-    args: [BigInt(discountBps)],
+    functionName: "commitBid",
+    args: [commitment],
     account,
+  });
+}
+
+export async function revealBid(privateKey: `0x${string}`, discountBps: number, salt: `0x${string}`) {
+  const { client, account } = walletFor(privateKey);
+  return client.writeContract({
+    address: poolAddress(),
+    abi: poolAbi,
+    functionName: "revealBid",
+    args: [BigInt(discountBps), salt],
+    account,
+  });
+}
+
+export async function commitDuration() {
+  return publicClient.readContract({
+    address: poolAddress(),
+    abi: poolAbi,
+    functionName: "commitDuration",
+  });
+}
+
+export async function revealDuration() {
+  return publicClient.readContract({
+    address: poolAddress(),
+    abi: poolAbi,
+    functionName: "revealDuration",
+  });
+}
+
+export async function stakeOf(wallet: `0x${string}`) {
+  return publicClient.readContract({
+    address: poolAddress(),
+    abi: poolAbi,
+    functionName: "stakeOf",
+    args: [wallet],
   });
 }
 

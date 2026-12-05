@@ -29,6 +29,8 @@ export const poolAbi = parseAbi([
   "function pot() view returns (uint256)",
   "function round() view returns (uint256)",
   "function auctionOpen() view returns (bool)",
+  "function commitEndsAt() view returns (uint256)",
+  "function revealEndsAt() view returns (uint256)",
   "function auctionEndsAt() view returns (uint256)",
   "function winner() view returns (address)",
   "function discountBps() view returns (uint256)",
@@ -37,6 +39,8 @@ export const poolAbi = parseAbi([
   "function getMembers() view returns (address[])",
   "function getMember(address) view returns (bool active, uint256 contributed, uint256 received, uint256 repayments, uint256 advancesTaken, bool hasWon, bool delinquent)",
   "function getBid(address) view returns (uint256)",
+  "function stakeOf(address) view returns (uint256)",
+  "function totalStakes() view returns (uint256)",
   "function creditScore(address) view returns (uint256)",
   "function maxAdvance(address) view returns (uint256)",
   "function advanceFeeBps(address) view returns (uint256)",
@@ -53,6 +57,7 @@ export interface MemberView {
   hasWon: boolean;
   delinquent: boolean;
   bid: bigint;
+  stake: bigint;
 }
 
 export interface CreditView {
@@ -70,6 +75,8 @@ export interface PoolView {
   pot: bigint;
   round: bigint;
   auctionOpen: boolean;
+  commitEndsAt: bigint;
+  revealEndsAt: bigint;
   auctionEndsAt: bigint;
   winner: `0x${string}`;
   discountBps: bigint;
@@ -79,18 +86,20 @@ export interface PoolView {
 
 export async function loadPool(): Promise<PoolView> {
   if (!isConfigured) return demoPool();
-  const [pot, round, auctionOpen, auctionEndsAt, winner, discountBps, payout, memberCount] =
+  const [pot, round, auctionOpen, commitEndsAt, revealEndsAt, auctionEndsAt, winner, discountBps, payout, memberCount] =
     await Promise.all([
       hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "pot" }),
       hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "round" }),
       hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "auctionOpen" }),
+      hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "commitEndsAt" }),
+      hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "revealEndsAt" }),
       hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "auctionEndsAt" }),
       hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "winner" }),
       hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "discountBps" }),
       hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "payout" }),
       hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "memberCount" }),
     ]);
-  return { pot, round, auctionOpen, auctionEndsAt, winner, discountBps, payout, memberCount };
+  return { pot, round, auctionOpen, commitEndsAt, revealEndsAt, auctionEndsAt, winner, discountBps, payout, memberCount };
 }
 
 export async function loadMembers(): Promise<MemberView[]> {
@@ -102,12 +111,13 @@ export async function loadMembers(): Promise<MemberView[]> {
   });
   return Promise.all(
     members.map(async (wallet) => {
-      const [member, bid] = await Promise.all([
+      const [member, bid, stake] = await Promise.all([
         hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "getMember", args: [wallet] }),
         hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "getBid", args: [wallet] }),
+        hederaClient.readContract({ address: poolAddress, abi: poolAbi, functionName: "stakeOf", args: [wallet] }),
       ]);
       const [active, contributed, received, repayments, advancesTaken, hasWon, delinquent] = member;
-      return { wallet, active, contributed, received, repayments, advancesTaken, hasWon, delinquent, bid };
+      return { wallet, active, contributed, received, repayments, advancesTaken, hasWon, delinquent, bid, stake };
     }),
   );
 }
@@ -160,11 +170,14 @@ function demoCredit(wallet: `0x${string}`): CreditView {
 
 // ── Demo data (used until VITE_POOL_ADDRESS is set) ──────────────
 function demoPool(): PoolView {
+  const now = Math.floor(Date.now() / 1000);
   return {
     pot: 84_200_000_000_000_000n,
     round: 4n,
     auctionOpen: true,
-    auctionEndsAt: BigInt(Math.floor(Date.now() / 1000) + 42),
+    commitEndsAt: BigInt(now + 20),
+    revealEndsAt: BigInt(now + 42),
+    auctionEndsAt: BigInt(now + 42),
     winner: "0x0000000000000000000000000000000000000000",
     discountBps: 0n,
     payout: 0n,
@@ -184,6 +197,7 @@ function demoMembers(): MemberView[] {
       hasWon: false,
       delinquent: false,
       bid: 4800n,
+      stake: 10_000_000_000_000_000n,
     },
     {
       wallet: "0xEC00000000000000000000000000000000000EC0",
@@ -195,6 +209,7 @@ function demoMembers(): MemberView[] {
       hasWon: false,
       delinquent: false,
       bid: 2400n,
+      stake: 10_000_000_000_000_000n,
     },
     {
       wallet: "0x4E0A000000000000000000000000000000004E0A",
@@ -206,6 +221,7 @@ function demoMembers(): MemberView[] {
       hasWon: false,
       delinquent: false,
       bid: 5000n,
+      stake: 10_000_000_000_000_000n,
     },
   ];
 }

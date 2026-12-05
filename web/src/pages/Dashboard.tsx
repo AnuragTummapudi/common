@@ -14,7 +14,7 @@ export default function Dashboard() {
       ? agentNameFor(members, pool.winner)
       : null;
 
-  const remaining = pool?.auctionOpen ? Number(pool.auctionEndsAt) * 1000 - now : 0;
+  const remaining = pool?.auctionOpen ? Number(pool.revealEndsAt) * 1000 - now : 0;
 
   return (
     <>

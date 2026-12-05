@@ -69,7 +69,9 @@ export function AgentCard({
           <dd>{score?.toString() ?? "—"}</dd>
         </div>
       </dl>
-      <p className="wallet">{shortAddress(member.wallet)}</p>
+      <p className="wallet">
+        {shortAddress(member.wallet)} · stake {formatHbar(member.stake)} HBAR
+      </p>
     </Link>
   );
 }

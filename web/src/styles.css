@@ -339,3 +339,12 @@ a.agent:hover { border-color: #333a42; }
   .log li .log-detail { grid-column: 1 / -1; }
   .log-ts { display: none; }
 }
+
+/* ── commit-reveal phases ───────────────────────────────────── */
+.phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.phase { background: var(--panel); border: 1px solid var(--line); padding: 20px; }
+.phase.active { border-color: var(--accent-dim); }
+.phase-num { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.1em; }
+.phase h3 { margin: 8px 0; font-size: 16px; }
+.phase p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+@media (max-width: 820px) { .phases { grid-template-columns: 1fr; } }

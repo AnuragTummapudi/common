@@ -1,11 +1,12 @@
 import { config, loadAgents, loadOwner, type AgentConfig } from "./lib/config.js";
 import { privateKeyToAccount } from "viem/accounts";
+import { encodeAbiParameters, keccak256, toHex } from "viem";
 import { decideBid, decideBorrow, decideRepay } from "./lib/decision.js";
 import {
   advanceFeeBps,
   advanceOf,
-  bid,
   closeAuction,
+  commitBid,
   contribute,
   creditScore,
   maxAdvance,
@@ -13,6 +14,7 @@ import {
   readPool,
   repayAdvance,
   requestAdvance,
+  revealBid,
   withdraw,
 } from "./lib/pool.js";
 import { submitAudit } from "./lib/hcs.js";
@@ -51,14 +53,36 @@ export async function contributeRevenue(agent: AgentConfig): Promise<bigint> {
   return share;
 }
 
-export async function placeBids(agents: AgentConfig[]): Promise<void> {
+function saltFor(agent: AgentConfig, round: bigint): `0x${string}` {
+  return keccak256(toHex(`${agent.name}-${round.toString()}`));
+}
+
+function commitmentFor(agent: AgentConfig, discount: number, salt: `0x${string}`, round: bigint): `0x${string}` {
+  const address = privateKeyToAccount(agent.privateKey).address;
+  return keccak256(
+    encodeAbiParameters(
+      [{ type: "uint256" }, { type: "bytes32" }, { type: "address" }, { type: "uint256" }],
+      [BigInt(discount), salt, address, round],
+    ),
+  );
+}
+
+export async function commitBids(agents: AgentConfig[]): Promise<void> {
   const pool = await readPool();
   if (!pool.auctionOpen) {
-    console.log("[bid] auction not open, skipping");
+    console.log("[commit] auction not open, skipping");
     return;
   }
+  const now = Math.floor(Date.now() / 1000);
+  if (now >= Number(pool.commitEndsAt)) {
+    console.log("[commit] commit window closed");
+    return;
+  }
+
   for (const agent of agents) {
     const discount = bidFor(agent);
+    const salt = saltFor(agent, pool.round);
+    const commitment = commitmentFor(agent, discount, salt, pool.round);
     const decision = decideBid(agent.name, discount, pool.pot, agent.upgradeRoi);
     await submitAudit(agent.accountId, agent.privateKey, {
       type: "decision",
@@ -71,14 +95,44 @@ export async function placeBids(agents: AgentConfig[]): Promise<void> {
       console.log(`[decision] ${agent.name} skipped: ${decision.reasoning}`);
       continue;
     }
-    const hash = await bid(agent.privateKey, discount);
+    const hash = await commitBid(agent.privateKey, commitment);
     await submitAudit(agent.accountId, agent.privateKey, {
-      type: "bid",
+      type: "commit",
       agent: agent.name,
       discountBps: discount,
       tx: hash,
     });
-    console.log(`[bid] ${agent.name} ${discount} bps tx=${hashscanTx(hash)}`);
+    console.log(`[commit] ${agent.name} ${discount} bps tx=${hashscanTx(hash)}`);
+  }
+}
+
+export async function revealBids(agents: AgentConfig[]): Promise<void> {
+  const pool = await readPool();
+  if (!pool.auctionOpen) {
+    console.log("[reveal] auction not open, skipping");
+    return;
+  }
+  const now = Math.floor(Date.now() / 1000);
+  if (now < Number(pool.commitEndsAt)) {
+    console.log("[reveal] commit window still open");
+    return;
+  }
+  if (now >= Number(pool.revealEndsAt)) {
+    console.log("[reveal] reveal window closed");
+    return;
+  }
+
+  for (const agent of agents) {
+    const discount = bidFor(agent);
+    const salt = saltFor(agent, pool.round);
+    const hash = await revealBid(agent.privateKey, discount, salt);
+    await submitAudit(agent.accountId, agent.privateKey, {
+      type: "reveal",
+      agent: agent.name,
+      discountBps: discount,
+      tx: hash,
+    });
+    console.log(`[reveal] ${agent.name} ${discount} bps tx=${hashscanTx(hash)}`);
   }
 }
 
@@ -121,9 +175,8 @@ async function main() {
     const hash = await openAuction(owner.privateKey);
     console.log(`[auction] opened tx=${hashscanTx(hash)}`);
   }
-  await placeBids(agents);
-  console.log("[agent] bids placed; run settle after the auction window");
-}
+  await commitBids(agents);
+  console.log("[agent] commitments placed; run reveal after the commit window");}
 
 export async function takeAdvance(agent: AgentConfig, amount: bigint): Promise<void> {
   const report = await creditReport(agent);

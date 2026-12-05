@@ -8,7 +8,7 @@ import { config, loadAgents, loadExternalBuyer, loadOwner, loadScoreAgent } from
 import { buyFrom } from "./buyer.js";
 import { buyScore, scoreAgentAsBuyer } from "./score-buyer.js";
 import { recordLedger } from "./lib/ledger.js";
-import { contributeRevenue, placeBids, repay, settle, takeAdvance } from "./agent.js";
+import { contributeRevenue, commitBids, repay, revealBids, settle, takeAdvance } from "./agent.js";
 import { advanceOf, contribute, join, maxAdvance, openAuction, readMembers, readPool, setTiming } from "./lib/pool.js";
 import { hashscanTx } from "./lib/hedera.js";
 
@@ -27,7 +27,7 @@ async function main() {
   console.log("joining agents...");
   for (const agent of agents) {
     try {
-      const hash = await join(agent.privateKey);
+      const hash = await join(agent.privateKey, parseEther("0.01"));
       console.log(`[join] ${agent.name} tx=${hashscanTx(hash)}`);
     } catch (err) {
       console.log(`[join] ${agent.name} already a member`);
@@ -53,10 +53,15 @@ async function main() {
     console.log(`[auction] opened tx=${hashscanTx(hash)}`);
   }
 
-  await placeBids(agents);
+  await commitBids(agents);
 
-  console.log("waiting for auction window...");
-  await sleep(9000);
+  console.log("waiting for the commit window...");
+  await sleep(5000);
+
+  await revealBids(agents);
+
+  console.log("waiting for the reveal window...");
+  await sleep(5000);
 
   await settle(agents);
 

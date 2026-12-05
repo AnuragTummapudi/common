@@ -14,6 +14,11 @@ contract CommonPoolTest is Test {
     address echo = address(0xE0);
     address nova = address(0x4E0A);
 
+    uint256 constant STAKE = 0.01 ether;
+    bytes32 constant SALT_A = keccak256("atlas");
+    bytes32 constant SALT_E = keccak256("echo");
+    bytes32 constant SALT_N = keccak256("nova");
+
     function setUp() public {
         scheduler = new MockScheduler();
         pool = new CommonPool(address(scheduler));
@@ -24,11 +29,11 @@ contract CommonPoolTest is Test {
 
     function _joinAll() internal {
         vm.prank(atlas);
-        pool.join();
+        pool.join{value: STAKE}();
         vm.prank(echo);
-        pool.join();
+        pool.join{value: STAKE}();
         vm.prank(nova);
-        pool.join();
+        pool.join{value: STAKE}();
     }
 
     function _contributeAll(uint256 amount) internal {
@@ -40,19 +45,70 @@ contract CommonPoolTest is Test {
         pool.contribute{value: amount}();
     }
 
+    function _commitment(address member, uint256 discount, bytes32 salt) internal view returns (bytes32) {
+        return keccak256(abi.encode(discount, salt, member, pool.round()));
+    }
+
+    function _commit(address member, uint256 discount, bytes32 salt) internal {
+        bytes32 commitment = _commitment(member, discount, salt);
+        vm.prank(member);
+        pool.commitBid(commitment);
+    }
+
+    function _reveal(address member, uint256 discount, bytes32 salt) internal {
+        vm.prank(member);
+        pool.revealBid(discount, salt);
+    }
+
+    function _runAuction(uint256 dAtlas, uint256 dEcho, uint256 dNova) internal {
+        pool.openAuction();
+        _commit(atlas, dAtlas, SALT_A);
+        _commit(echo, dEcho, SALT_E);
+        _commit(nova, dNova, SALT_N);
+        vm.warp(block.timestamp + pool.commitDuration() + 1);
+        _reveal(atlas, dAtlas, SALT_A);
+        _reveal(echo, dEcho, SALT_E);
+        _reveal(nova, dNova, SALT_N);
+        vm.warp(block.timestamp + pool.revealDuration() + 1);
+        pool.closeAuction();
+    }
+
+    // ── Membership ─────────────────────────────────────────────────
+
     function test_join() public {
         _joinAll();
         assertEq(pool.memberCount(), 3);
         assertTrue(pool.getMember(atlas).active);
+        assertEq(pool.stakeOf(atlas), STAKE);
+        assertEq(pool.totalStakes(), 3 * STAKE);
     }
 
     function test_join_twice_reverts() public {
         vm.prank(atlas);
-        pool.join();
+        pool.join{value: STAKE}();
         vm.prank(atlas);
         vm.expectRevert("already member");
-        pool.join();
+        pool.join{value: STAKE}();
     }
+
+    function test_join_requires_stake() public {
+        vm.prank(atlas);
+        vm.expectRevert("stake too low");
+        pool.join{value: 0}();
+    }
+
+    function test_leave_returns_stake() public {
+        vm.prank(atlas);
+        pool.join{value: STAKE}();
+        uint256 before = atlas.balance;
+        vm.prank(atlas);
+        pool.leave();
+        assertEq(atlas.balance, before + STAKE);
+        assertFalse(pool.getMember(atlas).active);
+        assertEq(pool.totalStakes(), 0);
+    }
+
+    // ── Contributions ──────────────────────────────────────────────
 
     function test_contribute() public {
         _joinAll();
@@ -67,85 +123,139 @@ contract CommonPoolTest is Test {
         pool.contribute{value: 1 ether}();
     }
 
+    // ── Commit-reveal auction ──────────────────────────────────────
+
     function test_auction_picks_highest_discount() public {
         _joinAll();
-        _contributeAll(1 ether); // pot = 3 ether
-
-        pool.openAuction();
-
-        vm.prank(atlas);
-        pool.bid(1000); // 10%
-        vm.prank(echo);
-        pool.bid(2000); // 20%
-        vm.prank(nova);
-        pool.bid(1500); // 15%
-
-        vm.warp(block.timestamp + pool.auctionDuration() + 1);
-        pool.closeAuction();
+        _contributeAll(1 ether);
+        _runAuction(1000, 2000, 1500);
 
         assertEq(pool.winner(), echo);
         assertEq(pool.discountBps(), 2000);
-        // payout = 3 ether * 80% = 2.4 ether
         assertEq(pool.payout(), 2.4 ether);
-        // discount stays in the pot: 0.6 ether
         assertEq(pool.pot(), 0.6 ether);
     }
 
-    function test_tie_goes_to_earliest_bid() public {
+    function test_tie_goes_to_earliest_reveal() public {
         _joinAll();
         _contributeAll(1 ether);
         pool.openAuction();
-
-        vm.prank(atlas);
-        pool.bid(1000);
+        _commit(atlas, 1000, SALT_A);
+        _commit(echo, 1000, SALT_E);
+        vm.warp(block.timestamp + pool.commitDuration() + 1);
+        _reveal(atlas, 1000, SALT_A);
         vm.warp(block.timestamp + 5);
-        vm.prank(echo);
-        pool.bid(1000);
-
-        vm.warp(block.timestamp + pool.auctionDuration());
+        _reveal(echo, 1000, SALT_E);
+        vm.warp(block.timestamp + pool.revealDuration() + 1);
         pool.closeAuction();
 
         assertEq(pool.winner(), atlas);
     }
 
-    function test_winner_cannot_bid_again() public {
+    function test_unrevealed_commitment_does_not_win() public {
         _joinAll();
         _contributeAll(1 ether);
         pool.openAuction();
-
-        vm.prank(atlas);
-        pool.bid(1000);
-        vm.warp(block.timestamp + pool.auctionDuration());
+        _commit(atlas, 5000, SALT_A); // highest, never revealed
+        _commit(echo, 1000, SALT_E);
+        vm.warp(block.timestamp + pool.commitDuration() + 1);
+        _reveal(echo, 1000, SALT_E);
+        vm.warp(block.timestamp + pool.revealDuration() + 1);
         pool.closeAuction();
 
-        // atlas won; start a new auction after withdrawing
+        assertEq(pool.winner(), echo);
+    }
+
+    function test_reveal_with_wrong_salt_reverts() public {
+        _joinAll();
+        _contributeAll(1 ether);
+        pool.openAuction();
+        _commit(atlas, 1000, SALT_A);
+        vm.warp(block.timestamp + pool.commitDuration() + 1);
         vm.prank(atlas);
+        vm.expectRevert("bad reveal");
+        pool.revealBid(1000, keccak256("wrong"));
+    }
+
+    function test_reveal_before_commit_ends_reverts() public {
+        _joinAll();
+        _contributeAll(1 ether);
+        pool.openAuction();
+        _commit(atlas, 1000, SALT_A);
+        vm.prank(atlas);
+        vm.expectRevert("commit ongoing");
+        pool.revealBid(1000, SALT_A);
+    }
+
+    function test_close_before_reveal_ends_reverts() public {
+        _joinAll();
+        _contributeAll(1 ether);
+        pool.openAuction();
+        _commit(atlas, 1000, SALT_A);
+        vm.warp(block.timestamp + pool.commitDuration() + 1);
+        _reveal(atlas, 1000, SALT_A);
+        vm.expectRevert("reveal ongoing");
+        pool.closeAuction();
+    }
+
+    function test_commit_after_commit_window_reverts() public {
+        _joinAll();
+        _contributeAll(1 ether);
+        pool.openAuction();
+        vm.warp(block.timestamp + pool.commitDuration() + 1);
+        bytes32 commitment = _commitment(atlas, 1000, SALT_A);
+        vm.prank(atlas);
+        vm.expectRevert("commit ended");
+        pool.commitBid(commitment);
+    }
+
+    function test_winner_cannot_bid_again() public {
+        _joinAll();
+        _contributeAll(1 ether);
+        _runAuction(1000, 2000, 1500); // echo wins
+
+        vm.prank(echo);
         pool.withdraw();
 
         pool.openAuction();
-        vm.prank(atlas);
+        bytes32 commitment = _commitment(echo, 500, SALT_E);
+        vm.prank(echo);
         vm.expectRevert("already won");
-        pool.bid(500);
+        pool.commitBid(commitment);
     }
 
     function test_withdraw_only_by_winner() public {
         _joinAll();
         _contributeAll(1 ether);
-        pool.openAuction();
-        vm.prank(atlas);
-        pool.bid(1000);
-        vm.warp(block.timestamp + pool.auctionDuration());
-        pool.closeAuction();
+        _runAuction(1000, 2000, 1500); // echo wins
 
-        vm.prank(echo);
+        vm.prank(atlas);
         vm.expectRevert("not winner");
         pool.withdraw();
 
-        uint256 before = atlas.balance;
-        vm.prank(atlas);
+        uint256 before = echo.balance;
+        vm.prank(echo);
         pool.withdraw();
-        assertEq(atlas.balance, before + 2.7 ether);
+        assertEq(echo.balance, before + 2.4 ether);
     }
+
+    function test_zero_discount_bid_is_valid() public {
+        _joinAll();
+        _contributeAll(1 ether);
+        _runAuction(0, 0, 0);
+
+        assertEq(pool.winner(), atlas);
+        assertEq(pool.discountBps(), 0);
+        assertEq(pool.payout(), 3 ether);
+    }
+
+    function test_auction_requires_min_pot() public {
+        _joinAll();
+        vm.expectRevert("pot too small");
+        pool.openAuction();
+    }
+
+    // ── Default handling ───────────────────────────────────────────
 
     function test_slash_delinquent() public {
         _joinAll();
@@ -156,7 +266,9 @@ contract CommonPoolTest is Test {
         pool.slash(atlas);
 
         assertEq(pool.getMember(atlas).contributed, 0.5 ether);
-        assertEq(pool.pot(), potBefore + 0.5 ether);
+        assertEq(pool.stakeOf(atlas), 0);
+        assertEq(pool.pot(), potBefore + 0.51 ether);
+        assertEq(pool.totalStakes(), 2 * STAKE);
     }
 
     function test_slash_non_delinquent_reverts() public {
@@ -165,6 +277,8 @@ contract CommonPoolTest is Test {
         vm.expectRevert("not delinquent");
         pool.slash(atlas);
     }
+
+    // ── Scheduling ─────────────────────────────────────────────────
 
     function test_start_schedules_tick() public {
         _joinAll();
@@ -177,9 +291,7 @@ contract CommonPoolTest is Test {
         _joinAll();
         _contributeAll(1 ether);
         pool.start();
-
         scheduler.execute(0);
-
         assertEq(pool.round(), 2);
         assertEq(scheduler.count(), 2);
     }
@@ -192,31 +304,17 @@ contract CommonPoolTest is Test {
         pool.tick();
     }
 
-    function test_auction_requires_min_pot() public {
-        _joinAll();
-        vm.expectRevert("pot too small");
-        pool.openAuction();
-    }
-
     function test_set_timing_only_owner() public {
         pool.setTiming(30, 10, 1);
         assertEq(pool.roundDuration(), 30);
         assertEq(pool.auctionDuration(), 10);
+        assertEq(pool.commitDuration(), 5);
+        assertEq(pool.revealDuration(), 5);
         assertEq(pool.minPot(), 1);
 
         vm.prank(atlas);
         vm.expectRevert("not owner");
         pool.setTiming(1, 1, 1);
-    }
-
-    function test_bid_after_window_reverts() public {
-        _joinAll();
-        _contributeAll(1 ether);
-        pool.openAuction();
-        vm.warp(block.timestamp + pool.auctionDuration() + 1);
-        vm.prank(atlas);
-        vm.expectRevert("bidding ended");
-        pool.bid(1000);
     }
 
     // ── Advances ───────────────────────────────────────────────────
@@ -225,13 +323,12 @@ contract CommonPoolTest is Test {
         _joinAll();
         assertEq(pool.creditScore(atlas), 300);
         _contributeAll(1 ether);
-        assertEq(pool.creditScore(atlas), 450); // 300 + 100 + 50
+        assertEq(pool.creditScore(atlas), 450);
     }
 
     function test_max_advance() public {
         _joinAll();
         _contributeAll(1 ether);
-        // min(contributed * 2 = 2 ether, pot / 4 = 0.75 ether)
         assertEq(pool.maxAdvance(atlas), 0.75 ether);
     }
 
@@ -300,7 +397,7 @@ contract CommonPoolTest is Test {
         assertLt(pool.creditScore(atlas), before);
     }
 
-    function test_overdue_member_cannot_bid() public {
+    function test_overdue_member_cannot_commit() public {
         _joinAll();
         _contributeAll(1 ether);
 
@@ -309,10 +406,13 @@ contract CommonPoolTest is Test {
         vm.warp(block.timestamp + 61);
 
         pool.openAuction();
+        bytes32 commitment = _commitment(atlas, 1000, SALT_A);
         vm.prank(atlas);
         vm.expectRevert("overdue advance");
-        pool.bid(1000);
+        pool.commitBid(commitment);
     }
+
+    // ── Fuzz ───────────────────────────────────────────────────────
 
     function testFuzz_discount_stays_in_pot(uint96 amount, uint16 discountBps) public {
         amount = uint96(bound(amount, 0.01 ether, 10 ether));
@@ -323,9 +423,10 @@ contract CommonPoolTest is Test {
         uint256 potBefore = pool.pot();
 
         pool.openAuction();
-        vm.prank(atlas);
-        pool.bid(discountBps);
-        vm.warp(block.timestamp + pool.auctionDuration());
+        _commit(atlas, discountBps, SALT_A);
+        vm.warp(block.timestamp + pool.commitDuration() + 1);
+        _reveal(atlas, discountBps, SALT_A);
+        vm.warp(block.timestamp + pool.revealDuration() + 1);
         pool.closeAuction();
 
         assertEq(pool.payout() + pool.pot(), potBefore);
@@ -347,20 +448,5 @@ contract CommonPoolTest is Test {
         uint256 score = pool.creditScore(atlas);
         assertGe(score, 300);
         assertLe(score, 850);
-    }
-
-    function test_zero_discount_bid_is_valid() public {
-        _joinAll();
-        _contributeAll(1 ether);
-        pool.openAuction();
-
-        vm.prank(atlas);
-        pool.bid(0);
-        vm.warp(block.timestamp + pool.auctionDuration());
-        pool.closeAuction();
-
-        assertEq(pool.winner(), atlas);
-        assertEq(pool.discountBps(), 0);
-        assertEq(pool.payout(), 3 ether);
     }
 }

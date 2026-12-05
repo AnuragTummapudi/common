@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @notice Minimal interface to the Hedera Schedule Service (HIP-1215) at 0x16b.
 interface IScheduleService {
     function scheduleCall(
         address to,
@@ -17,6 +16,7 @@ interface IScheduleService {
 ///         Product 1: a rotating savings and credit association (ROSCA).
 ///         Product 2: revenue-based advances against a member's contribution history.
 ///         Product 3: an on-chain credit score that prices both.
+///         Auctions are commit-reveal so bids cannot be copied or sniped.
 contract CommonPool {
     uint256 public constant BPS = 10_000;
     uint256 public constant MAX_DISCOUNT_BPS = 5_000;
@@ -26,6 +26,7 @@ contract CommonPool {
     uint256 public constant BASE_SCORE = 300;
     uint256 public constant MAX_SCORE = 850;
     uint256 public constant MAX_ADVANCE_FEE_BPS = 1_200;
+    uint256 public constant MAX_MEMBERS = 50;
 
     struct Member {
         bool active;
@@ -50,26 +51,38 @@ contract CommonPool {
 
     uint256 public roundDuration = 120;
     uint256 public auctionDuration = 30;
+    uint256 public commitDuration = 15;
+    uint256 public revealDuration = 15;
     uint256 public minPot = 0.01 ether;
+    uint256 public joinStake = 0.01 ether;
 
     address[] public members;
     mapping(address => Member) public memberOf;
-    mapping(address => uint256) public bidOf;
+    mapping(address => uint256) public stakeOf;
+    uint256 public totalStakes;
+
+    mapping(address => bytes32) public commitments;
+    mapping(address => uint256) public revealedBid;
+    mapping(address => bool) public revealed;
     mapping(address => uint256) public bidAt;
     mapping(address => Advance) public advances;
 
     uint256 public round;
     uint256 public pot;
     bool public auctionOpen;
+    uint256 public commitEndsAt;
+    uint256 public revealEndsAt;
     uint256 public auctionEndsAt;
     address public winner;
     uint256 public discountBps;
     uint256 public payout;
 
-    event Joined(address indexed member);
+    event Joined(address indexed member, uint256 stake);
+    event Left(address indexed member, uint256 stake);
     event Contributed(address indexed member, uint256 amount, uint256 pot);
-    event AuctionOpened(uint256 indexed round, uint256 endsAt);
-    event BidPlaced(address indexed member, uint256 discountBps);
+    event AuctionOpened(uint256 indexed round, uint256 commitEndsAt, uint256 revealEndsAt);
+    event BidCommitted(address indexed member, bytes32 commitment);
+    event BidRevealed(address indexed member, uint256 discountBps);
     event AuctionClosed(address indexed winner, uint256 discountBps, uint256 payout);
     event Withdrawn(address indexed winner, uint256 amount);
     event Slashed(address indexed member, uint256 amount);
@@ -97,8 +110,11 @@ contract CommonPool {
     // Membership
     // ---------------------------------------------------------------------
 
-    function join() external {
+    /// @notice Join by posting a stake. The stake is collateral, not pool capital.
+    function join() external payable {
         require(!memberOf[msg.sender].active, "already member");
+        require(members.length < MAX_MEMBERS, "pool full");
+        require(msg.value >= joinStake, "stake too low");
         memberOf[msg.sender] = Member({
             active: true,
             contributed: 0,
@@ -109,7 +125,24 @@ contract CommonPool {
             delinquent: false
         });
         members.push(msg.sender);
-        emit Joined(msg.sender);
+        stakeOf[msg.sender] = msg.value;
+        totalStakes += msg.value;
+        emit Joined(msg.sender, msg.value);
+    }
+
+    /// @notice Leave and recover the stake, if there is no open advance.
+    function leave() external {
+        Member storage m = memberOf[msg.sender];
+        require(m.active, "not member");
+        require(!advances[msg.sender].active, "advance active");
+        require(!m.delinquent, "delinquent");
+        uint256 stake = stakeOf[msg.sender];
+        stakeOf[msg.sender] = 0;
+        totalStakes -= stake;
+        m.active = false;
+        (bool ok, ) = payable(msg.sender).call{value: stake}("");
+        require(ok, "transfer failed");
+        emit Left(msg.sender, stake);
     }
 
     function memberCount() external view returns (uint256) {
@@ -131,7 +164,7 @@ contract CommonPool {
     }
 
     // ---------------------------------------------------------------------
-    // Auction
+    // Commit-reveal auction
     // ---------------------------------------------------------------------
 
     function openAuction() public onlyOwner {
@@ -143,31 +176,45 @@ contract CommonPool {
         require(pot >= minPot, "pot too small");
         require(winner == address(0), "payout pending");
         auctionOpen = true;
-        auctionEndsAt = block.timestamp + auctionDuration;
-        emit AuctionOpened(round, auctionEndsAt);
+        commitEndsAt = block.timestamp + commitDuration;
+        revealEndsAt = commitEndsAt + revealDuration;
+        auctionEndsAt = revealEndsAt;
+        emit AuctionOpened(round, commitEndsAt, revealEndsAt);
     }
 
-    function bid(uint256 _discountBps) external {
+    /// @notice Commit to a discount without revealing it.
+    ///         commitment = keccak256(abi.encode(discountBps, salt, member, round))
+    function commitBid(bytes32 commitment) external {
         require(auctionOpen, "auction closed");
-        require(block.timestamp < auctionEndsAt, "bidding ended");
-        require(_discountBps <= MAX_DISCOUNT_BPS, "discount too high");
+        require(block.timestamp < commitEndsAt, "commit ended");
+        require(commitment != bytes32(0), "empty commitment");
         Member storage m = memberOf[msg.sender];
         require(m.active, "not member");
         require(!m.hasWon, "already won");
         require(!m.delinquent, "delinquent");
         Advance storage a = advances[msg.sender];
         require(!(a.active && block.timestamp > a.dueAt), "overdue advance");
+        commitments[msg.sender] = commitment;
+        emit BidCommitted(msg.sender, commitment);
+    }
 
-        if (bidAt[msg.sender] == 0) {
-            bidAt[msg.sender] = block.timestamp;
-        }
-        bidOf[msg.sender] = _discountBps;
-        emit BidPlaced(msg.sender, _discountBps);
+    /// @notice Reveal a committed discount. Only revealed bids can win.
+    function revealBid(uint256 _discountBps, bytes32 salt) external {
+        require(auctionOpen, "auction closed");
+        require(block.timestamp >= commitEndsAt, "commit ongoing");
+        require(block.timestamp < revealEndsAt, "reveal ended");
+        require(_discountBps <= MAX_DISCOUNT_BPS, "discount too high");
+        bytes32 expected = keccak256(abi.encode(_discountBps, salt, msg.sender, round));
+        require(commitments[msg.sender] == expected, "bad reveal");
+        revealedBid[msg.sender] = _discountBps;
+        revealed[msg.sender] = true;
+        bidAt[msg.sender] = block.timestamp;
+        emit BidRevealed(msg.sender, _discountBps);
     }
 
     function closeAuction() public {
         require(auctionOpen, "auction closed");
-        require(block.timestamp >= auctionEndsAt, "bidding still open");
+        require(block.timestamp >= revealEndsAt, "reveal ongoing");
 
         address best;
         uint256 bestBid;
@@ -177,9 +224,10 @@ contract CommonPool {
         uint256 n = members.length;
         for (uint256 i = 0; i < n; i++) {
             address m = members[i];
-            if (bidAt[m] == 0) continue; // no bid was placed
+            if (!revealed[m]) continue;
+            if (!memberOf[m].active) continue;
             if (memberOf[m].hasWon) continue;
-            uint256 b = bidOf[m];
+            uint256 b = revealedBid[m];
             if (!found || b > bestBid || (b == bestBid && bidAt[m] < bestAt)) {
                 best = m;
                 bestBid = b;
@@ -213,10 +261,9 @@ contract CommonPool {
     }
 
     // ---------------------------------------------------------------------
-    // Advances (revenue-based financing)
+    // Advances
     // ---------------------------------------------------------------------
 
-    /// @notice Credit score in [300, 850], derived from on-chain behaviour.
     function creditScore(address agent) public view returns (uint256) {
         Member storage m = memberOf[agent];
         if (!m.active) return 0;
@@ -237,7 +284,6 @@ contract CommonPool {
         return a > b ? a - b : 0;
     }
 
-    /// @notice Maximum principal the pool will advance to an agent.
     function maxAdvance(address agent) public view returns (uint256) {
         Member storage m = memberOf[agent];
         if (!m.active || m.delinquent) return 0;
@@ -247,7 +293,6 @@ contract CommonPool {
         return limit;
     }
 
-    /// @notice Fee in bps: better scores pay less. 12% at 300, ~7.7% at 850.
     function advanceFeeBps(address agent) public view returns (uint256) {
         uint256 score = creditScore(agent);
         uint256 fee = MAX_ADVANCE_FEE_BPS - (score / 2);
@@ -309,13 +354,17 @@ contract CommonPool {
         memberOf[_member].delinquent = true;
     }
 
+    /// @notice Forfeit the stake and half the contribution back to the pool.
     function slash(address _member) external onlyOwner {
         Member storage m = memberOf[_member];
         require(m.active && m.delinquent, "not delinquent");
-        uint256 amount = m.contributed / 2;
-        m.contributed -= amount;
-        pot += amount;
-        emit Slashed(_member, amount);
+        uint256 stake = stakeOf[_member];
+        stakeOf[_member] = 0;
+        totalStakes -= stake;
+        uint256 contribution = m.contributed / 2;
+        m.contributed -= contribution;
+        pot += stake + contribution;
+        emit Slashed(_member, stake + contribution);
     }
 
     // ---------------------------------------------------------------------
@@ -331,7 +380,13 @@ contract CommonPool {
     function setTiming(uint256 _roundDuration, uint256 _auctionDuration, uint256 _minPot) external onlyOwner {
         roundDuration = _roundDuration;
         auctionDuration = _auctionDuration;
+        commitDuration = _auctionDuration / 2;
+        revealDuration = _auctionDuration - commitDuration;
         minPot = _minPot;
+    }
+
+    function setJoinStake(uint256 _stake) external onlyOwner {
+        joinStake = _stake;
     }
 
     function tick() external {
@@ -340,7 +395,7 @@ contract CommonPool {
             "not authorized"
         );
 
-        if (auctionOpen && block.timestamp >= auctionEndsAt) {
+        if (auctionOpen && block.timestamp >= revealEndsAt) {
             closeAuction();
         }
         round += 1;
@@ -372,7 +427,7 @@ contract CommonPool {
     }
 
     function getBid(address _member) external view returns (uint256) {
-        return bidOf[_member];
+        return revealedBid[_member];
     }
 
     function potAfterPayout() external view returns (uint256) {

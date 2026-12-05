@@ -50,6 +50,7 @@ export default function AgentDetail() {
           <Stat label="repayments" value={member.repayments.toString()} />
           <Stat label="advances" value={member.advancesTaken.toString()} />
           <Stat label="current bid" value={`${Number(member.bid) / 100}%`} />
+          <Stat label="stake" value={formatHbar(member.stake)} unit="HBAR" />
           <Stat label="status" value={member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"} />
         </div>
       </Section>

@@ -11,6 +11,9 @@ const price = BigInt(config.priceTinybar);
 let revenueTinybar = 0n;
 let sales = 0;
 
+const cache = new Map<string, { body: Record<string, unknown>; expires: number }>();
+const TTL_MS = 5 * 60 * 1000;
+
 app.use(makePaymentMiddleware(agent.accountId, "/score", "Signed credit score for an AI agent"));
 
 app.get("/score", async (req, res) => {
@@ -18,6 +21,16 @@ app.get("/score", async (req, res) => {
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
     res.status(400).json({ error: "address query param required" });
     return;
+  }
+
+  const key = req.header("idempotency-key");
+  if (key) {
+    const hit = cache.get(key);
+    if (hit && hit.expires > Date.now()) {
+      res.setHeader("Idempotent-Replay", "true");
+      res.json(hit.body);
+      return;
+    }
   }
 
   try {
@@ -31,7 +44,9 @@ app.get("/score", async (req, res) => {
       amountTinybar: price,
       memo: `score:${address}`,
     });
-    res.json({ ...report, issuer, signature, domain: "CommonScore/1" });
+    const body = { ...report, issuer, signature, domain: "CommonScore/1" };
+    if (key) cache.set(key, { body, expires: Date.now() + TTL_MS });
+    res.json(body);
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
   }
