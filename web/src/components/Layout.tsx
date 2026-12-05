@@ -46,9 +46,6 @@ export default function Layout() {
             {item.label}
           </NavLink>
         ))}
-        <NavLink to="/simulate" className={({ isActive }) => (isActive ? "nav-link sim active" : "nav-link sim")}>
-          Simulate
-        </NavLink>
       </nav>
 
       {error && <div className="error">RPC error: {error}</div>}

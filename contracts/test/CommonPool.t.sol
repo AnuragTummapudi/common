@@ -97,6 +97,47 @@ contract CommonPoolTest is Test {
         pool.join{value: 0}();
     }
 
+    function test_join_requires_approval_when_closed() public {
+        pool.setOpenJoin(false);
+        vm.prank(atlas);
+        vm.expectRevert("not approved");
+        pool.join{value: STAKE}();
+
+        pool.approve(atlas);
+        vm.prank(atlas);
+        pool.join{value: STAKE}();
+        assertTrue(pool.getMember(atlas).active);
+    }
+
+    function test_pause_blocks_new_risk() public {
+        _joinAll();
+        pool.pause();
+
+        vm.prank(atlas);
+        vm.expectRevert("paused");
+        pool.contribute{value: 1 ether}();
+
+        pool.unpause();
+        vm.prank(atlas);
+        pool.contribute{value: 1 ether}();
+        assertEq(pool.pot(), 1 ether);
+    }
+
+    function test_advance_requires_collateral() public {
+        pool.setJoinStake(0.000001 ether);
+        vm.prank(atlas);
+        pool.join{value: 0.000001 ether}();
+        vm.prank(echo);
+        pool.join{value: 0.000001 ether}();
+        vm.prank(nova);
+        pool.join{value: 0.000001 ether}();
+        _contributeAll(1 ether);
+
+        vm.prank(atlas);
+        vm.expectRevert("insufficient collateral");
+        pool.requestAdvance(0.001 ether, 3600);
+    }
+
     function test_leave_returns_stake() public {
         vm.prank(atlas);
         pool.join{value: STAKE}();

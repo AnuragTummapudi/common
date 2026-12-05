@@ -4,8 +4,6 @@ import { Section, Stat } from "../components/ui";
 
 export default function Score() {
   const { members, credits } = useCommon();
-  const totalSales = 0;
-
   return (
     <>
       <section className="page-head">
@@ -102,10 +100,6 @@ export default function Score() {
             </p>
           </div>
         </div>
-      </Section>
-
-      <Section title="Sales" note="demo ledger">
-        <Stat label="score sales in demo" value={String(totalSales)} />
       </Section>
     </>
   );

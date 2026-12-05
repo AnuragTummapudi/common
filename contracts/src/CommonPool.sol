@@ -55,6 +55,9 @@ contract CommonPool {
     uint256 public revealDuration = 15;
     uint256 public minPot = 0.01 ether;
     uint256 public joinStake = 0.01 ether;
+    bool public paused;
+    bool public openJoin = true;
+    mapping(address => bool) public approved;
 
     address[] public members;
     mapping(address => Member) public memberOf;
@@ -96,6 +99,11 @@ contract CommonPool {
         _;
     }
 
+    modifier whenNotPaused() {
+        require(!paused, "paused");
+        _;
+    }
+
     constructor(address _scheduler) payable {
         require(_scheduler != address(0), "scheduler required");
         owner = msg.sender;
@@ -111,7 +119,8 @@ contract CommonPool {
     // ---------------------------------------------------------------------
 
     /// @notice Join by posting a stake. The stake is collateral, not pool capital.
-    function join() external payable {
+    function join() external payable whenNotPaused {
+        require(openJoin || approved[msg.sender], "not approved");
         require(!memberOf[msg.sender].active, "already member");
         require(members.length < MAX_MEMBERS, "pool full");
         require(msg.value >= joinStake, "stake too low");
@@ -153,7 +162,7 @@ contract CommonPool {
     // Contributions
     // ---------------------------------------------------------------------
 
-    function contribute() external payable {
+    function contribute() external payable whenNotPaused {
         require(msg.value > 0, "no value");
         Member storage m = memberOf[msg.sender];
         require(m.active, "not member");
@@ -172,6 +181,7 @@ contract CommonPool {
     }
 
     function _openAuction() internal {
+        require(!paused, "paused");
         require(!auctionOpen, "auction open");
         require(pot >= minPot, "pot too small");
         require(winner == address(0), "payout pending");
@@ -184,7 +194,7 @@ contract CommonPool {
 
     /// @notice Commit to a discount without revealing it.
     ///         commitment = keccak256(abi.encode(discountBps, salt, member, round))
-    function commitBid(bytes32 commitment) external {
+    function commitBid(bytes32 commitment) external whenNotPaused {
         require(auctionOpen, "auction closed");
         require(block.timestamp < commitEndsAt, "commit ended");
         require(commitment != bytes32(0), "empty commitment");
@@ -199,7 +209,7 @@ contract CommonPool {
     }
 
     /// @notice Reveal a committed discount. Only revealed bids can win.
-    function revealBid(uint256 _discountBps, bytes32 salt) external {
+    function revealBid(uint256 _discountBps, bytes32 salt) external whenNotPaused {
         require(auctionOpen, "auction closed");
         require(block.timestamp >= commitEndsAt, "commit ongoing");
         require(block.timestamp < revealEndsAt, "reveal ended");
@@ -300,7 +310,7 @@ contract CommonPool {
         return fee;
     }
 
-    function requestAdvance(uint256 amount, uint256 termSeconds) external {
+    function requestAdvance(uint256 amount, uint256 termSeconds) external whenNotPaused {
         Member storage m = memberOf[msg.sender];
         require(m.active, "not member");
         require(!m.delinquent, "delinquent");
@@ -308,6 +318,7 @@ contract CommonPool {
         require(amount > 0, "no amount");
         require(amount <= maxAdvance(msg.sender), "over limit");
         require(amount <= pot, "insufficient pot");
+        require(stakeOf[msg.sender] * 100 >= amount, "insufficient collateral");
         require(termSeconds >= 60, "term too short");
 
         uint256 fee = (amount * advanceFeeBps(msg.sender)) / BPS;
@@ -389,6 +400,26 @@ contract CommonPool {
         joinStake = _stake;
     }
 
+    function setOpenJoin(bool _open) external onlyOwner {
+        openJoin = _open;
+    }
+
+    function approve(address _member) external onlyOwner {
+        approved[_member] = true;
+    }
+
+    function revoke(address _member) external onlyOwner {
+        approved[_member] = false;
+    }
+
+    function pause() external onlyOwner {
+        paused = true;
+    }
+
+    function unpause() external onlyOwner {
+        paused = false;
+    }
+
     function tick() external {
         require(
             msg.sender == address(this) || msg.sender == owner || msg.sender == address(scheduler),
@@ -401,7 +432,7 @@ contract CommonPool {
         round += 1;
         emit Tick(round, block.timestamp);
 
-        if (pot >= minPot && winner == address(0)) {
+        if (!paused && pot >= minPot && winner == address(0)) {
             _openAuction();
         }
 

@@ -80,6 +80,17 @@ export function loadScoreAgent() {
   };
 }
 
+/// @notice Signer rotation: comma-separated keys, the first is active.
+export function loadScoreSigners(): `0x${string}`[] {
+  const raw = process.env.SCORE_SIGNER_KEYS || process.env.SCORE_PRIVATE_KEY || "";
+  const keys = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (keys.length === 0) throw new Error("SCORE_SIGNER_KEYS or SCORE_PRIVATE_KEY required");
+  return keys as `0x${string}`[];
+}
+
 export function loadExternalBuyer() {
   const accountId = process.env.EXTERNAL_BUYER_ACCOUNT_ID;
   const privateKey = process.env.EXTERNAL_BUYER_PRIVATE_KEY;

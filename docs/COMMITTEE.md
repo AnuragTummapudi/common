@@ -66,3 +66,17 @@ The Hedera pool remains the source of capital. The committee is the policy layer
 ## Idempotency
 
 The role batch is not idempotent: re-running it reverts `ResourceAlreadyExists`. Run `npm run committee` once per account, or read the grants first and change them with a removal + addition in one batch. The script mints a new account only when `BLOXCHAIN_ACCOUNT_ADDRESS` is unset.
+
+## Relayer request IDs and timelock
+
+The relayer is the only bridge between the committee and the Hedera pool. It is idempotent and time-locked:
+
+```bash
+npm run relay -- <requestId> <amountTinybar> <agent> [notBeforeEpoch]
+```
+
+- `requestId` is the committee approval's transaction hash (or any unique ID). A second call with the same ID is refused.
+- `notBeforeEpoch` refuses to relay before the committee's time lock has elapsed.
+- Processed IDs are stored in `services/data/relayed.json` (gitignored).
+
+This closes the replay gap in the MVP. A production relayer would also verify the committee event on-chain before submitting.

@@ -13,7 +13,9 @@
     "topic": "tsx src/create-topic.ts",
     "score:buy": "tsx src/external-buyer.ts",
     "ens:update": "tsx src/update-ens.ts",
-    "committee": "tsx src/committee.ts"
+    "committee": "tsx src/committee.ts",
+    "relay": "tsx src/relayer.ts",
+    "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "^2.0.0",

@@ -8,7 +8,6 @@ import Auction from "./pages/Auction";
 import Credit from "./pages/Credit";
 import Activity from "./pages/Activity";
 import HowItWorks from "./pages/HowItWorks";
-import Simulate from "./pages/Simulate";
 import Score from "./pages/Score";
 import Ledger from "./pages/Ledger";
 import Committee from "./pages/Committee";
@@ -29,7 +28,6 @@ export default function App() {
             <Route path="ledger" element={<Ledger />} />
             <Route path="activity" element={<Activity />} />
             <Route path="how-it-works" element={<HowItWorks />} />
-            <Route path="simulate" element={<Simulate />} />
           </Route>
         </Routes>
       </BrowserRouter>

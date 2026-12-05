@@ -13,8 +13,13 @@ Adversarial review of the mechanism, the code, and the pitch. Written as if a ho
 | Overdue advance | −150 score and bidding blocked |
 | Score idempotency | `Idempotency-Key` header on the score API |
 | Invariant tests | `CommonPool.invariants.t.sol` (stake solvency, score bounds, pot backing) |
+| Membership allowlist | `setOpenJoin(false)` + `approve` / `revoke` |
+| Advance collateral | `requestAdvance` requires `stake × 100 ≥ amount` |
+| Pause | `pause` / `unpause`; exits, repayments, and settlement stay open |
+| Score signer rotation | `SCORE_SIGNER_KEYS` + `/issuers`; the buyer checks the issuer |
+| Relayer request IDs | `npm run relay -- <id> <amount> <agent> [notBefore]` |
 
-Still open: Sybil resistance beyond a stake, collateral beyond the stake, score signer rotation, relayer request IDs, HTS/USDC, pause/upgradeability.
+Still open: HTS/USDC, upgradeability, and the public deployment of the score API.
 
 ## 1. Attack scenarios
 

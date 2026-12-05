@@ -35,7 +35,17 @@ export async function buyScore(buyer: BuyerConfig, address: `0x${string}`): Prom
   const data = (await res.json()) as Record<string, unknown>;
   const settlement = httpClient.getPaymentSettleResponse((name) => res.headers.get(name));
 
-  const verified = await verifyTypedData({
+  const issuersRes = await fetch(`http://localhost:${port}/issuers`);
+  const issuers = issuersRes.ok
+    ? ((await issuersRes.json()) as { issuers?: string[] }).issuers ?? []
+    : [];
+  const issuerAllowed = issuers.some(
+    (issuer) => issuer.toLowerCase() === String(data.issuer).toLowerCase(),
+  );
+
+  const verified =
+    issuerAllowed &&
+    (await verifyTypedData({
     address: data.issuer as `0x${string}`,
     domain: scoreDomain(),
     types: scoreTypes,
@@ -48,7 +58,7 @@ export async function buyScore(buyer: BuyerConfig, address: `0x${string}`): Prom
       updatedAt: BigInt(data.updatedAt as string),
     },
     signature: data.signature as `0x${string}`,
-  });
+  }));
 
   return { report: data, verified, transaction: settlement?.transaction };
 }

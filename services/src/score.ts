@@ -1,10 +1,14 @@
 import express from "express";
-import { config, loadScoreAgent } from "./lib/config.js";
+import { privateKeyToAccount } from "viem/accounts";
+import { config, loadScoreAgent, loadScoreSigners } from "./lib/config.js";
 import { makePaymentMiddleware } from "./lib/x402.js";
 import { computeScore, signScore } from "./lib/score.js";
 import { recordLedger } from "./lib/ledger.js";
 
 const agent = loadScoreAgent();
+const signers = loadScoreSigners();
+const activeKey = signers[0];
+const issuerAddresses = signers.map((key) => privateKeyToAccount(key).address);
 const app = express();
 const price = BigInt(config.priceTinybar);
 
@@ -13,6 +17,10 @@ let sales = 0;
 
 const cache = new Map<string, { body: Record<string, unknown>; expires: number }>();
 const TTL_MS = 5 * 60 * 1000;
+
+app.get("/issuers", (_req, res) => {
+  res.json({ active: issuerAddresses[0], issuers: issuerAddresses });
+});
 
 app.use(makePaymentMiddleware(agent.accountId, "/score", "Signed credit score for an AI agent"));
 
@@ -35,7 +43,7 @@ app.get("/score", async (req, res) => {
 
   try {
     const report = await computeScore(address as `0x${string}`);
-    const { issuer, signature } = await signScore(report, agent.privateKey);
+    const { issuer, signature } = await signScore(report, activeKey);
     revenueTinybar += price;
     sales += 1;
     await recordLedger(agent.accountId, agent.privateKey, {
