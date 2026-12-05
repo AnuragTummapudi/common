@@ -13,7 +13,7 @@ A candid audit of what is strong, what is weak, and what to improve next. Writte
 
 ## 1.1 Status update
 
-Implemented after this review: commit–reveal auction, membership stake and cap, membership allowlist, stake as collateral, advance collateral, pause, the zero-bid fix, the overdue-advance penalty, score idempotency, score signer rotation, relayer request IDs, and a stateful invariant suite. The audit below is the original assessment; HTS/USDC and upgradeability remain open.
+Implemented after this review: commit–reveal auction, membership stake and cap, membership allowlist, stake as collateral, advance collateral, pause, the zero-bid fix, the overdue-advance penalty, score idempotency, score signer rotation, relayer request IDs, a facilitator fallback, a client-side signature verifier, and a stateful invariant suite. The audit below is the original assessment; HTS/USDC and upgradeability remain open.
 
 ## 2. Contract audit
 

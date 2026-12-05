@@ -19,7 +19,7 @@ Adversarial review of the mechanism, the code, and the pitch. Written as if a ho
 | Score signer rotation | `SCORE_SIGNER_KEYS` + `/issuers`; the buyer checks the issuer |
 | Relayer request IDs | `npm run relay -- <id> <amount> <agent> [notBefore]` |
 
-Still open: HTS/USDC, upgradeability, and the public deployment of the score API.
+Still open: HTS/USDC and upgradeability. The public score API is scaffolded in `services/Dockerfile` and `docs/DEPLOY.md`; deployment is operational.
 
 ## 1. Attack scenarios
 

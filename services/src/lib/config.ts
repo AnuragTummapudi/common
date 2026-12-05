@@ -17,6 +17,7 @@ export const config = {
   rpcUrl: optional("HEDERA_RPC_URL", "https://testnet.hashio.io/api"),
   mirrorUrl: optional("HEDERA_MIRROR_URL", "https://testnet.mirrornode.hedera.com"),
   facilitatorUrl: optional("FACILITATOR_URL", "https://api.testnet.blocky402.com"),
+  facilitatorFallbackUrl: optional("FACILITATOR_FALLBACK_URL", "https://x402.org/facilitator"),
   priceTinybar: optional("SERVICE_PRICE_TINYBAR", "100000"),
   contributionBps: Number(optional("CONTRIBUTION_BPS", "1000")),
   poolAddress: (process.env.POOL_ADDRESS || "0x0000000000000000000000000000000000000000") as `0x${string}`,

@@ -30,12 +30,13 @@ export async function buyScore(buyer: BuyerConfig, address: `0x${string}`): Prom
   const httpClient = new x402HTTPClient(client);
 
   const port = loadScoreAgent().port;
-  const res = await fetchWithPayment(`http://localhost:${port}/score?address=${address}`);
+  const base = process.env.SCORE_URL || `http://localhost:${port}`;
+  const res = await fetchWithPayment(`${base}/score?address=${address}`);
   if (!res.ok) throw new Error(`score API returned ${res.status}: ${await res.text()}`);
   const data = (await res.json()) as Record<string, unknown>;
   const settlement = httpClient.getPaymentSettleResponse((name) => res.headers.get(name));
 
-  const issuersRes = await fetch(`http://localhost:${port}/issuers`);
+  const issuersRes = await fetch(`${base}/issuers`);
   const issuers = issuersRes.ok
     ? ((await issuersRes.json()) as { issuers?: string[] }).issuers ?? []
     : [];

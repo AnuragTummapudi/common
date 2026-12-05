@@ -1,9 +1,23 @@
+import { useState } from "react";
 import { formatHbar } from "../lib/chain";
 import { AGENT_NAMES, useCommon } from "../lib/useCommon";
+import { verifyReport } from "../lib/score";
 import { Section, Stat } from "../components/ui";
 
 export default function Score() {
   const { members, credits } = useCommon();
+  const [report, setReport] = useState("");
+  const [result, setResult] = useState<string | null>(null);
+
+  async function onVerify() {
+    try {
+      const parsed = JSON.parse(report);
+      const ok = await verifyReport(parsed);
+      setResult(ok ? "valid signature" : "invalid signature");
+    } catch {
+      setResult("invalid JSON or fields");
+    }
+  }
   return (
     <>
       <section className="page-head">
@@ -98,6 +112,22 @@ export default function Score() {
               The same score prices advances inside the union. The bureau and the union are one system,
               not two products stapled together.
             </p>
+          </div>
+        </div>
+      </Section>
+      <Section title="Verify a report" note="EIP-712, client-side">
+        <div className="verify">
+          <textarea
+            value={report}
+            onChange={(e) => setReport(e.target.value)}
+            placeholder='{"agent":"0x...","score":610,"limit":"18000000000000000","feeBps":895,"updatedAt":1765000000,"issuer":"0x...","signature":"0x..."}'
+            rows={7}
+          />
+          <div className="verify-actions">
+            <button className="btn" onClick={onVerify}>
+              Verify signature
+            </button>
+            {result && <span className={result === "valid signature" ? "pos" : "neg"}>{result}</span>}
           </div>
         </div>
       </Section>
