@@ -10,4 +10,5 @@
 | [ENS.md](ENS.md) | ENSv2 registration, ENSIP-26 records, and the agent-written update script |
 | [COMMITTEE.md](COMMITTEE.md) | Bloxchain governed account, allowed/rejected demo, and the relayer boundary |
 | [DEPLOY.md](DEPLOY.md) | Deploy the public score API (Railway, Fly, Render) |
+| [DESIGN.md](DESIGN.md) | System UI design tokens, typography, components, motion, and the Linear reference |
 | [SUBMISSION.md](SUBMISSION.md) | Form copy, prize selection, checklist, judge Q&A |
