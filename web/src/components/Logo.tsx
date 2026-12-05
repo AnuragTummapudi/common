@@ -1,9 +1,9 @@
 import { AgentMascot } from "./AgentMascot";
 
 const AGENT_COLORS: Record<string, string> = {
-  atlas: "#c8ff5e",
-  echo: "#ffb86b",
-  nova: "#7cc7ff",
+  atlas: "#444ce7",
+  echo: "#d98324",
+  nova: "#3b82f6",
 };
 
 export const AGENT_ROLES: Record<string, string> = {

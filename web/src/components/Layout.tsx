@@ -1,7 +1,12 @@
+import { useEffect, useRef } from "react";
 import { NavLink, Outlet } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { isConfigured, poolAddress, topicId } from "../lib/chain";
 import { useCommon } from "../lib/useCommon";
 import { CommonMark, SponsorStrip } from "./Logo";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const NAV = [
   { to: "/", label: "Pool", end: true },
@@ -17,15 +22,35 @@ const NAV = [
 
 export default function Layout() {
   const { pool, error } = useCommon();
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.to(progressRef.current, {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: document.body,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+        },
+      });
+    });
+    return () => ctx.revert();
+  }, []);
 
   return (
     <div className="shell">
+      <div className="scroll-progress" ref={progressRef} />
+
       <header className="top">
         <NavLink to="/" className="brand">
           <span className="mark">
             <CommonMark />
           </span>
-          <span className="wordmark">COMMON</span>
+          <span className="wordmark">Common</span>
         </NavLink>
         <p className="tagline">The credit layer for AI agents.</p>
         <div className="pills">

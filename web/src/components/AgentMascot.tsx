@@ -22,25 +22,25 @@ const PALETTE: Record<
   { light: string; base: string; dark: string; seam: string; shade: string }
 > = {
   atlas: {
-    light: "#e9ffab",
-    base: "#c8ff5e",
-    dark: "#7fae2a",
-    seam: "#e0b64a",
-    shade: "rgba(40,70,0,0.45)",
+    light: "#d6d9ff",
+    base: "#9aa0f7",
+    dark: "#5b5fd6",
+    seam: "#444ce7",
+    shade: "rgba(30,20,90,0.35)",
   },
   echo: {
-    light: "#ffd9a8",
-    base: "#ff9f45",
-    dark: "#b35f1a",
-    seam: "#f6e7cf",
-    shade: "rgba(90,40,0,0.42)",
+    light: "#ffe7c2",
+    base: "#f5b45a",
+    dark: "#c47a1e",
+    seam: "#8a5a1a",
+    shade: "rgba(90,50,0,0.35)",
   },
   nova: {
     light: "#cdeeff",
     base: "#7cc7ff",
     dark: "#3f86b8",
     seam: "#1f3a5c",
-    shade: "rgba(0,40,80,0.4)",
+    shade: "rgba(0,40,80,0.35)",
   },
 };
 

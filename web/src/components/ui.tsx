@@ -1,26 +1,38 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
+import { motion } from "framer-motion";
 import { formatHbar, formatTinybar, shortAddress, type MemberView } from "../lib/chain";
 import type { AuditEntry } from "../lib/hcs";
 import { AgentMark, AGENT_ROLES } from "./Logo";
+
+const MotionLink = motion.create(Link);
+
+const reveal = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] as const },
+};
 
 export function Section({
   title,
   note,
   children,
+  dark,
 }: {
   title: string;
   note?: string;
   children: ReactNode;
+  dark?: boolean;
 }) {
   return (
-    <section className="panel">
+    <motion.section className={`panel ${dark ? "panel-dark" : ""}`} {...reveal}>
       <div className="panel-head">
         <h2>{title}</h2>
         {note && <span className="muted">{note}</span>}
       </div>
       {children}
-    </section>
+    </motion.section>
   );
 }
 
@@ -48,7 +60,12 @@ export function AgentCard({
   isWinner?: boolean;
 }) {
   return (
-    <Link to={`/agents/${name}`} className={`agent ${isWinner ? "winner" : ""}`}>
+    <MotionLink
+      to={`/agents/${name}`}
+      className={`agent ${isWinner ? "winner" : ""}`}
+      whileHover={{ y: -4 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
+    >
       <div className="agent-top">
         <div className="agent-id">
           <AgentMark name={name} size={46} />
@@ -79,7 +96,7 @@ export function AgentCard({
       <p className="wallet">
         {shortAddress(member.wallet)} · stake {formatHbar(member.stake)} HBAR
       </p>
-    </Link>
+    </MotionLink>
   );
 }
 
@@ -92,7 +109,13 @@ export function BidBar({ name, bid, max }: { name: string; bid: bigint; max: big
         {name}
       </span>
       <div className="bar">
-        <div className="fill" style={{ width: `${pct}%` }} />
+        <motion.div
+          className="fill"
+          initial={{ width: 0 }}
+          whileInView={{ width: `${pct}%` }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+        />
       </div>
       <span className="bid-value">{Number(bid) / 100}%</span>
     </div>
@@ -145,7 +168,13 @@ export function ScoreMeter({ score }: { score: bigint }) {
         <span className="score-value">{score.toString()}</span>
       </div>
       <div className="score-track">
-        <div className="score-fill" style={{ width: `${pct}%` }} />
+        <motion.div
+          className="score-fill"
+          initial={{ width: 0 }}
+          whileInView={{ width: `${pct}%` }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
+        />
       </div>
       <div className="score-scale">
         <span>300</span>
