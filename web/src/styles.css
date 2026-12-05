@@ -115,8 +115,10 @@ body {
   gap: 14px;
 }
 .agent.winner { border-color: var(--accent-dim); }
-.agent-top { display: flex; align-items: center; justify-content: space-between; }
-.agent h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; text-transform: capitalize; }
+.agent-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.agent-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.agent-id-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.agent h3 { margin: 0; font-size: 18px; text-transform: capitalize; }
 .badge {
   font-family: var(--mono);
   font-size: 10px;
@@ -366,10 +368,15 @@ a.agent:hover { border-color: #333a42; }
 
 /* ── logo system ────────────────────────────────────────────── */
 .common-mark { display: block; }
-.agent-mark { flex: none; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.agent:hover .agent-mark-atlas { transform: scale(1.08); }
-.agent:hover .agent-mark-echo { transform: rotate(30deg); }
-.agent:hover .agent-mark-nova { transform: scale(1.12) rotate(8deg); }
+.agent-mascot {
+  display: block;
+  flex: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.agent:hover .agent-mascot { transform: translateY(-2px) scale(1.04); }
+.bid-name .agent-mascot { filter: none; }
+.profile-name .agent-mascot { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4)); }
 .model-role {
   font-family: var(--mono);
   font-size: 9px;
@@ -380,6 +387,7 @@ a.agent:hover { border-color: #333a42; }
   align-self: center;
   margin-left: 2px;
 }
+.agent-id-text .model-role { align-self: flex-start; margin-left: 0; }
 
 .proof > .sponsors {
   display: flex;
@@ -403,3 +411,34 @@ a.agent:hover { border-color: #333a42; }
 @media (max-width: 820px) {
   .proof > .sponsors { border-right: none; padding-right: 0; width: 100%; }
 }
+
+/* ── hero roster ────────────────────────────────────────────── */
+.hero-roster {
+  grid-column: 1 / -1;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  padding: 14px 10px;
+}
+.hero-roster-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.hero-roster-item em {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+.hero-roster-item:hover { color: var(--text); }
+.hero-roster-item .agent-mascot { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4)); }

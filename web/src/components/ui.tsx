@@ -50,11 +50,13 @@ export function AgentCard({
   return (
     <Link to={`/agents/${name}`} className={`agent ${isWinner ? "winner" : ""}`}>
       <div className="agent-top">
-        <h3>
-          <AgentMark name={name} />
-          {name}
-          <span className="model-role">{AGENT_ROLES[name] ?? "agent"}</span>
-        </h3>
+        <div className="agent-id">
+          <AgentMark name={name} size={46} />
+          <div className="agent-id-text">
+            <h3>{name}</h3>
+            <span className="model-role">{AGENT_ROLES[name] ?? "agent"}</span>
+          </div>
+        </div>
         <span className={`badge ${member.hasWon ? "won" : ""} ${member.delinquent ? "bad" : ""}`}>
           {member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"}
         </span>
@@ -86,7 +88,7 @@ export function BidBar({ name, bid, max }: { name: string; bid: bigint; max: big
   return (
     <div className="bid-row">
       <span className="bid-name">
-        <AgentMark name={name} size={14} />
+        <AgentMark name={name} size={22} />
         {name}
       </span>
       <div className="bar">

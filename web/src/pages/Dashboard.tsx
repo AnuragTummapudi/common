@@ -3,6 +3,7 @@ import { formatHbar } from "../lib/chain";
 import { AGENT_NAMES, agentNameFor, useCommon } from "../lib/useCommon";
 import { useNow } from "../lib/useNow";
 import { AgentCard, BidBar, LogList, Section, Stat } from "../components/ui";
+import { AgentMark, AGENT_ROLES } from "../components/Logo";
 
 export default function Dashboard() {
   const { pool, members, credits, audit } = useCommon();
@@ -40,6 +41,15 @@ export default function Dashboard() {
             value={pool?.auctionOpen ? `${Math.max(0, Math.floor(remaining / 1000))}s` : "closed"}
           />
           <Stat label="last payout" value={pool ? formatHbar(pool.payout) : "—"} unit="HBAR" />
+          <div className="hero-roster">
+            {AGENT_NAMES.map((name) => (
+              <Link key={name} to={`/agents/${name}`} className="hero-roster-item">
+                <AgentMark name={name} size={40} />
+                <span>{name}</span>
+                <em>{AGENT_ROLES[name] ?? "agent"}</em>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -38,7 +38,7 @@ export default function AgentDetail() {
         <div>
           <span className="label">agent passport</span>
           <h1 className="profile-name">
-            <AgentMark name={AGENT_NAMES[idx]} size={30} />
+            <AgentMark name={AGENT_NAMES[idx]} size={72} />
             {AGENT_NAMES[idx]}
             <span className="model-role">{AGENT_ROLES[AGENT_NAMES[idx]] ?? "agent"}</span>
           </h1>
