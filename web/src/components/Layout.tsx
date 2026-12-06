@@ -28,7 +28,7 @@ const NAV = [
   {
     group: "Console",
     items: [
-      { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
+      { to: "/pool", label: "Overview", icon: LayoutDashboard, end: true },
       { to: "/agents", label: "Agents", icon: Users },
       { to: "/auction", label: "Auction", icon: Gavel },
       { to: "/credit", label: "Credit", icon: Landmark },
@@ -50,7 +50,7 @@ const NAV = [
 ];
 
 const TITLES: Record<string, string> = {
-  "/": "Overview",
+  "/pool": "Overview",
   "/agents": "Agents",
   "/auction": "Auction",
   "/credit": "Credit",

@@ -6,6 +6,7 @@ import {
   Copy,
   ExternalLink,
   Gavel,
+  Home,
   Landmark,
   LayoutDashboard,
   ScrollText,
@@ -27,7 +28,8 @@ import {
 import { poolAddress, topicId } from "../lib/chain";
 
 const NAV = [
-  { to: "/", label: "Overview", icon: LayoutDashboard },
+  { to: "/", label: "Home", icon: Home },
+  { to: "/pool", label: "Overview", icon: LayoutDashboard },
   { to: "/agents", label: "Agents", icon: Users },
   { to: "/auction", label: "Auction", icon: Gavel },
   { to: "/credit", label: "Credit", icon: Landmark },
@@ -35,6 +37,7 @@ const NAV = [
   { to: "/ledger", label: "Ledger", icon: ScrollText },
   { to: "/activity", label: "Activity", icon: Activity },
   { to: "/score", label: "Score", icon: ScrollText },
+  { to: "/me", label: "My position", icon: Users },
   { to: "/how-it-works", label: "How it works", icon: BookOpen },
 ];
 

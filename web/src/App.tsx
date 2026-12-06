@@ -14,6 +14,7 @@ import Score from "./pages/Score";
 import Ledger from "./pages/Ledger";
 import Committee from "./pages/Committee";
 import Me from "./pages/Me";
+import Landing from "./pages/Landing";
 
 export default function App() {
   return (
@@ -22,8 +23,9 @@ export default function App() {
         <CommonProvider>
         <BrowserRouter>
           <Routes>
+            <Route path="/" element={<Landing />} />
             <Route element={<Layout />}>
-              <Route index element={<Dashboard />} />
+              <Route path="pool" element={<Dashboard />} />
               <Route path="score" element={<Score />} />
               <Route path="agents" element={<Agents />} />
               <Route path="agents/:name" element={<AgentDetail />} />
@@ -34,7 +36,7 @@ export default function App() {
               <Route path="activity" element={<Activity />} />
               <Route path="how-it-works" element={<HowItWorks />} />
               <Route path="me" element={<Me />} />
-              <Route path="*" element={<Dashboard />} />
+              <Route path="*" element={<Landing />} />
             </Route>
           </Routes>
         </BrowserRouter>
