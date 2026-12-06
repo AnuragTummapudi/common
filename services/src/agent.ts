@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { privateKeyToAccount } from "viem/accounts";
 import { keccak256, toHex } from "viem";
 import { config, loadAgents, loadOwner, type AgentConfig } from "./lib/config.js";
@@ -529,7 +531,7 @@ async function runCliCommand(cmd: string) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const cmd = process.argv[2] || "commit";
   runCliCommand(cmd).catch((err) => {
     console.error(err);

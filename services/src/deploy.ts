@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { type Abi, type Hex } from "viem";
 import { config, loadOwner, validateServiceEnv } from "./lib/config.js";
 import { publicClient, walletFor, hashscanContract, hederaTestnet } from "./lib/hedera.js";
@@ -122,7 +123,7 @@ async function main() {
   console.log("\nAdd this to .env:\nPOOL_ADDRESS=" + receipt.contractAddress);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch((err) => {
     console.error(err);
     process.exit(1);

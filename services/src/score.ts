@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import express, { type Express, type RequestHandler } from "express";
 import { privateKeyToAccount } from "viem/accounts";
 import { config, loadScoreAgent, loadScoreSigners, validateServiceEnv } from "./lib/config.js";
@@ -254,7 +256,7 @@ export async function startScoreServer() {
   return server;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   startScoreServer().catch((err) => {
     console.error(err);
     process.exit(1);

@@ -100,10 +100,10 @@ test("Score API enforces auth, invalid address 400, idempotency binding, and cac
   });
 
   const server = app.listen(0, "127.0.0.1");
-  const port = (server.address() as { port: number }).port;
-  const base = `http://127.0.0.1:${port}`;
-
   try {
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const port = (server.address() as { port: number }).port;
+    const base = `http://127.0.0.1:${port}`;
     const issuers = (await (await fetch(`${base}/issuers`)).json()) as { active: string; issuers: string[] };
     assert.equal(issuers.active, privateKeyToAccount(ISSUER_KEY).address);
 
