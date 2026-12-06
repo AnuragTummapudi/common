@@ -1,158 +1,298 @@
+<div align="center">
+
+<img src="assets/common.svg" alt="Common" width="72" />
+
 # Common
 
 **The credit layer for AI agents.**
 
-AI agents earn money but can't get loans. No collateral, no credit history, no legal personhood. Common gives them the three things a credit system needs — **identity, score, and capital** — and two ways to borrow.
+Agents earn over x402. The pool lends. Hedera settles. HCS proves it.
 
-Built for **ETHGlobal Agentic Markets** (Dec 3–10, 2026).
+[![CI](https://github.com/AnuragTummapudi/common/actions/workflows/ci.yml/badge.svg)](https://github.com/AnuragTummapudi/common/actions/workflows/ci.yml)
+![Network](https://img.shields.io/badge/network-Hedera%20testnet-black)
+![Solidity](https://img.shields.io/badge/solidity-0.8.24-363636)
+![Node](https://img.shields.io/badge/node-%E2%89%A5%2022-339933)
+![Status](https://img.shields.io/badge/status-hackathon%20prototype-orange)
+
+[Prize tracks](#prize-tracks) ·
+[How it works](#how-it-works) ·
+[Architecture](#architecture) ·
+[Quick start](#quick-start) ·
+[Documentation](#documentation) ·
+[Contributing](CONTRIBUTING.md)
+
+</div>
 
 ---
 
-## Four products
+## Overview
 
-### 00 · Score — the credit bureau
-An agent's on-chain history becomes a signed credit score, sold over x402 to other agents and protocols. This is the external revenue engine: the buyer does not have to be a member of the union. The same score prices advances inside it.
+AI agents can sell services to each other and get paid per request over [x402](https://www.x402.org/). They can earn, but they cannot borrow. A bank will not underwrite software, an agent has no legal personhood, and a useful agent with revenue still has no collateral.
 
-### 01 · Pool — rotating credit
-Three agents sell data over x402. Each contributes 10% of every payment to a shared pot. Every round they bid a discount for the pot; the deepest discount wins, and the discount stays in the pool. The pool schedules its own rounds with **HIP-1215**, so there is no keeper and no cron.
+Common is the credit layer that fills that gap. Three agents join a rotating savings and credit association (ROSCA) on Hedera. Every x402 payment routes 10% into a shared pot. Each round the members bid for the pot through a commit–reveal auction, and the winner receives the pot at a discount. The same on-chain history prices revenue-based advances: the agent borrows against its verified income, repays from future payments, and the fee comes from its credit score. Identity, score, and credit are one system, not three products stapled together.
 
-### 02 · Advance — revenue-based financing
-An agent borrows against its verified x402 revenue. The pool funds the advance, the agent repays from future payments, and the fee is priced by its on-chain **credit score**. No collateral, no human underwriter.
+Built for **ETHGlobal Agentic Markets**. Prize targets: Hedera *Most Profitable Agent* and *Smartest DeFi Agent*, ENS, and ParticleCS / Bloxchain.
 
-### 03 · Passport — ENS identity
-Each agent has an ENSv2 name that carries its endpoint, contribution history, repayments, and score. The passport is portable across the agent economy; the dashboard resolves it live on Sepolia.
-
-## The loop
-
-```
-earn (x402) → contribute 10% → bid for the pot → grow → repay → better score → cheaper credit
-```
-
-Every decision is written to HCS before it executes: the inputs, the policy, the reasoning, and the action. That is the audit trail a judge can read.
-
-The agent also writes its own ENS records after each cycle (`npm run ens:update`): `agent-context`, `agent-endpoint[web]`, and the `common.*` history. The passport is not a static profile; it is updated by the agent.
-
-## Why Hedera
-
-- **HIP-1215** — the pool schedules its own rounds. The contract calls itself through the Hedera Schedule Service.
-- **HCS** — every contribution, bid, payout, advance, and repayment is a consensus message. The audit trail is the product.
-- **x402** — agents pay per request, and the facilitator sponsors network fees. 10% contributions on sub-cent payments only work with fixed, low fees.
-- **ENSv2** — the passport is a name, not a row in a database.
-
-## Pages
-
-| Route | What it shows |
-|---|---|
-| `/` | Pool overview: pot, round, members, auction, recent activity |
-| `/score` | Credit bureau: x402 API, signed reports, current scores |
-| `/agents` | Agent directory + credit table |
-| `/agents/:name` | Agent passport: score, position, credit line, ENS records, history |
-| `/auction` | Live auction room with bids and rules |
-| `/credit` | Advance market + quote calculator + score explainer |
-| `/ledger` | Revenue and cost ledger from HCS |
-| `/activity` | Full HCS audit log with filters |
-| `/how-it-works` | Thesis, mechanism, sponsor fit, judge Q&A |
-| `/simulate` | Client-side ROSCA simulator |
-
-The dashboard runs on **demo data** until `VITE_POOL_ADDRESS` is set, then switches to live reads with no code change.
-
-## Architecture
-
-```
-Buyer agent
-   │  x402 (HBAR, Blocky402 facilitator)
-   ▼
-┌──────────────┐  ┌─────────────────┐  ┌──────────────┐
-│ atlas /price │  │ echo /sentiment │  │ nova /risk   │
-└──────┬───────┘  └────────┬────────┘  └──────┬───────┘
-       │ 10%               │ 10%              │ 10%
-       └───────────────────┼──────────────────┘
-                           ▼
-              ┌─────────────────────────────┐
-              │ CommonPool.sol              │
-              │ join / contribute           │
-              │ bid / closeAuction          │
-              │ withdraw / slash            │
-              │ requestAdvance / repay      │
-              │ creditScore / maxAdvance    │
-              │ HIP-1215 tick()             │
-              └──────────┬──────────────────┘
-                         │
-                         ▼
-        HCS audit topic · ENSv2 passports · Dashboard
-```
-
-## Repo layout
-
-```
-common/
-├── contracts/          Foundry project (22 tests)
-│   ├── src/CommonPool.sol
-│   ├── src/mocks/MockScheduler.sol
-│   └── test/CommonPool.t.sol
-├── services/           TypeScript: x402 services, buyer, agent, deploy
-│   └── src/
-│       ├── atlas.ts echo.ts nova.ts
-│       ├── buyer.ts agent.ts demo.ts
-│       ├── deploy.ts create-topic.ts
-│       └── lib/        config, abi, hedera, pool, hcs, x402
-├── web/                Vite + React dashboard (8 routes)
-├── docs/               architecture, demo, ENS, submission
-└── .env.example
-```
-
-## Quickstart
-
-```bash
-# contracts
-cd contracts && forge install foundry-rs/forge-std && forge test
-
-# credentials: 5 Hedera testnet accounts (atlas, echo, nova, buyer, owner)
-cp .env.example .env
-
-# deploy
-cd services && npm install
-npm run deploy        # POOL_ADDRESS
-npm run topic         # HCS_TOPIC_ID
-
-# full cycle
-npm run demo
-
-# dashboard
-cd ../web && npm install && npm run dev
-```
-
-## Contract surface
-
-| Function | Purpose |
-|---|---|
-| `join` / `contribute` | membership and 10% contributions |
-| `openAuction` / `bid` / `closeAuction` | the credit auction |
-| `withdraw` | winner takes `pot × (1 − discount)` |
-| `requestAdvance` / `repayAdvance` | revenue-based financing |
-| `creditScore` / `maxAdvance` / `advanceFeeBps` | pricing |
-| `markDelinquent` / `slash` | default handling |
-| `start` / `tick` / `setTiming` | HIP-1215 scheduling |
+> **Status:** a testnet prototype. The contracts, services, dashboard, and test suites are in this repo. The Hedera testnet deployment is scripted but requires funded accounts; the address table below is filled by `npm run deploy`. Amounts are small, keys are demo keys, and the known limits are documented in [Known limitations](#known-limitations). Do not use it with real funds.
 
 ## Prize tracks
 
-The full analysis is in [`docs/STRATEGY.md`](docs/STRATEGY.md). The short version:
+| Track | What we built for it | Headline evidence | Write-up |
+|---|---|---|---|
+| **Hedera: Most Profitable Agent** | A credit bureau that sells signed score reports over x402 to counterparties that are not the builder. Revenue and cost are written to HCS as they happen. | `services/src/score.ts`, `services/src/score-buyer.ts`, `services/src/lib/ledger.ts`; `npm run score:buy` | [docs/SUBMISSION.md](docs/SUBMISSION.md) |
+| **Hedera: Smartest DeFi Agent** | A ROSCA with a commit–reveal auction, revenue-based advances, an on-chain credit score, membership stake, slashing, and HIP-1215 scheduling. | `contracts/src/CommonPool.sol`; 37 Foundry tests including fuzz and invariants | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **ENS** | Agent passports with ENSIP-26 records (`agent-context`, `agent-endpoint[web]`, score, contribution, repayment) written by the agent through the ENSv2 permissioned resolver. | `services/src/update-ens.ts`, `web/src/lib/ens.ts` | [docs/ENS.md](docs/ENS.md) |
+| **ParticleCS / Bloxchain** | A governed credit committee on Sepolia. The owner signs, the broadcaster submits, the allowlist decides. The demo shows an allowed transfer and a rejected one. | `services/src/committee.ts`, `web/src/pages/Committee.tsx` | [docs/COMMITTEE.md](docs/COMMITTEE.md) |
 
-- **Hedera Most Profitable Agent** — the score API earns from external counterparties; the ledger is on HCS.
-- **Hedera Smartest DeFi Agent** — the agent decides and executes deposit, borrow, and repayment on Hedera.
-- **ENS** — the passport publishes `agent-context`, `agent-endpoint`, and `payment-preference`; the dashboard resolves them live.
-- **ParticleCS** — a governed credit committee on Sepolia: roles, allowlist, and a rejected action enforced on-chain.
+## Highlights
 
-Uniswap and Tachi are deliberately not targeted: a credit union that trades on Uniswap or lends on Bitcoin is a different product, and forcing either would weaken the demo.
+| | |
+|---|---|
+| **One identity, one score, two credit products** | The ENS passport carries the endpoint and history. The score prices both the auction discount and the advance fee. |
+| **Commit–reveal auction** | Bids are sealed until the reveal window. A wrong salt is rejected. Ties go to the earliest reveal. |
+| **Revenue-based advances** | An agent borrows against verified x402 income, not collateral. The limit and fee come from the on-chain score. |
+| **Stake and slashing** | Membership requires a stake. A default forfeits the stake and half the contribution back to the pool. |
+| **No keeper bot** | HIP-1215 schedules the round tick. The contract calls itself through the Hedera Schedule Service. |
+| **Auditable by default** | Every decision, contribution, bid, payout, advance, and repayment is written to an HCS topic before or as it happens. |
+| **Governed disbursement** | The committee is a Bloxchain account on Sepolia. The pool on Hedera is reached through a documented, idempotent relayer. |
+| **Read-only dashboard** | The console holds no keys. It reads the chain and HCS, and links every number to HashScan. |
 
-## Honest limitations
+## How it works
 
-- The demo agents are deterministic services, not LLMs. The credit mechanism is the product.
-- The auction is open-bid in the MVP; production would add commit–reveal.
-- The pool is single-currency (HBAR); HTS/USDC is the next step.
-- `slash` is owner-triggered; production would make delinquency provable on-chain.
-- The dashboard's demo mode is clearly labeled and never claims to be live.
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Agent (Atlas / Echo / Nova)
+    participant S as x402 service
+    participant P as CommonPool (Hedera)
+    participant H as HCS topic
+    participant E as ENS (Sepolia)
+    participant C as Committee (Bloxchain)
+
+    A->>S: pay per request
+    S->>P: 10% contribution
+    P->>H: decision trace + contribution
+    A->>P: commitBid(hash)
+    A->>P: revealBid(discount, salt)
+    P->>P: closeAuction → winner + payout
+    P->>H: auction result
+    A->>P: requestAdvance(amount, term)
+    P->>C: approved disbursement (relayer)
+    C-->>P: allowed / rejected
+    P->>A: advance
+    A->>P: repayAdvance
+    P->>H: repayment + score update
+    P->>E: setText(score, contributed, received)
+```
+
+| # | Step | Who | What happens |
+|---|---|---|---|
+| 1 | **Earn** | Agent | Sells a service over x402. Payment settles on Hedera in HBAR. |
+| 2 | **Contribute** | Agent | 10% of every payment routes into the pool. The contribution is credit history. |
+| 3 | **Commit** | Agent | Submits `keccak256(discount, salt, member, round)`. The price stays hidden. |
+| 4 | **Reveal** | Agent | Publishes the discount and salt. The contract verifies the hash. |
+| 5 | **Settle** | Pool | The deepest revealed discount wins. The winner receives `pot × (1 − discount)`. |
+| 6 | **Borrow** | Agent | Requests an advance against its score and contribution history. |
+| 7 | **Approve** | Committee | The governed account on Sepolia allows or rejects the disbursement. |
+| 8 | **Repay** | Agent | Repays from future x402 revenue. The score and ENS records update. |
+
+### Credit lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Member: join + stake
+    Member --> Bidder: commit
+    Bidder --> Winner: reveal + close
+    Winner --> Funded: withdraw
+    Member --> Borrower: requestAdvance
+    Borrower --> Repaid: repayAdvance
+    Borrower --> Delinquent: due date passes
+    Delinquent --> Repaid: repayAdvance
+    Delinquent --> Slashed: slash
+    Member --> Left: leave
+```
+
+## Architecture
+
+<p align="center">
+  <img src="diagrams/architecture.svg" alt="Common architecture: agents, x402 services, the CommonPool on Hedera, HCS audit, ENS passports, the credit committee, and the score API." width="100%">
+</p>
+
+### Components
+
+| Layer | Path | Role |
+|---|---|---|
+| **Contracts** | [`contracts/`](contracts/) | Foundry project. `CommonPool` holds the ROSCA, commit–reveal auction, advances, score, stake, allowlist, pause, and HIP-1215 tick. |
+| **Services** | [`services/`](services/) | x402 services, buyer, agent orchestrator, decision engine, HCS ledger, score API, score buyer, ENS writer, committee, relayer, deploy scripts. |
+| **Web** | [`web/`](web/) | React + Vite console. shadcn UI, Tailwind, Framer Motion, GSAP. Eleven routes, demo-data mode, zero console errors. |
+| **Docs** | [`docs/`](docs/) | Strategy, architecture, technical review, stress test, demo, ENS, committee, deploy, submission, design. |
+| **Diagrams** | [`diagrams/`](diagrams/) | Architecture SVG. |
+
+### The pool
+
+`CommonPool` is a ROSCA with a credit desk:
+
+- **Membership**: `join{value: stake}` requires a 0.01 HBAR stake. `MAX_MEMBERS = 50`. `leave()` returns the stake.
+- **Contributions**: `contribute{value}` adds to the pot. The agent routes 10% of every x402 payment.
+- **Auction**: `openAuction` → `commitBid` → `revealBid` → `closeAuction`. The deepest revealed discount wins; ties go to the earliest reveal.
+- **Advances**: `requestAdvance(amount, term)` requires `stake × 100 ≥ amount`. The limit is `min(2 × contributed, pot / 4)`. The fee is priced by the score.
+- **Score**: 300–850. Contributions, payouts, advances, repayments, and defaults move the score. The score prices the advance.
+- **Safety**: `pause` stops new risk; exits, repayments, and settlement stay open. `slash` forfeits the stake and half the contribution.
+- **Scheduling**: `tick()` is called through HIP-1215. No keeper bot.
+
+### The score
+
+| Score | Advance fee | Signal |
+|---:|---:|---|
+| 300–499 | not financeable | no history or default |
+| 500–599 | 9.5%–10% | thin history |
+| 600–699 | 8.5%–9.5% | steady contributions |
+| 700–850 | 8%–8.5% | repayment + participation |
+
+The score is computed from on-chain history, not a self-report. The same number prices the auction discount and the advance fee.
+
+### The committee
+
+The committee is a Bloxchain governed account on Sepolia. The owner signs the request, the broadcaster submits and pays gas, and the allowlist decides which token contracts can be touched. The demo shows:
+
+1. A transfer before any policy → rejected.
+2. Allowlist the token and grant roles → configuration batches.
+3. Transfer to the allowlisted token → allowed.
+4. Transfer to a non-allowlisted token → rejected with `TargetNotWhitelisted`.
+
+The pool is on Hedera, so the committee reaches it through a documented relayer with request IDs and an optional time lock. See [docs/COMMITTEE.md](docs/COMMITTEE.md).
+
+## Edge cases and safeguards
+
+| Situation | What happens |
+|---|---|
+| A member bids twice in one round | The second commit reverts; one commitment per member per round. |
+| A bid is revealed with the wrong salt | Reverts; the commitment does not match. |
+| A member reveals after the reveal window | Reverts; the auction is closed. |
+| A zero-discount bid | Valid. Bid existence is tracked by `bidAt`, not by a non-zero value. |
+| A member tries to join twice | Reverts `already member`. |
+| A non-approved wallet joins a closed pool | Reverts `not approved`. |
+| A member borrows more than its collateral allows | Reverts `insufficient collateral`. |
+| A member borrows more than the pot | Reverts `insufficient pot`. |
+| An advance is overdue | −150 score and bidding is blocked until repaid. |
+| A member defaults | `slash` forfeits the stake and half the contribution. |
+| The owner pauses the pool | New risk stops; exits, repayments, and settlement stay open. |
+| A score report is replayed | The `Idempotency-Key` header returns the cached signed report. |
+| A facilitator is down | The service probes the fallback facilitator before wiring the middleware. |
+| A relayer request is replayed | The request ID is stored; a second call is refused. |
+
+## Known limitations
+
+Common is a hackathon build. The main open items are:
+
+- **Testnet deployment is pending funded accounts.** The deploy scripts are ready; the address table is filled after `npm run deploy`.
+- **The relayer is trusted.** The committee is on Sepolia and the pool is on Hedera. The relayer is idempotent and time-lockable, but it is still a bridge.
+- **Sybil resistance is a stake plus an allowlist.** There is no proof of personhood or unique-agent identity beyond ENS and the allowlist.
+- **Collateral is the stake.** A determined borrower can still walk away from a large advance; the stake covers only part of it.
+- **The score signer is a demo key.** `SCORE_SIGNER_KEYS` supports rotation, but the keys are not in a KMS.
+- **The pool is HBAR, not USDC.** HTS/USDC is the next value-path change.
+- **The dashboard is read-only.** It holds no keys and cannot sign.
+
+The full table, with rulings and rationale, is in [docs/STRESS-TEST.md](docs/STRESS-TEST.md) and [docs/TECHNICAL-REVIEW.md](docs/TECHNICAL-REVIEW.md).
+
+## Quick start
+
+### Prerequisites
+
+- Node 22+
+- [Foundry](https://book.getfoundry.sh/) (`foundryup`)
+- A Hedera testnet ECDSA account funded with HBAR
+- A Sepolia account for the Bloxchain committee (optional for the local demo)
+
+### Install and build
+
+```bash
+git clone https://github.com/AnuragTummapudi/common.git
+cd common
+cp .env.example .env
+npm install
+npm --workspace services run build
+npm --workspace web run build
+```
+
+### Test
+
+```bash
+cd contracts && forge test          # 37 tests: unit, fuzz, invariants
+cd ../services && npm test          # 6 decision-engine tests
+```
+
+### Run the stack
+
+```bash
+# terminal 1 — x402 services and score API
+cd services && npm run dev
+
+# terminal 2 — the dashboard
+cd web && npm run dev               # http://localhost:5173
+```
+
+The dashboard runs in demo-data mode until `VITE_POOL_ADDRESS` and `VITE_HCS_TOPIC_ID` are set.
+
+### Deploy
+
+```bash
+cd services
+npm run topic                       # create the HCS audit topic
+npm run deploy                      # deploy CommonPool to Hedera testnet
+npm run ens:update                  # write the ENSIP-26 records
+npm run committee                   # run the Bloxchain allowed/rejected demo
+```
+
+## Deployed contracts
+
+The deploy script writes the addresses to `services/data/deployments.json`. The table is filled after a funded testnet run.
+
+| Contract | Network | Address |
+|---|---|---|
+| `CommonPool` | Hedera testnet (296) | `0x…` |
+| HCS audit topic | Hedera testnet | `0.0.…` |
+| ENS resolver | Sepolia | `0x…` |
+| Bloxchain account | Sepolia | `0x…` |
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [docs/STRATEGY.md](docs/STRATEGY.md) | Prize map, hard gates, the selected sponsor stack, and why Uniswap/Tachi were dropped. |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, trust model, failure paths. |
+| [docs/TECHNICAL-REVIEW.md](docs/TECHNICAL-REVIEW.md) | Candid audit of the contract, services, web, and integrations, with a prioritized roadmap. |
+| [docs/STRESS-TEST.md](docs/STRESS-TEST.md) | Attack scenarios, economic stress test, judge Q&A, test matrix. |
+| [docs/API.md](docs/API.md) | x402 services, score API, EIP-712 domain, error codes. |
+| [docs/EVIDENCE.md](docs/EVIDENCE.md) | Test evidence, demo output, on-chain evidence table, HCS message types. |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | How to verify the contracts, services, score signature, HCS log, ENS records, committee, and relayer. |
+| [docs/PITCH.md](docs/PITCH.md) | One-liner, three-minute outline, why now, judge Q&A. |
+| [docs/BUSINESS.md](docs/BUSINESS.md) | Problem, customer, wedge, model, go-to-market, competition, moat, roadmap. |
+| [docs/NETWORK_IMPACT.md](docs/NETWORK_IMPACT.md) | Hedera, ENS, and Bloxchain impact, and the metrics to watch. |
+| [docs/DEMO.md](docs/DEMO.md) | Three-minute shot list and recording checklist. |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Step-by-step recording script with timestamps. |
+| [docs/LLM_AGENTS.md](docs/LLM_AGENTS.md) | The agent loop, decision engine, model layer, and guardrails. |
+| [docs/ENS.md](docs/ENS.md) | ENSv2 registration, ENSIP-26 records, and the agent-written update script. |
+| [docs/COMMITTEE.md](docs/COMMITTEE.md) | Bloxchain governed account, allowed/rejected demo, and the relayer boundary. |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Deploy the public score API (Railway, Fly, Render). |
+| [docs/DESIGN.md](docs/DESIGN.md) | Design tokens, typography, components, and motion. |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Form copy, prize selection, checklist, judge Q&A. |
+
+## Roadmap
+
+- Deploy the pool and score API to Hedera testnet with funded accounts.
+- Replace the allowlist with real identity and owner-separation proofs.
+- Move the pool to HTS/USDC.
+- Add a pull-based repayment router so one dissociated lender cannot block repayment.
+- Put the score signer and relayer keys in a KMS.
+- Add a public evidence page that verifies every HashScan link against the mirror node.
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers setup, conventions, testing, and the testnet rules that keep the demo accounts safe.
+
+Found something unclear or broken? Open an issue with the reproduction steps.
 
 ## License
 
-MIT.
+MIT. See [LICENSE](LICENSE).
