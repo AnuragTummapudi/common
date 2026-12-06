@@ -1,0 +1,212 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; src: url("assets/fonts/instrument-serif-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; src: url("assets/fonts/instrument-serif-italic-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-normal-500.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; src: url("assets/fonts/geist-normal-600.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-mono-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-mono-normal-500.woff2") format("woff2"); }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          background: #131313;
+          color: #ffffff;
+          font-family: "Geist", sans-serif;
+          overflow: hidden;
+        }
+        .s7-wrap {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          padding: 48px 88px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+        .s7-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+          padding-bottom: 14px;
+        }
+        .s7-eyebrow {
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #d7a762;
+        }
+        .s7-pill {
+          font-family: "Geist Mono", monospace;
+          font-size: 17px;
+          padding: 7px 18px;
+          border-radius: 999px;
+          background: #1c1c1e;
+          border: 2px solid #6ee7a8;
+          color: #6ee7a8;
+          letter-spacing: 0.08em;
+        }
+        .s7-stage { position: relative; flex: 1; }
+        .s7-beat-1 {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+        }
+        .s7-shot-card {
+          background: #ffffff;
+          border: 2px solid rgba(255, 255, 255, 0.18);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          color: #131313;
+        }
+        .s7-shot-bar {
+          padding: 12px 18px;
+          background: #f6f6f5;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.1);
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          color: #484848;
+          display: flex;
+          justify-content: space-between;
+        }
+        .s7-shot-vp { flex: 1; overflow: hidden; background: #f6f6f5; }
+        .s7-shot-img { width: 100%; height: 100%; object-fit: contain; object-position: center center; display: block; }
+
+        .s7-beat-2 {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 20px;
+          opacity: 0;
+        }
+        .s7-title { font-family: "Instrument Serif", serif; font-size: 64px; line-height: 1.05; margin: 0; }
+        .s7-pillars {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 16px;
+          flex: 1;
+        }
+        .s7-pillar {
+          background: #1c1c1e;
+          border: 2px solid rgba(255, 255, 255, 0.15);
+          padding: 26px 22px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 14px;
+        }
+        .s7-pillar.s7-gold-border { border-color: #d7a762; }
+        .s7-p-num { font-family: "Geist Mono", monospace; font-size: 17px; color: #d7a762; letter-spacing: 0.08em; }
+        .s7-p-h { font-family: "Instrument Serif", serif; font-size: 38px; line-height: 1.08; margin: 0; }
+        .s7-p-body { font-size: 21px; line-height: 1.4; color: #d8d8dc; margin: 0; }
+        .s7-test-strip {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          background: #1c1c1e;
+          border: 2px solid #6ee7a8;
+          padding: 20px 28px;
+          font-family: "Geist Mono", monospace;
+          font-size: 21px;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-07-infra" data-width="1920" data-height="1080">
+        <div class="s7-wrap" id="s7-wrap">
+          <div class="s7-header">
+            <div class="s7-eyebrow" data-layout-ignore>// 07 · HEDERA INFRASTRUCTURE &amp; ACCOUNTABILITY</div>
+            <div class="s7-pill" data-layout-ignore>HCS 0.0.11764936 · 11 CONFIRMED · 0 PENDING</div>
+          </div>
+
+          <div class="s7-stage">
+            <div class="s7-beat-1" id="s7-beat-1" data-hold>
+              <div class="s7-shot-card">
+                <div class="s7-shot-bar" data-layout-ignore>
+                  <span>hashscan.io/testnet/topic/0.0.11764936</span>
+                  <span>11 MIRROR NODE MESSAGES</span>
+                </div>
+                <div class="s7-shot-vp" data-layout-allow-overflow>
+                  <img id="s7-hs-topic" class="s7-shot-img" src="assets/shots/hashscan-hcs-topic.png" alt="HashScan HCS topic messages" />
+                </div>
+              </div>
+
+              <div class="s7-shot-card">
+                <div class="s7-shot-bar" data-layout-ignore>
+                  <span>commoncredit.vercel.app/activity</span>
+                  <span>COMMONPOOL 0.0.11764726</span>
+                </div>
+                <div class="s7-shot-vp" data-layout-allow-overflow>
+                  <img id="s7-act-img" class="s7-shot-img" src="assets/shots/activity-hcs.png" alt="Live HCS audit log" />
+                </div>
+              </div>
+            </div>
+
+            <div class="s7-beat-2" id="s7-beat-2" data-hold>
+              <h2 class="s7-title" id="s7-title">Engineered for adversarial safety and exact settlement.</h2>
+
+              <div class="s7-pillars">
+                <div class="s7-pillar" id="s7-p1">
+                  <div class="s7-p-num" data-layout-ignore>01 · UNITS</div>
+                  <h3 class="s7-p-h">Tinybar Accounting</h3>
+                  <p class="s7-p-body">Native 8-decimal tinybar storage reconciled against 18-decimal Hedera JSON-RPC weibars.</p>
+                </div>
+                <div class="s7-pillar" id="s7-p2">
+                  <div class="s7-p-num" data-layout-ignore>02 · SOLVENCY</div>
+                  <h3 class="s7-p-h">Balance Isolation</h3>
+                  <p class="s7-p-body">Member stakes, pending payouts, locked auction pots, and scheduler reserves never mix with lending liquidity.</p>
+                </div>
+                <div class="s7-pillar s7-gold-border" id="s7-p3">
+                  <div class="s7-p-num" data-layout-ignore>03 · EXPOSURE</div>
+                  <h3 class="s7-p-h">Risk Limits &amp; HIP-1215</h3>
+                  <p class="s7-p-body">50% maxExposureBps cap, 450 score floor, and guarded native scheduling reserve checks.</p>
+                </div>
+                <div class="s7-pillar" id="s7-p4">
+                  <div class="s7-p-num" data-layout-ignore>04 · DURABILITY</div>
+                  <h3 class="s7-p-h">Idempotent Ledger</h3>
+                  <p class="s7-p-body">Replay-safe Idempotency-Key cache, reconciled x402 settlements, and durable HCS outbox.</p>
+                </div>
+                <div class="s7-pillar" id="s7-p5">
+                  <div class="s7-p-num" data-layout-ignore>05 · TESTING</div>
+                  <h3 class="s7-p-h">Invariant Suite</h3>
+                  <p class="s7-p-body">Fuzzing and adversarial regression tests across wrong salts, reentrancy, and defaults.</p>
+                </div>
+              </div>
+
+              <div class="s7-test-strip" id="s7-test-strip" data-layout-ignore>
+                <span style="color:#6ee7a8;">VERIFIED TEST SUITE</span>
+                <span>64 Foundry Tests (36 Unit · 27 Regression · 7 Invariants / 5,120 Calls) + 49 Service Tests</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s7-beat-1", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0);
+        tl.fromTo("#s7-hs-topic", { scale: 1.0 }, { scale: 1.07, duration: 11.2, ease: "power1.inOut" }, 0.3);
+        tl.fromTo("#s7-act-img", { scale: 1.0 }, { scale: 1.07, duration: 11.2, ease: "power1.inOut" }, 0.3);
+
+        tl.to("#s7-beat-1", { opacity: 0, duration: 0.35, ease: "power2.in" }, 11.65);
+        tl.fromTo("#s7-beat-2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 12.0);
+        tl.fromTo("#s7-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 12.1);
+        tl.fromTo("#s7-p1, #s7-p2, #s7-p3, #s7-p4, #s7-p5", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.85, ease: "power3.out" }, 12.7);
+        tl.fromTo("#s7-test-strip", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 17.5);
+        tl.to("#s7-wrap", { opacity: 0, duration: 0.35, ease: "power2.in" }, 24.6);
+        window.__timelines["scene-07-infra"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

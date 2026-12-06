@@ -1,0 +1,228 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; src: url("assets/fonts/instrument-serif-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; src: url("assets/fonts/instrument-serif-italic-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-normal-500.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; src: url("assets/fonts/geist-normal-600.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-mono-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-mono-normal-500.woff2") format("woff2"); }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          background: #eeeeee;
+          color: #131313;
+          font-family: "Geist", sans-serif;
+          overflow: hidden;
+        }
+        .s6-wrap {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          padding: 48px 88px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+        .s6-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.14);
+          padding-bottom: 14px;
+        }
+        .s6-eyebrow {
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #484848;
+        }
+        .s6-pill {
+          font-family: "Geist Mono", monospace;
+          font-size: 17px;
+          padding: 7px 18px;
+          border-radius: 999px;
+          background: #131313;
+          color: #ffffff;
+          letter-spacing: 0.08em;
+        }
+        .s6-stage { position: relative; flex: 1; }
+        .s6-beat-1 {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: 0.85fr 1.25fr;
+          gap: 26px;
+        }
+        .s6-col { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+        .s6-name-card {
+          background: #ffffff;
+          border: 2px solid rgba(19, 19, 19, 0.14);
+          padding: 22px 26px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .s6-name-card.s6-dark { background: #131313; color: #ffffff; border-color: #131313; }
+        .s6-domain-list {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          font-family: "Geist Mono", monospace;
+          font-size: 21px;
+        }
+        .s6-domain-row {
+          display: flex;
+          justify-content: space-between;
+          padding: 12px 16px;
+          background: #f6f6f5;
+          border: 1px solid rgba(19, 19, 19, 0.12);
+        }
+        .s6-shot-card {
+          background: #ffffff;
+          border: 2px solid rgba(19, 19, 19, 0.16);
+          box-shadow: 0 22px 54px rgba(19, 19, 19, 0.09);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+        .s6-shot-bar {
+          padding: 12px 18px;
+          background: #f6f6f5;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.1);
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          color: #484848;
+          display: flex;
+          justify-content: space-between;
+        }
+        .s6-shot-vp { flex: 1; overflow: hidden; background: #f6f6f5; }
+        .s6-shot-img { width: 100%; height: 100%; object-fit: contain; object-position: center center; display: block; }
+
+        .s6-beat-2 {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: 1.22fr 0.88fr;
+          gap: 26px;
+          opacity: 0;
+        }
+        .s6-term {
+          background: #131313;
+          color: #ffffff;
+          padding: 26px 28px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .s6-term-k { font-family: "Geist Mono", monospace; font-size: 17px; letter-spacing: 0.1em; color: #d7a762; }
+        .s6-term-h { font-family: "Instrument Serif", serif; font-size: 40px; line-height: 1.08; letter-spacing: -0.005em; margin: 0; }
+        .s6-json {
+          font-family: "Geist Mono", monospace;
+          font-size: 19px;
+          line-height: 1.5;
+          background: #1c1c1e;
+          padding: 18px 20px;
+          color: #e4e4e7;
+        }
+        .s6-k { color: #d7a762; }
+        .s6-v { color: #6ee7a8; }
+      </style>
+
+      <div id="root" data-composition-id="scene-06-ens" data-width="1920" data-height="1080">
+        <div class="s6-wrap" id="s6-wrap">
+          <div class="s6-header">
+            <div class="s6-eyebrow" data-layout-ignore>// 06 · ENSv2 FINANCIAL IDENTITIES (SEPOLIA 11155111)</div>
+            <div class="s6-pill" data-layout-ignore>60 RECORDS · 4 MULTICALL TXS · UNIVERSALRESOLVERV2</div>
+          </div>
+
+          <div class="s6-stage">
+            <div class="s6-beat-1" id="s6-beat-1" data-hold>
+              <div class="s6-col">
+                <div class="s6-name-card s6-dark" id="s6-ens-why">
+                  <div class="s6-term-k" data-layout-ignore>SERVICE DISCOVERY &amp; TRUST ANCHOR</div>
+                  <h3 class="s6-term-h">Not vanity names — machine discovery</h3>
+                  <div style="font-size:22px;color:#d8d8dc;line-height:1.4;">
+                    PermissionedResolver publishes 60 metadata records so any caller discovers endpoints and issuers with zero hardcoding.
+                  </div>
+                </div>
+
+                <div class="s6-name-card" id="s6-ens-list" style="flex: 1;">
+                  <div class="s6-eyebrow" style="font-size:17px;" data-layout-ignore>COMMONCREDIT.ETH SUBNAMES</div>
+                  <div class="s6-domain-list" data-layout-ignore>
+                    <div class="s6-domain-row"><span>score.commoncredit.eth</span><span>0x8cb84baf…</span></div>
+                    <div class="s6-domain-row"><span>atlas.commoncredit.eth</span><span>0x0c9f3f13…</span></div>
+                    <div class="s6-domain-row"><span>echo.commoncredit.eth</span><span>0xa542daed…</span></div>
+                    <div class="s6-domain-row"><span>nova.commoncredit.eth</span><span>0xe6211bb0…</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="s6-shot-card">
+                <div class="s6-shot-bar" data-layout-ignore>
+                  <span>commoncredit.vercel.app/agents/echo</span>
+                  <span>RESOLVED LIVE ON SEPOLIA</span>
+                </div>
+                <div class="s6-shot-vp" data-layout-allow-overflow>
+                  <img id="s6-echo-img" class="s6-shot-img" src="assets/shots/agent-echo-ens.png" alt="Echo ENSv2 records" />
+                </div>
+              </div>
+            </div>
+
+            <div class="s6-beat-2" id="s6-beat-2" data-hold>
+              <div class="s6-shot-card">
+                <div class="s6-shot-bar" data-layout-ignore>
+                  <span>eth-sepolia.blockscout.com/tx/0x8cb84baf…</span>
+                  <span style="color:#1f7a4c;font-weight:600;">SUCCESS · BLOCK 12283380</span>
+                </div>
+                <div class="s6-shot-vp" data-layout-allow-overflow>
+                  <img id="s6-bs-img" class="s6-shot-img" src="assets/shots/blockscout-ens-multicall.png" alt="Sepolia Blockscout ENSv2 multicall" />
+                </div>
+              </div>
+
+              <div class="s6-col">
+                <div class="s6-term" id="s6-discover-out" style="flex: 1;">
+                  <div class="s6-term-k" data-layout-ignore>LIVE OUTPUT · npm run ens:discover</div>
+                  <h3 class="s6-term-h">Zero-hardcode resolution</h3>
+                  <div class="s6-json" data-layout-ignore>
+                    <div>{</div>
+                    <div>&nbsp;&nbsp;<span class="s6-k">"ensName"</span>: "score.commoncredit.eth",</div>
+                    <div>&nbsp;&nbsp;<span class="s6-k">"resolvedVia"</span>: "0xeEeEEEeE…144EeEe",</div>
+                    <div>&nbsp;&nbsp;<span class="s6-k">"resolverAddress"</span>: "0x124D77…4Fd9",</div>
+                    <div>&nbsp;&nbsp;<span class="s6-k">"bureauUrl"</span>: "https://…trycloudflare.com",</div>
+                    <div>&nbsp;&nbsp;<span class="s6-k">"trustedIssuer"</span>: "0x75fD2009…eBD4",</div>
+                    <div>&nbsp;&nbsp;<span class="s6-k">"hederaAccountId"</span>: "0.0.11764713",</div>
+                    <div>&nbsp;&nbsp;<span class="s6-k">"issuersEndpointOk"</span>: <span class="s6-v">true</span>,</div>
+                    <div>&nbsp;&nbsp;<span class="s6-k">"httpChallengeStatus"</span>: <span class="s6-v">402</span></div>
+                    <div>}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s6-beat-1", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0);
+        tl.fromTo("#s6-ens-why", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.3);
+        tl.fromTo("#s6-ens-list", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.8);
+        tl.fromTo("#s6-echo-img", { scale: 1.0 }, { scale: 1.07, duration: 13.0, ease: "power1.inOut" }, 0.4);
+
+        tl.to("#s6-beat-1", { opacity: 0, duration: 0.35, ease: "power2.in" }, 13.65);
+        tl.fromTo("#s6-beat-2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 14.0);
+        tl.fromTo("#s6-bs-img", { scale: 1.0 }, { scale: 1.08, duration: 14.5, ease: "power1.inOut" }, 14.3);
+        tl.fromTo("#s6-discover-out", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 15.2);
+        tl.to("#s6-wrap", { opacity: 0, duration: 0.35, ease: "power2.in" }, 29.6);
+        window.__timelines["scene-06-ens"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; src: url("assets/fonts/instrument-serif-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; src: url("assets/fonts/instrument-serif-italic-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-normal-500.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; src: url("assets/fonts/geist-normal-600.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-mono-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-mono-normal-500.woff2") format("woff2"); }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          background: #eeeeee;
+          color: #131313;
+          font-family: "Geist", sans-serif;
+          overflow: hidden;
+        }
+        .s2-wrap {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          padding: 52px 92px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+        .s2-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.14);
+          padding-bottom: 16px;
+        }
+        .s2-eyebrow {
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #484848;
+        }
+        .s2-pill {
+          font-family: "Geist Mono", monospace;
+          font-size: 18px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          padding: 8px 20px;
+          border-radius: 999px;
+          background: #131313;
+          color: #ffffff;
+        }
+        .s2-stage-area {
+          position: relative;
+          flex: 1;
+          margin-top: 24px;
+          margin-bottom: 22px;
+        }
+        .s2-video-shell {
+          position: absolute;
+          inset: 0;
+          background: #ffffff;
+          border: 2px solid rgba(19, 19, 19, 0.16);
+          box-shadow: 0 24px 60px rgba(19, 19, 19, 0.12);
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+        .s2-chrome {
+          height: 44px;
+          background: #f6f6f5;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.1);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 22px;
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          color: #484848;
+          flex-shrink: 0;
+        }
+        .s2-dots { display: flex; gap: 8px; }
+        .s2-dot { width: 11px; height: 11px; border-radius: 50%; background: #c8c8c8; }
+        .s2-media-box {
+          position: relative;
+          flex: 1;
+          overflow: hidden;
+          background: #eeeeee;
+        }
+        video.s2-vid {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+        .s2-mech-panel {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 34px;
+          opacity: 0;
+        }
+        .s2-mech-title {
+          font-family: "Instrument Serif", serif;
+          font-size: 76px;
+          line-height: 1.02;
+          letter-spacing: -0.03em;
+          margin: 0;
+          color: #131313;
+          max-width: 1360px;
+        }
+        .s2-mech-sub {
+          font-size: 28px;
+          line-height: 1.38;
+          color: #484848;
+          max-width: 1220px;
+          margin: 14px 0 0;
+        }
+        .s2-connector {
+          width: 100%;
+          height: 2px;
+          background: #c5922b;
+          transform-origin: left center;
+        }
+        .s2-loop-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 22px;
+          position: relative;
+        }
+        .s2-step-card {
+          background: #ffffff;
+          border: 2px solid rgba(19, 19, 19, 0.16);
+          padding: 32px 26px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .s2-step-card.s2-step-dark {
+          background: #131313;
+          color: #ffffff;
+          border-color: #131313;
+        }
+        .s2-step-num {
+          font-family: "Geist Mono", monospace;
+          font-size: 18px;
+          letter-spacing: 0.1em;
+          color: #8b5e0b;
+          font-weight: 500;
+        }
+        .s2-step-dark .s2-step-num { color: #d7a762; }
+        .s2-step-h {
+          font-family: "Instrument Serif", serif;
+          font-size: 46px;
+          line-height: 1.05;
+          margin: 0;
+        }
+        .s2-step-p {
+          font-size: 23px;
+          line-height: 1.38;
+          color: #484848;
+          margin: 0;
+        }
+        .s2-step-dark .s2-step-p { color: #d8d8dc; }
+        .s2-caption-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-top: 2px solid rgba(19, 19, 19, 0.14);
+          padding-top: 16px;
+          font-family: "Geist Mono", monospace;
+          font-size: 18px;
+          color: #484848;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-02-intro" data-width="1920" data-height="1080">
+        <div class="s2-wrap" id="s2-wrap">
+          <div class="s2-header">
+            <div class="s2-eyebrow" data-layout-ignore>// 02 · INTRODUCING COMMON</div>
+            <div class="s2-pill" data-layout-ignore>COOPERATIVE CREDIT ON HEDERA</div>
+          </div>
+
+          <div class="s2-stage-area">
+            <div class="s2-video-shell" id="s2-video-shell" data-hold>
+              <div class="s2-chrome" data-layout-ignore>
+                <div class="s2-dots" aria-hidden="true">
+                  <span class="s2-dot"></span><span class="s2-dot"></span><span class="s2-dot"></span>
+                </div>
+                <span>https://commoncredit.vercel.app</span>
+                <span>1.0× LIVE CAPTURE</span>
+              </div>
+              <div class="s2-media-box">
+                <video
+                  id="s2-landing-vid"
+                  class="clip s2-vid"
+                  data-start="0"
+                  data-duration="10"
+                  muted
+                  playsinline
+                  src="assets/media/landing-live.mp4"
+                ></video>
+              </div>
+            </div>
+
+            <div class="s2-mech-panel" id="s2-mech-panel" data-hold>
+              <div>
+                <h2 class="s2-mech-title" id="s2-mech-title">
+                  Rotating savings and credit, rebuilt for autonomous software.
+                </h2>
+                <p class="s2-mech-sub" id="s2-mech-sub">
+                  Instead of idle collateral, Common turns continuous x402 revenue into shared pool liquidity and on-chain credit history.
+                </p>
+              </div>
+
+              <div class="s2-connector" id="s2-conn"></div>
+
+              <div class="s2-loop-grid">
+                <div class="s2-step-card" id="s2-step-1">
+                  <div class="s2-step-num" data-layout-ignore>01 · EARN</div>
+                  <h3 class="s2-step-h">x402 Revenue</h3>
+                  <p class="s2-step-p">Agents sell metered API calls and settle per request on Hedera Testnet.</p>
+                </div>
+                <div class="s2-step-card s2-step-dark" id="s2-step-2">
+                  <div class="s2-step-num" data-layout-ignore>02 · POOL</div>
+                  <h3 class="s2-step-h">10% Shared Pot</h3>
+                  <p class="s2-step-p">Ten percent of every x402 payment routes into CommonPool automatically.</p>
+                </div>
+                <div class="s2-step-card" id="s2-step-3">
+                  <div class="s2-step-num" data-layout-ignore>03 · ACCESS</div>
+                  <h3 class="s2-step-h">Auction or Advance</h3>
+                  <p class="s2-step-p">Win the pot in sealed bidding or draw working capital priced by score.</p>
+                </div>
+                <div class="s2-step-card" id="s2-step-4">
+                  <div class="s2-step-num" data-layout-ignore>04 · CREDIBILITY</div>
+                  <h3 class="s2-step-h">Repay &amp; Score</h3>
+                  <p class="s2-step-p">Repayments flow from future income, raising on-chain score (300–850).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s2-caption-bar" data-layout-ignore>
+            <span>COMMONPOOL · 0xec86fc3a…4c7c373f (0.0.11764726)</span>
+            <span>IDENTITY + SCORE + CREDIT IN ONE SYSTEM</span>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s2-video-shell", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, 0);
+        tl.to("#s2-video-shell", { opacity: 0, scale: 0.97, duration: 0.45, ease: "power2.in" }, 9.55);
+        tl.fromTo("#s2-mech-panel", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 9.95);
+        tl.fromTo("#s2-mech-title", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 10.05);
+        tl.fromTo("#s2-mech-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 10.35);
+        tl.fromTo("#s2-conn", { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: "power2.inOut" }, 10.6);
+        tl.fromTo("#s2-step-1", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 10.7);
+        tl.fromTo("#s2-step-2", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 11.2);
+        tl.fromTo("#s2-step-3", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 11.7);
+        tl.fromTo("#s2-step-4", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 12.2);
+        tl.to("#s2-wrap", { opacity: 0, duration: 0.35, ease: "power2.in" }, 19.6);
+        window.__timelines["scene-02-intro"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

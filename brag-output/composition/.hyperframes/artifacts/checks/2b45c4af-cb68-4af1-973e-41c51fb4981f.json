@@ -1,0 +1,440 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 9
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 210,
+    "samples": [
+      11.667,
+      35,
+      58.333,
+      81.667,
+      105,
+      128.333,
+      151.667,
+      175,
+      198.333
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      11.667,
+      58.333,
+      105,
+      151.667,
+      198.333
+    ],
+    "checked": 27,
+    "passed": 27
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 7,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "film_silent",
+        "severity": "warning",
+        "message": "This 210 s film has no sound source (no <audio>, no <video> with sound): add a music bed and sounds on the visible actions unless the person asked for silence; see references/sound.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 6 text elements stay under it for 0.5 s or more, the smallest \"01 · ZERO COLLATERAL\" at 22 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "01 · ZERO COLLATERAL",
+        "selector": "#s1-b1 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-01-hook.html",
+        "bbox": {
+          "x": 1098.7,
+          "y": 634.08,
+          "width": 264,
+          "height": 28
+        },
+        "time": 4.558,
+        "times": [
+          4.558,
+          4.558,
+          5.609,
+          5.609,
+          6.311,
+          6.311
+        ],
+        "fontPx": 22,
+        "floorPx": 28,
+        "seconds": 10.518,
+        "elements": [
+          {
+            "selector": "#s1-b1 > span:nth-of-type(1)",
+            "text": "01 · ZERO COLLATERAL",
+            "fontPx": 22,
+            "time": 4.558,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s1-b1 > span:nth-of-type(2)",
+            "text": "BLOCKED",
+            "fontPx": 22,
+            "time": 4.558,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s1-b2 > span:nth-of-type(1)",
+            "text": "02 · NO CREDIT HISTORY",
+            "fontPx": 22,
+            "time": 5.609,
+            "seconds": 9.467
+          },
+          {
+            "selector": "#s1-b2 > span:nth-of-type(2)",
+            "text": "BLOCKED",
+            "fontPx": 22,
+            "time": 5.609,
+            "seconds": 9.467
+          },
+          {
+            "selector": "#s1-b3 > span:nth-of-type(1)",
+            "text": "03 · NO LEGAL PERSONHOOD",
+            "fontPx": 22,
+            "time": 6.311,
+            "seconds": 8.765
+          },
+          {
+            "selector": "#s1-b3 > span:nth-of-type(2)",
+            "text": "BLOCKED",
+            "fontPx": 22,
+            "time": 6.311,
+            "seconds": 8.765
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 4 text elements stay under it for 0.5 s or more, the smallest \"Agents sell metered API calls and set...\" at 23 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Agents sell metered API calls and settle per request on Hedera Testnet.",
+        "selector": "#s2-step-1 > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-02-intro.html",
+        "bbox": {
+          "x": 120,
+          "y": 709.22,
+          "width": 350.94,
+          "height": 93.47
+        },
+        "time": 26.294,
+        "times": [
+          26.294,
+          26.995,
+          27.696,
+          28.748
+        ],
+        "fontPx": 23,
+        "floorPx": 28,
+        "seconds": 8.765,
+        "elements": [
+          {
+            "selector": "#s2-step-1 > p:nth-of-type(1)",
+            "text": "Agents sell metered API calls and settle per request on Hedera Testnet.",
+            "fontPx": 23,
+            "time": 26.294,
+            "seconds": 8.765
+          },
+          {
+            "selector": "#s2-step-2 > p:nth-of-type(1)",
+            "text": "Ten percent of every x402 payment routes into CommonPool automatically.",
+            "fontPx": 23,
+            "time": 26.995,
+            "seconds": 8.064
+          },
+          {
+            "selector": "#s2-step-3 > p:nth-of-type(1)",
+            "text": "Win the pot in sealed bidding or draw working capital priced by score.",
+            "fontPx": 23,
+            "time": 27.696,
+            "seconds": 7.363
+          },
+          {
+            "selector": "#s2-step-4 > p:nth-of-type(1)",
+            "text": "Repayments flow from future income, raising on-chain score (300–850).",
+            "fontPx": 23,
+            "time": 28.748,
+            "seconds": 6.311
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, the smallest \"Members commit a salted hash, reveal ...\" at 22 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Members commit a salted hash, reveal in window, and receive pot × (1 − discount). Discount stays in the pool.",
+        "selector": "#s3-card-auction > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-03-financing.html",
+        "bbox": {
+          "x": 1179.74,
+          "y": 228.19,
+          "width": 616.51,
+          "height": 58.36
+        },
+        "time": 35.76,
+        "times": [
+          35.76,
+          44.875
+        ],
+        "fontPx": 22,
+        "floorPx": 28,
+        "seconds": 8.414,
+        "elements": [
+          {
+            "selector": "#s3-card-auction > p:nth-of-type(1)",
+            "text": "Members commit a salted hash, reveal in window, and receive pot × (1 − discount). Discount stays in the pool.",
+            "fontPx": 22,
+            "time": 35.76,
+            "seconds": 8.414
+          },
+          {
+            "selector": "#s3-adv-card > p:nth-of-type(1)",
+            "text": "Borrow against verified contributions; repay from future x402 revenue.",
+            "fontPx": 22,
+            "time": 44.875,
+            "seconds": 15.075
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 3 text elements stay under it for 0.5 s or more, the smallest \"Reasoning & price feed service. Prese...\" at 22 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Reasoning & price feed service. Preserves treasury reserves; conservative discount shading.",
+        "selector": "#s4-ag-atlas > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-04-intelligence.html",
+        "bbox": {
+          "x": 118,
+          "y": 244.1,
+          "width": 495.56,
+          "height": 58.36
+        },
+        "time": 60.651,
+        "times": [
+          60.651,
+          61.002,
+          61.352
+        ],
+        "fontPx": 22,
+        "floorPx": 28,
+        "seconds": 10.869,
+        "elements": [
+          {
+            "selector": "#s4-ag-atlas > p:nth-of-type(1)",
+            "text": "Reasoning & price feed service. Preserves treasury reserves; conservative discount shading.",
+            "fontPx": 22,
+            "time": 60.651,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s4-ag-echo > p:nth-of-type(1)",
+            "text": "Retrieval & sentiment API. Actively builds pool contribution history to unlock advance capacity.",
+            "fontPx": 22,
+            "time": 61.002,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s4-ag-nova > p:nth-of-type(1)",
+            "text": "Synthesis & pool risk service. Supplies paid risk inputs to the Credit Bureau over x402.",
+            "fontPx": 22,
+            "time": 61.352,
+            "seconds": 10.168
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"PermissionedResolver publishes 60 metadata re...\" renders at 22 px for 13.32 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "PermissionedResolver publishes 60 metadata records so any caller discovers endpoints and issuers with zero hardcoding.",
+        "selector": "#s6-ens-why > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-06-ens.html",
+        "bbox": {
+          "x": 116,
+          "y": 229.02,
+          "width": 609.94,
+          "height": 58.8
+        },
+        "time": 135.676,
+        "times": [
+          135.676
+        ],
+        "fontPx": 22,
+        "floorPx": 28,
+        "seconds": 13.323,
+        "elements": [
+          {
+            "selector": "#s6-ens-why > div:nth-of-type(2)",
+            "text": "PermissionedResolver publishes 60 metadata records so any caller discovers endpoints and issuers with zero hardcoding.",
+            "fontPx": 22,
+            "time": 135.676,
+            "seconds": 13.323
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 5 text elements stay under it for 0.5 s or more, the smallest \"Native 8-decimal tinybar storage reco...\" at 21 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Native 8-decimal tinybar storage reconciled against 18-decimal Hedera JSON-RPC weibars.",
+        "selector": "#s7-p1 > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-07-infra.html",
+        "bbox": {
+          "x": 112,
+          "y": 796.47,
+          "width": 287.98,
+          "height": 115.17
+        },
+        "time": 178.097,
+        "times": [
+          178.097,
+          178.798,
+          179.85,
+          180.551,
+          181.252
+        ],
+        "fontPx": 21,
+        "floorPx": 28,
+        "seconds": 11.92,
+        "elements": [
+          {
+            "selector": "#s7-p1 > p:nth-of-type(1)",
+            "text": "Native 8-decimal tinybar storage reconciled against 18-decimal Hedera JSON-RPC weibars.",
+            "fontPx": 21,
+            "time": 178.097,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s7-p2 > p:nth-of-type(1)",
+            "text": "Member stakes, pending payouts, locked auction pots, and scheduler reserves never mix with lending liquidity.",
+            "fontPx": 21,
+            "time": 178.798,
+            "seconds": 11.219
+          },
+          {
+            "selector": "#s7-p3 > p:nth-of-type(1)",
+            "text": "50% maxExposureBps cap, 450 score floor, and guarded native scheduling reserve checks.",
+            "fontPx": 21,
+            "time": 179.85,
+            "seconds": 10.167
+          },
+          {
+            "selector": "#s7-p4 > p:nth-of-type(1)",
+            "text": "Replay-safe Idempotency-Key cache, reconciled x402 settlements, and durable HCS outbox.",
+            "fontPx": 21,
+            "time": 180.551,
+            "seconds": 9.466
+          },
+          {
+            "selector": "#s7-p5 > p:nth-of-type(1)",
+            "text": "Fuzzing and adversarial regression tests across wrong salts, reentrancy, and defaults.",
+            "fontPx": 21,
+            "time": 181.252,
+            "seconds": 8.765
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.3509999999999991,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

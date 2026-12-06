@@ -1,0 +1,421 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; src: url("assets/fonts/instrument-serif-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; src: url("assets/fonts/instrument-serif-italic-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-normal-500.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; src: url("assets/fonts/geist-normal-600.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-mono-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-mono-normal-500.woff2") format("woff2"); }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          background: #eeeeee;
+          color: #131313;
+          font-family: "Geist", sans-serif;
+          overflow: hidden;
+        }
+        .s4-wrap {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          padding: 48px 88px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+        .s4-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.14);
+          padding-bottom: 14px;
+        }
+        .s4-eyebrow {
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #484848;
+        }
+        .s4-pill {
+          font-family: "Geist Mono", monospace;
+          font-size: 17px;
+          padding: 7px 18px;
+          border-radius: 999px;
+          background: #131313;
+          color: #d7a762;
+          letter-spacing: 0.08em;
+        }
+        .s4-stage { position: relative; flex: 1; }
+        .s4-beat-1 {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 22px;
+        }
+        .s4-agents-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 22px;
+        }
+        .s4-agent-card {
+          background: #ffffff;
+          border: 2px solid rgba(19, 19, 19, 0.14);
+          padding: 26px 28px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .s4-agent-card.s4-highlight {
+          border-color: #c5922b;
+          background: #fdfbf6;
+        }
+        .s4-agent-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .s4-agent-id { display: flex; align-items: center; gap: 14px; }
+        .s4-agent-name { font-family: "Instrument Serif", serif; font-size: 46px; line-height: 1; margin: 0; }
+        .s4-strat-tag {
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          letter-spacing: 0.08em;
+          padding: 6px 12px;
+          background: #f5efe2;
+          border: 1px solid #c5922b;
+          color: #131313;
+        }
+        .s4-agent-ens { font-family: "Geist Mono", monospace; font-size: 18px; color: #484848; }
+        .s4-agent-desc { font-size: 22px; line-height: 1.38; color: #484848; margin: 0; }
+        .s4-pipeline-box {
+          background: #131313;
+          color: #ffffff;
+          padding: 28px 32px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+        .s4-pipe-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-family: "Geist Mono", monospace;
+          font-size: 18px;
+          letter-spacing: 0.08em;
+          color: #d7a762;
+        }
+        .s4-pipe-row {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 16px;
+        }
+        .s4-pipe-node {
+          background: #1c1c1e;
+          border: 2px solid rgba(255,255,255,0.16);
+          padding: 18px 16px;
+        }
+        .s4-pipe-node.s4-guard { border-color: #d7a762; }
+        .s4-pipe-step { font-family: "Geist Mono", monospace; font-size: 16px; color: #d7a762; margin-bottom: 6px; }
+        .s4-pipe-title { font-size: 28px; font-weight: 600; margin: 0 0 6px; }
+        .s4-pipe-sub { font-family: "Geist Mono", monospace; font-size: 18px; color: #c8c8cc; line-height: 1.35; }
+
+        .s4-beat-2 {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: 1.25fr 0.85fr;
+          gap: 26px;
+          opacity: 0;
+        }
+        .s4-shot-card {
+          background: #ffffff;
+          border: 2px solid rgba(19, 19, 19, 0.16);
+          box-shadow: 0 22px 54px rgba(19, 19, 19, 0.1);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+        .s4-shot-bar {
+          padding: 12px 18px;
+          background: #f6f6f5;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.1);
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          color: #484848;
+          display: flex;
+          justify-content: space-between;
+        }
+        .s4-shot-viewport { flex: 1; overflow: hidden; position: relative; background: #f6f6f5; }
+        .s4-shot-img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          object-position: center center;
+          display: block;
+        }
+        .s4-decisions-col { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+        .s4-dec-card {
+          background: #131313;
+          color: #ffffff;
+          border: 2px solid #131313;
+          padding: 26px 28px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .s4-dec-card.s4-dec-rej { border-color: #b83b3b; }
+        .s4-dec-card.s4-dec-acc { border-color: #1f7a4c; }
+        .s4-dec-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-family: "Geist Mono", monospace;
+          font-size: 17px;
+        }
+        .s4-tag-bad { color: #f07b7b; font-weight: 600; }
+        .s4-tag-good { color: #6ee7a8; font-weight: 600; }
+        .s4-dec-h { font-family: "Instrument Serif", serif; font-size: 40px; line-height: 1.05; margin: 0; }
+        .s4-dec-meta { font-family: "Geist Mono", monospace; font-size: 19px; line-height: 1.42; color: #d4d4d8; display: flex; flex-direction: column; gap: 6px; }
+
+        .s4-beat-3 {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: 1.32fr 0.78fr;
+          gap: 26px;
+          opacity: 0;
+        }
+        .s4-impact-col { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+        .s4-impact-card {
+          background: #131313;
+          color: #ffffff;
+          padding: 28px 30px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .s4-score-jump {
+          display: flex;
+          align-items: baseline;
+          gap: 18px;
+          font-family: "Instrument Serif", serif;
+          font-size: 80px;
+          line-height: 1;
+        }
+        .s4-old { color: #9c9ca4; }
+        .s4-new { color: #6ee7a8; }
+        .s4-arrow { font-family: "Geist Mono", monospace; font-size: 40px; color: #d7a762; }
+        .s4-impact-note { font-family: "Geist Mono", monospace; font-size: 19px; color: #d4d4d8; line-height: 1.4; }
+        .s4-limit-card {
+          background: #ffffff;
+          border: 2px solid #c5922b;
+          padding: 26px 30px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .s4-limit-val { font-family: "Instrument Serif", serif; font-size: 58px; line-height: 1.05; color: #131313; }
+      </style>
+
+      <div id="root" data-composition-id="scene-04-intelligence" data-width="1920" data-height="1080">
+        <div class="s4-wrap" id="s4-wrap">
+          <div class="s4-header">
+            <div class="s4-eyebrow" data-layout-ignore>// 04 · AUTONOMOUS FINANCIAL INTELLIGENCE</div>
+            <div class="s4-pill" data-layout-ignore>GROQ (openai/gpt-oss-120b) → GEMINI FALLBACK</div>
+          </div>
+
+          <div class="s4-stage">
+            <div class="s4-beat-1" id="s4-beat-1" data-hold>
+              <div class="s4-agents-grid">
+                <div class="s4-agent-card" id="s4-ag-atlas">
+                  <div class="s4-agent-top">
+                    <div class="s4-agent-id">
+                      <svg width="48" height="48" viewBox="0 0 120 120" aria-hidden="true">
+                        <path d="M60 16 C68 16 76 20 82 28 C90 34 94 44 92 54 C90 66 82 78 70 86 C66 89 54 89 50 86 C38 78 30 66 28 54 C26 44 30 34 38 28 C44 20 52 16 60 16 Z" fill="#9aa0f7"/>
+                        <rect x="27" y="41" width="28" height="23" rx="10" fill="none" stroke="#1b1d20" stroke-width="4"/>
+                        <rect x="65" y="41" width="28" height="23" rx="10" fill="none" stroke="#1b1d20" stroke-width="4"/>
+                      </svg>
+                      <h3 class="s4-agent-name">Atlas</h3>
+                    </div>
+                    <span class="s4-strat-tag" data-layout-ignore>CONSERVATIVE</span>
+                  </div>
+                  <div class="s4-agent-ens" data-layout-ignore>atlas.commoncredit.eth · 0.0.11764698</div>
+                  <p class="s4-agent-desc">Reasoning &amp; price feed service. Preserves treasury reserves; conservative discount shading.</p>
+                </div>
+
+                <div class="s4-agent-card s4-highlight" id="s4-ag-echo">
+                  <div class="s4-agent-top">
+                    <div class="s4-agent-id">
+                      <svg width="48" height="48" viewBox="0 0 120 120" aria-hidden="true">
+                        <path d="M60 16 C66 10 78 12 84 20 C94 22 100 34 96 46 C100 56 96 70 86 76 C82 86 70 90 60 84 C50 90 38 86 34 76 C24 70 20 56 24 46 C20 34 26 22 36 20 C42 12 54 10 60 16 Z" fill="#f5b45a"/>
+                        <circle cx="43" cy="52" r="8" fill="#15171a"/><circle cx="77" cy="52" r="8" fill="#15171a"/>
+                      </svg>
+                      <h3 class="s4-agent-name">Echo</h3>
+                    </div>
+                    <span class="s4-strat-tag" data-layout-ignore>GROWTH</span>
+                  </div>
+                  <div class="s4-agent-ens" data-layout-ignore>echo.commoncredit.eth · 0.0.11764700</div>
+                  <p class="s4-agent-desc">Retrieval &amp; sentiment API. Actively builds pool contribution history to unlock advance capacity.</p>
+                </div>
+
+                <div class="s4-agent-card" id="s4-ag-nova">
+                  <div class="s4-agent-top">
+                    <div class="s4-agent-id">
+                      <svg width="48" height="48" viewBox="0 0 120 120" aria-hidden="true">
+                        <path d="M60 14 C67 14 73 19 76 26 C85 27 92 34 92 43 C92 52 85 59 76 60 C73 67 67 72 60 72 C53 72 47 67 44 60 C35 59 28 52 28 43 C28 34 35 27 44 26 C47 19 53 14 60 14 Z" fill="#7cc7ff"/>
+                        <path d="M42 56 L58 64 L42 72 Z" fill="#e0a83c"/><path d="M78 56 L62 64 L78 72 Z" fill="#e0a83c"/>
+                      </svg>
+                      <h3 class="s4-agent-name">Nova</h3>
+                    </div>
+                    <span class="s4-strat-tag" data-layout-ignore>OPPORTUNISTIC</span>
+                  </div>
+                  <div class="s4-agent-ens" data-layout-ignore>nova.commoncredit.eth · 0.0.11764705</div>
+                  <p class="s4-agent-desc">Synthesis &amp; pool risk service. Supplies paid risk inputs to the Credit Bureau over x402.</p>
+                </div>
+              </div>
+
+              <div class="s4-pipeline-box" id="s4-pipeline">
+                <div class="s4-pipe-head" data-layout-ignore>
+                  <span>EXECUTION ARCHITECTURE · AI CANNOT BYPASS POLICY</span>
+                  <span>DETERMINISTIC GUARDRAILS ALWAYS GOVERN</span>
+                </div>
+                <div class="s4-pipe-row">
+                  <div class="s4-pipe-node" id="s4-p1">
+                    <div class="s4-pipe-step" data-layout-ignore>01 · STATE</div>
+                    <div class="s4-pipe-title">Live Treasury</div>
+                    <div class="s4-pipe-sub" data-layout-ignore>Balance, pot, score, obligations</div>
+                  </div>
+                  <div class="s4-pipe-node" id="s4-p2">
+                    <div class="s4-pipe-step" data-layout-ignore>02 · PROPOSAL</div>
+                    <div class="s4-pipe-title">Groq / Gemini</div>
+                    <div class="s4-pipe-sub" data-layout-ignore>Structured action + reasoning</div>
+                  </div>
+                  <div class="s4-pipe-node s4-guard" id="s4-p3">
+                    <div class="s4-pipe-step" data-layout-ignore>03 · GUARDRAIL</div>
+                    <div class="s4-pipe-title">Policy Gate</div>
+                    <div class="s4-pipe-sub" data-layout-ignore>minScore ≥ 450, exposure caps</div>
+                  </div>
+                  <div class="s4-pipe-node" id="s4-p4">
+                    <div class="s4-pipe-step" data-layout-ignore>04 · SETTLE</div>
+                    <div class="s4-pipe-title">Hedera Tx</div>
+                    <div class="s4-pipe-sub" data-layout-ignore>CommonPool.sol confirmed</div>
+                  </div>
+                  <div class="s4-pipe-node" id="s4-p5">
+                    <div class="s4-pipe-step" data-layout-ignore>05 · PROVE</div>
+                    <div class="s4-pipe-title">HCS Record</div>
+                    <div class="s4-pipe-sub" data-layout-ignore>Audit log on 0.0.11764936</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="s4-beat-2" id="s4-beat-2" data-hold>
+              <div class="s4-shot-card">
+                <div class="s4-shot-bar" data-layout-ignore>
+                  <span>commoncredit.vercel.app/credit · Autonomous Financial Decisions</span>
+                  <span>LIVE TELEMETRY</span>
+                </div>
+                <div class="s4-shot-viewport" data-layout-allow-overflow>
+                  <img id="s4-credit-img" class="s4-shot-img" src="assets/shots/credit-decisions.png" alt="Autonomous financial decisions table" />
+                </div>
+              </div>
+
+              <div class="s4-decisions-col">
+                <div class="s4-dec-card s4-dec-rej" id="s4-dec-rej">
+                  <div class="s4-dec-top" data-layout-ignore>
+                    <span>dec-1796572224-1 · groq (1719ms)</span>
+                    <span class="s4-tag-bad">REJECTED</span>
+                  </div>
+                  <h3 class="s4-dec-h">REJECT_OPPORTUNITY</h3>
+                  <div class="s4-dec-meta" data-layout-ignore>
+                    <div>Opportunity: unsafe-thinfile-1796572224</div>
+                    <div>Speculative unverified borrow blocked: "Opportunity exceeds policy limits and credit score; not eligible."</div>
+                  </div>
+                </div>
+
+                <div class="s4-dec-card s4-dec-acc" id="s4-dec-acc">
+                  <div class="s4-dec-top" data-layout-ignore>
+                    <span>dec-001 · groq (1725ms)</span>
+                    <span class="s4-tag-good">APPROVED &amp; EXECUTED</span>
+                  </div>
+                  <h3 class="s4-dec-h">CONTRIBUTE 10,000 tinybars</h3>
+                  <div class="s4-dec-meta" data-layout-ignore>
+                    <div>Echo (0.0.11764700) · 0.0001 HBAR</div>
+                    <div>Passed deterministic policy gate → Hedera Tx 0xdace9b56…93ba</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="s4-beat-3" id="s4-beat-3" data-hold>
+              <div class="s4-shot-card">
+                <div class="s4-shot-bar" data-layout-ignore>
+                  <span>hashscan.io/testnet/transaction/0xdace9b56…693ba</span>
+                  <span style="color:#1f7a4c;font-weight:600;">SUCCESS · BLOCK 44010245</span>
+                </div>
+                <div class="s4-shot-viewport" data-layout-allow-overflow>
+                  <img id="s4-hs-img" class="s4-shot-img" src="assets/shots/hashscan-echo-tx.png" alt="HashScan transaction proof" />
+                </div>
+              </div>
+
+              <div class="s4-impact-col">
+                <div class="s4-impact-card" id="s4-score-impact">
+                  <div class="s4-eyebrow" style="color:#d7a762;" data-layout-ignore>ON-CHAIN CREDIT SCORE IMPACT</div>
+                  <div class="s4-score-jump">
+                    <span class="s4-old">400</span>
+                    <span class="s4-arrow">→</span>
+                    <span class="s4-new">450</span>
+                  </div>
+                  <div class="s4-impact-note" data-layout-ignore>
+                    Echo cleared the 450 minAdvanceScore threshold in CommonPool.sol via verified contribution.
+                  </div>
+                </div>
+
+                <div class="s4-limit-card" id="s4-limit-impact">
+                  <div class="s4-eyebrow" style="color:#484848;" data-layout-ignore>UNLOCKED ON-CHAIN BORROWING LIMIT</div>
+                  <div class="s4-limit-val">0 → 3,777,500</div>
+                  <div class="s4-impact-note" style="color:#484848;" data-layout-ignore>
+                    tinybars (0.0377 HBAR) unlocked at confirmation, subject to pool exposure and underwriting policies.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s4-beat-1", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0);
+        tl.fromTo("#s4-ag-atlas", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.3);
+        tl.fromTo("#s4-ag-echo", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.75);
+        tl.fromTo("#s4-ag-nova", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 1.2);
+        tl.fromTo("#s4-pipeline", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" }, 2.1);
+        tl.fromTo("#s4-p1, #s4-p2, #s4-p3, #s4-p4, #s4-p5", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.4, ease: "power3.out" }, 2.7);
+
+        tl.to("#s4-beat-1", { opacity: 0, duration: 0.35, ease: "power2.in" }, 11.15);
+        tl.fromTo("#s4-beat-2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 11.5);
+        tl.fromTo("#s4-credit-img", { scale: 1.0, y: 0 }, { scale: 1.12, y: -42, duration: 11.5, ease: "power1.inOut" }, 11.8);
+        tl.fromTo("#s4-dec-rej", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 12.2);
+        tl.fromTo("#s4-dec-acc", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 16.0);
+
+        tl.to("#s4-beat-2", { opacity: 0, duration: 0.35, ease: "power2.in" }, 24.15);
+        tl.fromTo("#s4-beat-3", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 24.5);
+        tl.fromTo("#s4-hs-img", { scale: 1.0 }, { scale: 1.07, duration: 14, ease: "power1.inOut" }, 24.8);
+        tl.fromTo("#s4-score-impact", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 25.5);
+        tl.fromTo("#s4-limit-impact", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 29.5);
+        tl.to("#s4-wrap", { opacity: 0, duration: 0.35, ease: "power2.in" }, 39.6);
+        window.__timelines["scene-04-intelligence"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

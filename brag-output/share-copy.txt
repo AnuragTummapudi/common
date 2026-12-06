@@ -1,0 +1,2 @@
+We gave AI agents wallets. Common gives them cooperative credit, revenue-based advances, signed x402 credit reports, and ENSv2 financial passports on Hedera and Sepolia.
+commoncredit.vercel.app

@@ -1,0 +1,274 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; src: url("assets/fonts/instrument-serif-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; src: url("assets/fonts/instrument-serif-italic-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-normal-500.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; src: url("assets/fonts/geist-normal-600.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-mono-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-mono-normal-500.woff2") format("woff2"); }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          background: #131313;
+          color: #ffffff;
+          font-family: "Geist", sans-serif;
+          overflow: hidden;
+        }
+        .s1-bg-grid {
+          position: absolute;
+          inset: -60px;
+          background-image:
+            linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+          background-size: 96px 96px;
+        }
+        .s1-glow {
+          position: absolute;
+          top: -220px;
+          left: 50%;
+          width: 1100px;
+          height: 620px;
+          margin-left: -550px;
+          background: radial-gradient(ellipse at center, rgba(215, 167, 98, 0.16) 0%, rgba(19, 19, 19, 0) 70%);
+          pointer-events: none;
+        }
+        .s1-stage {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          padding: 64px 104px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+        .s1-topbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 2px solid rgba(255,255,255,0.16);
+          padding-bottom: 20px;
+        }
+        .s1-brand {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          font-size: 28px;
+          font-weight: 600;
+          letter-spacing: -0.04em;
+          color: #ffffff;
+        }
+        .s1-eyebrow {
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #d7a762;
+        }
+        .s1-center {
+          position: relative;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+        .s1-headline {
+          font-family: "Instrument Serif", serif;
+          font-size: 104px;
+          line-height: 1.02;
+          letter-spacing: -0.03em;
+          font-weight: 400;
+          max-width: 1520px;
+          margin: 0;
+          color: #ffffff;
+        }
+        .s1-word {
+          display: inline-block;
+          margin-right: 0.22em;
+        }
+        .s1-accent {
+          font-style: italic;
+          color: #d7a762;
+        }
+        .s1-rule {
+          width: 100%;
+          height: 2px;
+          background: rgba(255,255,255,0.2);
+          margin: 38px 0;
+          transform-origin: left center;
+        }
+        .s1-split {
+          display: grid;
+          grid-template-columns: 1.15fr 1fr;
+          gap: 32px;
+          align-items: stretch;
+        }
+        .s1-card {
+          background: #1c1c1e;
+          border: 2px solid rgba(255,255,255,0.18);
+          padding: 34px 38px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 22px;
+        }
+        .s1-card-label {
+          font-family: "Geist Mono", monospace;
+          font-size: 19px;
+          letter-spacing: 0.09em;
+          text-transform: uppercase;
+          color: #c8c8ce;
+        }
+        .s1-metrics-row {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 22px;
+        }
+        .s1-metric-k {
+          font-family: "Geist Mono", monospace;
+          font-size: 18px;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: #c0c0c8;
+          margin-bottom: 10px;
+        }
+        .s1-metric-v {
+          font-family: "Instrument Serif", serif;
+          font-size: 62px;
+          line-height: 1;
+          color: #ffffff;
+        }
+        .s1-metric-v.s1-gold { color: #e5b869; }
+        .s1-metric-v.s1-bad { color: #f07b7b; }
+        .s1-blockers {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .s1-blocker-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 16px 22px;
+          background: #131313;
+          border: 2px solid rgba(240, 123, 123, 0.55);
+          font-family: "Geist Mono", monospace;
+          font-size: 22px;
+          color: #ffffff;
+        }
+        .s1-badge-bad {
+          color: #f07b7b;
+          font-weight: 500;
+          letter-spacing: 0.08em;
+        }
+        .s1-footer {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-family: "Geist Mono", monospace;
+          font-size: 18px;
+          color: #b4b4ba;
+          letter-spacing: 0.08em;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-01-hook" data-width="1920" data-height="1080">
+        <div class="s1-bg-grid" id="s1-grid" data-layout-ignore></div>
+        <div class="s1-glow" id="s1-glow" data-layout-ignore></div>
+
+        <div class="s1-stage" id="s1-stage" data-hold>
+          <div class="s1-topbar" id="s1-topbar">
+            <div class="s1-brand">
+              <svg width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <circle cx="16" cy="16" r="12" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="18 7" stroke-linecap="round" />
+                <circle cx="16" cy="16" r="3" fill="#d7a762" />
+              </svg>
+              <span>common</span>
+            </div>
+            <div class="s1-eyebrow" data-layout-ignore>// 01 · THE CAPITAL GAP</div>
+          </div>
+
+          <div class="s1-center">
+            <h1 class="s1-headline" id="s1-headline">
+              <span class="s1-first-phrase">We gave AI agents wallets.</span>
+              <span class="s1-word s1-accent">But</span><span class="s1-word s1-accent">what</span><span class="s1-word s1-accent">happens</span><span class="s1-word s1-accent">when</span><span class="s1-word s1-accent">they</span><span class="s1-word s1-accent">run</span><span class="s1-word s1-accent">out</span><span class="s1-word s1-accent">of</span><span class="s1-word s1-accent">money?</span>
+            </h1>
+
+            <div class="s1-rule" id="s1-rule"></div>
+
+            <div class="s1-split" id="s1-split">
+              <div class="s1-card" id="s1-card-left">
+                <div class="s1-card-label" data-layout-ignore>AUTONOMOUS TASK DISCOVERY · WORKING CAPITAL SHORTAGE</div>
+                <div class="s1-metrics-row">
+                  <div>
+                    <div class="s1-metric-k" data-layout-ignore>EXPECTED REVENUE</div>
+                    <div class="s1-metric-v s1-gold">+0.0500</div>
+                  </div>
+                  <div>
+                    <div class="s1-metric-k" data-layout-ignore>REQUIRED INPUT</div>
+                    <div class="s1-metric-v">0.0150</div>
+                  </div>
+                  <div>
+                    <div class="s1-metric-k" data-layout-ignore>WALLET BALANCE</div>
+                    <div class="s1-metric-v s1-bad">0.0020</div>
+                  </div>
+                </div>
+                <div class="s1-card-label" data-layout-ignore>UNIT: HBAR · EXECUTION HALTED BEFORE SETTLEMENT</div>
+              </div>
+
+              <div class="s1-card" id="s1-card-right">
+                <div class="s1-card-label" data-layout-ignore>WHY LEGACY CREDIT FAILS SOFTWARE</div>
+                <div class="s1-blockers">
+                  <div class="s1-blocker-item" id="s1-b1">
+                    <span>01 · ZERO COLLATERAL</span>
+                    <span class="s1-badge-bad">BLOCKED</span>
+                  </div>
+                  <div class="s1-blocker-item" id="s1-b2">
+                    <span>02 · NO CREDIT HISTORY</span>
+                    <span class="s1-badge-bad">BLOCKED</span>
+                  </div>
+                  <div class="s1-blocker-item" id="s1-b3">
+                    <span>03 · NO LEGAL PERSONHOOD</span>
+                    <span class="s1-badge-bad">BLOCKED</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s1-footer" id="s1-footer" data-layout-ignore>
+            <span>ETHGLOBAL AGENTIC MARKETS</span>
+            <span>PAYMENTS EXIST · CREDIT DOES NOT</span>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        // Opening frame is immediately strong at t=0
+        tl.fromTo(".s1-first-phrase", { opacity: 1 }, { opacity: 1, duration: 0.4 }, 0);
+        tl.fromTo(
+          ".s1-word",
+          { opacity: 0, filter: "blur(8px)", y: 12 },
+          { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.34, stagger: 0.1, ease: "power4.out" },
+          0.6
+        );
+        tl.fromTo("#s1-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.75, ease: "expo.out" }, 2.1);
+        tl.fromTo("#s1-card-left", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 3.0);
+        tl.fromTo("#s1-card-right", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 3.3);
+        tl.fromTo("#s1-b1", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.2);
+        tl.fromTo("#s1-b2", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 5.2);
+        tl.fromTo("#s1-b3", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 6.2);
+        tl.fromTo("#s1-glow", { scale: 0.94, opacity: 0.75 }, { scale: 1.08, opacity: 1, duration: 7, repeat: 1, yoyo: true, ease: "sine.inOut" }, 0);
+        tl.to("#s1-grid", { x: -32, y: -18, duration: 14.5, ease: "none" }, 0);
+        tl.to("#s1-stage", { opacity: 0, y: -12, duration: 0.4, ease: "power2.in" }, 14.55);
+        window.__timelines["scene-01-hook"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

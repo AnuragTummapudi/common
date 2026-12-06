@@ -1,0 +1,317 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; src: url("assets/fonts/instrument-serif-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; src: url("assets/fonts/instrument-serif-italic-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-normal-500.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; src: url("assets/fonts/geist-normal-600.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-mono-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-mono-normal-500.woff2") format("woff2"); }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          background: #eeeeee;
+          color: #131313;
+          font-family: "Geist", sans-serif;
+          overflow: hidden;
+        }
+        .s3-wrap {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          padding: 48px 88px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+        .s3-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.14);
+          padding-bottom: 14px;
+        }
+        .s3-eyebrow {
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #484848;
+        }
+        .s3-badge-live {
+          font-family: "Geist Mono", monospace;
+          font-size: 17px;
+          letter-spacing: 0.08em;
+          padding: 7px 18px;
+          border-radius: 999px;
+          background: #1f7a4c;
+          color: #ffffff;
+        }
+        .s3-badge-sim {
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          letter-spacing: 0.06em;
+          padding: 5px 14px;
+          border-radius: 999px;
+          background: #8b5e0b;
+          color: #ffffff;
+        }
+        .s3-main {
+          position: relative;
+          flex: 1;
+        }
+        .s3-live-grid {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: 1.32fr 0.88fr;
+          gap: 26px;
+          align-items: stretch;
+        }
+        .s3-shot-card {
+          background: #ffffff;
+          border: 2px solid rgba(19, 19, 19, 0.16);
+          box-shadow: 0 20px 50px rgba(19, 19, 19, 0.09);
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+        .s3-shot-bar {
+          padding: 12px 18px;
+          background: #f6f6f5;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.1);
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          color: #484848;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .s3-shot-img-wrap {
+          flex: 1;
+          overflow: hidden;
+          position: relative;
+          background: #f6f6f5;
+        }
+        .s3-shot-img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          object-position: center center;
+          display: block;
+        }
+        .s3-mechanics-col {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 18px;
+        }
+        .s3-info-card {
+          background: #ffffff;
+          border: 2px solid rgba(19, 19, 19, 0.14);
+          padding: 24px 26px;
+        }
+        .s3-info-card.s3-dark {
+          background: #131313;
+          color: #ffffff;
+          border-color: #131313;
+        }
+        .s3-info-k {
+          font-family: "Geist Mono", monospace;
+          font-size: 17px;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: #484848;
+          margin-bottom: 8px;
+        }
+        .s3-dark .s3-info-k { color: #d7a762; }
+        .s3-info-h {
+          font-family: "Instrument Serif", serif;
+          font-size: 40px;
+          line-height: 1.08;
+          margin: 0 0 8px;
+        }
+        .s3-info-p {
+          font-size: 22px;
+          line-height: 1.38;
+          color: #484848;
+          margin: 0;
+        }
+        .s3-dark .s3-info-p { color: #d8d8dc; }
+        .s3-code {
+          font-family: "Geist Mono", monospace;
+          font-size: 19px;
+          background: #1c1c1e;
+          color: #e5b869;
+          padding: 10px 14px;
+          margin-top: 10px;
+          display: block;
+        }
+        .s3-sim-grid {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: 1.38fr 0.72fr;
+          gap: 24px;
+          align-items: stretch;
+          opacity: 0;
+        }
+        .s3-vid-box {
+          background: #ffffff;
+          border: 2px solid rgba(19, 19, 19, 0.18);
+          box-shadow: 0 22px 54px rgba(19, 19, 19, 0.1);
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+        .s3-vid-stage {
+          position: relative;
+          flex: 1;
+          overflow: hidden;
+          background: #eeeeee;
+        }
+        video.s3-demo-vid {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          background: #eeeeee;
+          display: block;
+        }
+        .s3-math-col {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 16px;
+        }
+        .s3-formula {
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          color: #131313;
+          background: #f5efe2;
+          border: 2px solid #c5922b;
+          padding: 12px 14px;
+          margin-top: 10px;
+        }
+        .s3-signal-list {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          margin-top: 10px;
+          font-family: "Geist Mono", monospace;
+          font-size: 19px;
+        }
+        .s3-signal-row {
+          display: flex;
+          justify-content: space-between;
+          padding-bottom: 8px;
+          border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .s3-pos { color: #6ee7a8; }
+        .s3-neg { color: #f07b7b; }
+      </style>
+
+      <div id="root" data-composition-id="scene-03-financing" data-width="1920" data-height="1080">
+        <div class="s3-wrap" id="s3-wrap">
+          <div class="s3-header">
+            <div class="s3-eyebrow" data-layout-ignore>// 03 · COOPERATIVE FINANCING &amp; SEALED AUCTIONS</div>
+            <div class="s3-badge-live" data-layout-ignore>LIVE HEDERA TESTNET CONSOLE</div>
+          </div>
+
+          <div class="s3-main">
+            <div class="s3-live-grid" id="s3-live-grid" data-hold>
+              <div class="s3-shot-card" id="s3-pool-card">
+                <div class="s3-shot-bar" data-layout-ignore>
+                  <span>commoncredit.vercel.app/pool</span>
+                  <span>POT: 0.1511 HBAR · ROUND 2 · 4 MEMBERS</span>
+                </div>
+                <div class="s3-shot-img-wrap" data-layout-allow-overflow>
+                  <img id="s3-pool-img" class="s3-shot-img" src="assets/shots/pool-overview.png" alt="CommonPool live dashboard" />
+                </div>
+              </div>
+
+              <div class="s3-mechanics-col">
+                <div class="s3-info-card s3-dark" id="s3-card-auction">
+                  <div class="s3-info-k" data-layout-ignore>SEALED-BID COMMIT–REVEAL</div>
+                  <h3 class="s3-info-h">Deepest discount wins</h3>
+                  <p class="s3-info-p">Members commit a salted hash, reveal in window, and receive pot × (1 − discount). Discount stays in the pool.</p>
+                  <code class="s3-code" data-layout-ignore>keccak256(discount, salt, member, round)</code>
+                </div>
+
+                <div class="s3-shot-card" id="s3-auction-card" style="flex: 1;">
+                  <div class="s3-shot-bar" data-layout-ignore>
+                    <span>/auction · live contract state</span>
+                    <span>TIE-BREAK: EARLIEST REVEAL</span>
+                  </div>
+                  <div class="s3-shot-img-wrap" data-layout-allow-overflow>
+                    <img id="s3-auction-img" class="s3-shot-img" src="assets/shots/auction-live.png" alt="CommonPool auction phases" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="s3-sim-grid" id="s3-sim-grid" data-hold>
+              <div class="s3-vid-box" id="s3-vid-box">
+                <div class="s3-shot-bar" data-layout-ignore>
+                  <span>/demo · 1.0× REAL-TIME INTERACTION</span>
+                  <span class="s3-badge-sim">SIMULATED — NO WALLET, NO REAL FUNDS</span>
+                </div>
+                <div class="s3-vid-stage">
+                  <video
+                    id="s3-demo-vid"
+                    class="clip s3-demo-vid"
+                    data-start="9"
+                    data-duration="16"
+                    data-hf-media-start-basis="local"
+                    muted
+                    playsinline
+                    src="assets/media/simulated-demo-live.mp4"
+                  ></video>
+                </div>
+              </div>
+
+              <div class="s3-math-col">
+                <div class="s3-info-card" id="s3-adv-card">
+                  <div class="s3-info-k" data-layout-ignore>WORKING-CAPITAL ADVANCES</div>
+                  <h3 class="s3-info-h">Priced by history</h3>
+                  <p class="s3-info-p">Borrow against verified contributions; repay from future x402 revenue.</p>
+                  <div class="s3-formula" data-layout-ignore>limit = min(2 × contrib, pot / 4)</div>
+                </div>
+
+                <div class="s3-info-card s3-dark" id="s3-score-card" style="flex: 1;">
+                  <div class="s3-info-k" data-layout-ignore>ON-CHAIN SCORE (300 – 850)</div>
+                  <h3 class="s3-info-h">Behavioral underwriting</h3>
+                  <div class="s3-signal-list" data-layout-ignore>
+                    <div class="s3-signal-row"><span>Contribution / &gt;0.05 HBAR</span><span class="s3-pos">+100 / +50</span></div>
+                    <div class="s3-signal-row"><span>Completed advance repay</span><span class="s3-pos">+80</span></div>
+                    <div class="s3-signal-row"><span>Pool payout / advance</span><span class="s3-pos">+40 / +10</span></div>
+                    <div class="s3-signal-row" style="border:0;"><span>Delinquency / slash</span><span class="s3-neg">−200</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s3-live-grid", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0);
+        tl.fromTo("#s3-pool-img", { scale: 1.0, y: 0 }, { scale: 1.06, y: -24, duration: 8.5, ease: "power1.inOut" }, 0.3);
+        tl.fromTo("#s3-card-auction", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.6);
+        tl.fromTo("#s3-auction-card", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.2);
+
+        tl.to("#s3-live-grid", { opacity: 0, duration: 0.35, ease: "power2.in" }, 8.65);
+        tl.fromTo("#s3-sim-grid", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 9.0);
+        tl.fromTo("#s3-adv-card", { opacity: 0, x: 22 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 9.5);
+        tl.fromTo("#s3-score-card", { opacity: 0, x: 22 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 10.2);
+        tl.to("#s3-wrap", { opacity: 0, duration: 0.35, ease: "power2.in" }, 24.6);
+        window.__timelines["scene-03-financing"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

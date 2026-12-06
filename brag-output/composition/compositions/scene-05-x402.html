@@ -1,0 +1,237 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; src: url("assets/fonts/instrument-serif-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; src: url("assets/fonts/instrument-serif-italic-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-normal-500.woff2") format("woff2"); }
+        @font-face { font-family: "Geist"; font-style: normal; font-weight: 600; src: url("assets/fonts/geist-normal-600.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; src: url("assets/fonts/geist-mono-normal-400.woff2") format("woff2"); }
+        @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; src: url("assets/fonts/geist-mono-normal-500.woff2") format("woff2"); }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          background: #131313;
+          color: #ffffff;
+          font-family: "Geist", sans-serif;
+          overflow: hidden;
+        }
+        .s5-wrap {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          padding: 48px 88px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+        .s5-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+          padding-bottom: 14px;
+        }
+        .s5-eyebrow {
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #d7a762;
+        }
+        .s5-pill {
+          font-family: "Geist Mono", monospace;
+          font-size: 17px;
+          padding: 7px 18px;
+          border-radius: 999px;
+          background: #1c1c1e;
+          border: 2px solid #d7a762;
+          color: #ffffff;
+          letter-spacing: 0.08em;
+        }
+        .s5-stage { position: relative; flex: 1; }
+        .s5-beat-1 {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: 1.24fr 0.86fr;
+          gap: 26px;
+        }
+        .s5-shot-card {
+          background: #ffffff;
+          border: 2px solid rgba(255, 255, 255, 0.18);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          color: #131313;
+        }
+        .s5-shot-bar {
+          padding: 12px 18px;
+          background: #f6f6f5;
+          border-bottom: 2px solid rgba(19, 19, 19, 0.1);
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          color: #484848;
+          display: flex;
+          justify-content: space-between;
+        }
+        .s5-shot-vp { flex: 1; overflow: hidden; position: relative; background: #f6f6f5; }
+        .s5-shot-img { width: 100%; height: 100%; object-fit: contain; object-position: center center; display: block; }
+        .s5-right-col { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+        .s5-term-card {
+          background: #1c1c1e;
+          border: 2px solid rgba(255, 255, 255, 0.16);
+          padding: 24px 26px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .s5-term-k {
+          font-family: "Geist Mono", monospace;
+          font-size: 17px;
+          letter-spacing: 0.1em;
+          color: #d7a762;
+          text-transform: uppercase;
+        }
+        .s5-term-h { font-family: "Instrument Serif", serif; font-size: 40px; line-height: 1.08; letter-spacing: -0.005em; margin: 0; }
+        .s5-code-block {
+          font-family: "Geist Mono", monospace;
+          font-size: 19px;
+          line-height: 1.46;
+          background: #131313;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          padding: 16px 18px;
+          color: #e4e4e7;
+        }
+        .s5-hl-gold { color: #e5b869; }
+        .s5-hl-good { color: #6ee7a8; }
+
+        .s5-beat-2 {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          grid-template-columns: 1.24fr 0.86fr;
+          gap: 26px;
+          opacity: 0;
+        }
+        .s5-honest-banner {
+          background: #1c1c1e;
+          border: 2px solid #d7a762;
+          padding: 22px 26px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .s5-pnl-row {
+          display: flex;
+          justify-content: space-between;
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          padding: 8px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-05-x402" data-width="1920" data-height="1080">
+        <div class="s5-wrap" id="s5-wrap">
+          <div class="s5-header">
+            <div class="s5-eyebrow" data-layout-ignore>// 05 · THE AGENT ECONOMY &amp; x402 CREDIT BUREAU</div>
+            <div class="s5-pill" data-layout-ignore>BLOCKY402 · EIP-712 COMMONSCORE/1</div>
+          </div>
+
+          <div class="s5-stage">
+            <div class="s5-beat-1" id="s5-beat-1" data-hold>
+              <div class="s5-shot-card">
+                <div class="s5-shot-bar" data-layout-ignore>
+                  <span>commoncredit.vercel.app/score</span>
+                  <span>0.001 HBAR / REPORT</span>
+                </div>
+                <div class="s5-shot-vp" data-layout-allow-overflow>
+                  <img id="s5-score-img" class="s5-shot-img" src="assets/shots/score-bureau-top.png" alt="Common Credit Bureau UI" />
+                </div>
+              </div>
+
+              <div class="s5-right-col">
+                <div class="s5-term-card" id="s5-http-402">
+                  <div class="s5-term-k" data-layout-ignore>01 · REAL HTTP 402 CHALLENGE</div>
+                  <h3 class="s5-term-h">Pay before reading</h3>
+                  <div class="s5-code-block" data-layout-ignore>
+                    <div><span class="s5-hl-gold">HTTP/2 402 Payment Required</span></div>
+                    <div>scheme: exact · network: hedera:testnet</div>
+                    <div>amount: 100000 tinybars (0.001 HBAR)</div>
+                    <div>payTo: 0.0.11764713 (score)</div>
+                  </div>
+                </div>
+
+                <div class="s5-term-card" id="s5-eip712" style="flex: 1;">
+                  <div class="s5-term-k" data-layout-ignore>02 · SETTLED SIGNED REPORT</div>
+                  <h3 class="s5-term-h">Signed vs. unsigned split</h3>
+                  <div class="s5-code-block" data-layout-ignore>
+                    <div><span class="s5-hl-good">signedPayload</span> { agent, score, limit, feeBps }</div>
+                    <div><span class="s5-hl-gold">issuer</span>: 0x75fD2009…eBD4 (EIP-712)</div>
+                    <div><span class="s5-hl-good">result</span>: verified=true · fresh=true</div>
+                    <div>unsigned: riskClassification, revenueQuality</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="s5-beat-2" id="s5-beat-2" data-hold>
+              <div class="s5-shot-card">
+                <div class="s5-shot-bar" data-layout-ignore>
+                  <span>commoncredit.vercel.app/ledger</span>
+                  <span>PROVENANCE-SEPARATED BOOKS</span>
+                </div>
+                <div class="s5-shot-vp" data-layout-allow-overflow>
+                  <img id="s5-ledger-img" class="s5-shot-img" src="assets/shots/ledger-books.png" alt="Ledger provenance books" />
+                </div>
+              </div>
+
+              <div class="s5-right-col">
+                <div class="s5-term-card" id="s5-commerce">
+                  <div class="s5-term-k" data-layout-ignore>RECORDED BLOCKY402 SETTLEMENTS</div>
+                  <h3 class="s5-term-h">Builder-controlled test commerce</h3>
+                  <div class="s5-code-block" data-layout-ignore>
+                    <div><span class="s5-hl-gold">EXPENSE</span> Score → Nova /risk (100,000 tinybars)</div>
+                    <div>tx: 0.0.7162784@1796572205.341455306</div>
+                    <div style="margin-top:8px;"><span class="s5-hl-good">SALE</span> Buyer → Score /score (100,000 tinybars)</div>
+                    <div>tx: 0.0.7162784@1796572213.445175487</div>
+                  </div>
+                </div>
+
+                <div class="s5-honest-banner" id="s5-honest" style="flex: 1;">
+                  <div class="s5-term-k" data-layout-ignore>STRICT REVENUE ACCOUNTING</div>
+                  <div class="s5-pnl-row" data-layout-ignore><span>Internal Builder Revenue</span><span class="s5-hl-gold">0.0030 HBAR</span></div>
+                  <div class="s5-pnl-row" data-layout-ignore><span>Operating Expense (Nova /risk)</span><span>0.0010 HBAR</span></div>
+                  <div class="s5-pnl-row" data-layout-ignore><span>Verified External Revenue</span><span>0.0000 HBAR</span></div>
+                  <div class="s5-pnl-row" style="border:0;" data-layout-ignore><span>Net Operating Profit</span><span style="color:#f07b7b;">−0.0010 HBAR</span></div>
+                  <div style="font-size:20px;color:#d8d8dc;" data-layout-ignore>Internal builder calls are tagged separately; public Score API tunnel is live awaiting external buyers.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s5-beat-1", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0);
+        tl.fromTo("#s5-score-img", { scale: 1.0 }, { scale: 1.08, duration: 15.5, ease: "power1.inOut" }, 0.4);
+        tl.fromTo("#s5-http-402", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 1.2);
+        tl.fromTo("#s5-eip712", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 6.0);
+
+        tl.to("#s5-beat-1", { opacity: 0, duration: 0.35, ease: "power2.in" }, 16.65);
+        tl.fromTo("#s5-beat-2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 17.0);
+        tl.fromTo("#s5-ledger-img", { scale: 1.0 }, { scale: 1.08, duration: 16.5, ease: "power1.inOut" }, 17.4);
+        tl.fromTo("#s5-commerce", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 17.8);
+        tl.fromTo("#s5-honest", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 22.0);
+        tl.to("#s5-wrap", { opacity: 0, duration: 0.35, ease: "power2.in" }, 34.6);
+        window.__timelines["scene-05-x402"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

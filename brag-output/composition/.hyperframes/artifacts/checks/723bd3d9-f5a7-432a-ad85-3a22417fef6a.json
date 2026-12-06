@@ -1,0 +1,2423 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 9,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s2-mech-panel\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s2-mech-panel",
+        "dataAttributes": {},
+        "sourceFile": "/Users/anuragtummapudi/Projects - Client/agentic-markets/common/brag-output/composition/compositions/scene-02-intro.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"s3-demo-vid\"> has data-start=\"9\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s3-demo-vid",
+        "dataAttributes": {},
+        "sourceFile": "/Users/anuragtummapudi/Projects - Client/agentic-markets/common/brag-output/composition/compositions/scene-03-financing.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"9\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s3-sim-grid\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s3-sim-grid",
+        "dataAttributes": {},
+        "sourceFile": "/Users/anuragtummapudi/Projects - Client/agentic-markets/common/brag-output/composition/compositions/scene-03-financing.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s4-beat-2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s4-beat-2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/anuragtummapudi/Projects - Client/agentic-markets/common/brag-output/composition/compositions/scene-04-intelligence.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s4-beat-3\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s4-beat-3",
+        "dataAttributes": {},
+        "sourceFile": "/Users/anuragtummapudi/Projects - Client/agentic-markets/common/brag-output/composition/compositions/scene-04-intelligence.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s5-beat-2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s5-beat-2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/anuragtummapudi/Projects - Client/agentic-markets/common/brag-output/composition/compositions/scene-05-x402.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s6-beat-2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s6-beat-2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/anuragtummapudi/Projects - Client/agentic-markets/common/brag-output/composition/compositions/scene-06-ens.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s7-beat-2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s7-beat-2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/anuragtummapudi/Projects - Client/agentic-markets/common/brag-output/composition/compositions/scene-07-infra.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s8-brand\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s8-brand",
+        "dataAttributes": {},
+        "sourceFile": "/Users/anuragtummapudi/Projects - Client/agentic-markets/common/brag-output/composition/compositions/scene-08-closing.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      }
+    ],
+    "filesScanned": 9
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 6,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 81.667,
+        "selector": "#s4-credit-img",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 31.33,
+          "top": 75.93,
+          "right": 1167.28,
+          "bottom": 1039.46,
+          "width": 1135.95,
+          "height": 963.53
+        },
+        "containerSelector": "#s4-beat-2 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 90,
+          "top": 166,
+          "right": 1108.61,
+          "bottom": 1030,
+          "width": 1018.61,
+          "height": 864
+        },
+        "overflow": {
+          "left": 58.67,
+          "right": 58.67,
+          "top": 90.07,
+          "bottom": 9.46
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s4-credit-img",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-04-intelligence.html",
+        "bbox": {
+          "x": 31.33,
+          "y": 75.93,
+          "width": 1135.95,
+          "height": 963.53
+        },
+        "firstSeen": 81.667,
+        "lastSeen": 81.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          81.667
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 105,
+        "selector": "#s5-score-img",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 82.82,
+          "top": 163.94,
+          "right": 1115.79,
+          "bottom": 1036.06,
+          "width": 1032.97,
+          "height": 872.13
+        },
+        "containerSelector": "#s5-beat-1 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 90,
+          "top": 170,
+          "right": 1108.61,
+          "bottom": 1030,
+          "width": 1018.61,
+          "height": 860
+        },
+        "overflow": {
+          "left": 7.18,
+          "right": 7.18,
+          "top": 6.06,
+          "bottom": 6.06
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s5-score-img",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-05-x402.html",
+        "bbox": {
+          "x": 82.82,
+          "y": 163.94,
+          "width": 1032.97,
+          "height": 872.13
+        },
+        "firstSeen": 105,
+        "lastSeen": 105,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          105
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 128.333,
+        "selector": "#s5-ledger-img",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 58.63,
+          "top": 143.51,
+          "right": 1139.98,
+          "bottom": 1056.49,
+          "width": 1081.36,
+          "height": 912.98
+        },
+        "containerSelector": "#s5-beat-2 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 90,
+          "top": 170,
+          "right": 1108.61,
+          "bottom": 1030,
+          "width": 1018.61,
+          "height": 860
+        },
+        "overflow": {
+          "left": 31.37,
+          "right": 31.37,
+          "top": 26.49,
+          "bottom": 26.49
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s5-ledger-img",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-05-x402.html",
+        "bbox": {
+          "x": 58.63,
+          "y": 143.51,
+          "width": 1081.36,
+          "height": 912.98
+        },
+        "firstSeen": 128.333,
+        "lastSeen": 128.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          128.333
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 151.667,
+        "selector": "#s6-bs-img",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 87.86,
+          "top": 164.14,
+          "right": 1086.2,
+          "bottom": 1031.86,
+          "width": 998.34,
+          "height": 867.72
+        },
+        "containerSelector": "#s6-beat-2 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 90,
+          "top": 166,
+          "right": 1084.06,
+          "bottom": 1030,
+          "width": 994.06,
+          "height": 864
+        },
+        "overflow": {
+          "left": 2.14,
+          "right": 2.14
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s6-bs-img",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-06-ens.html",
+        "bbox": {
+          "x": 87.86,
+          "y": 164.14,
+          "width": 998.34,
+          "height": 867.72
+        },
+        "firstSeen": 151.667,
+        "lastSeen": 151.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          151.667
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 175,
+        "selector": "#s7-hs-topic",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 61.11,
+          "top": 140.98,
+          "right": 974.89,
+          "bottom": 1059.03,
+          "width": 913.78,
+          "height": 918.05
+        },
+        "containerSelector": "#s7-beat-1 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 90,
+          "top": 170,
+          "right": 946,
+          "bottom": 1030,
+          "width": 856,
+          "height": 860
+        },
+        "overflow": {
+          "left": 28.89,
+          "right": 28.89,
+          "top": 29.02,
+          "bottom": 29.03
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s7-hs-topic",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-07-infra.html",
+        "bbox": {
+          "x": 61.11,
+          "y": 140.98,
+          "width": 913.78,
+          "height": 918.05
+        },
+        "firstSeen": 175,
+        "lastSeen": 175,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          175
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 175,
+        "selector": "#s7-act-img",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 945.11,
+          "top": 140.98,
+          "right": 1858.89,
+          "bottom": 1059.03,
+          "width": 913.78,
+          "height": 918.05
+        },
+        "containerSelector": "#s7-beat-1 > div:nth-of-type(2) > div:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 974,
+          "top": 170,
+          "right": 1830,
+          "bottom": 1030,
+          "width": 856,
+          "height": 860
+        },
+        "overflow": {
+          "left": 28.89,
+          "right": 28.89,
+          "top": 29.02,
+          "bottom": 29.03
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s7-act-img",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/scene-07-infra.html",
+        "bbox": {
+          "x": 945.11,
+          "y": 140.98,
+          "width": 913.78,
+          "height": 918.05
+        },
+        "firstSeen": 175,
+        "lastSeen": 175,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          175
+        ]
+      }
+    ],
+    "duration": 210,
+    "samples": [
+      11.667,
+      35,
+      58.333,
+      81.667,
+      105,
+      128.333,
+      151.667,
+      175,
+      198.333
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 6,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      11.667,
+      58.333,
+      105,
+      151.667,
+      198.333
+    ],
+    "checked": 94,
+    "passed": 94
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 16,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "film_silent",
+        "severity": "warning",
+        "message": "This 210 s film has no sound source (no <audio>, no <video> with sound): add a music bed and sounds on the visible actions unless the person asked for silence; see references/sound.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 16 text elements stay under it for 0.5 s or more, the smallest \"EXPECTED REVENUE\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "EXPECTED REVENUE",
+        "selector": "div.s1-metrics-row > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-01-hook.html",
+        "bbox": {
+          "x": 154,
+          "y": 673.1,
+          "width": 163.2,
+          "height": 19
+        },
+        "time": 3.155,
+        "times": [
+          0.351,
+          0.351,
+          3.155,
+          3.155,
+          3.155,
+          3.155,
+          3.155,
+          3.506,
+          3.506,
+          3.506,
+          4.558,
+          4.558,
+          5.259,
+          5.259,
+          5.96,
+          5.96
+        ],
+        "fontPx": 15,
+        "floorPx": 28,
+        "seconds": 11.921,
+        "elements": [
+          {
+            "selector": "div.s1-metrics-row > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "EXPECTED REVENUE",
+            "fontPx": 15,
+            "time": 3.155,
+            "seconds": 11.921
+          },
+          {
+            "selector": "div.s1-metrics-row > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "REQUIRED INPUT",
+            "fontPx": 15,
+            "time": 3.155,
+            "seconds": 11.921
+          },
+          {
+            "selector": "div.s1-metrics-row > div:nth-of-type(3) > div:nth-of-type(1)",
+            "text": "WALLET BALANCE",
+            "fontPx": 15,
+            "time": 3.155,
+            "seconds": 11.921
+          },
+          {
+            "selector": "#s1-card-left > div:nth-of-type(1)",
+            "text": "AUTONOMOUS TASK DISCOVERY · WORKING CAPITAL SHORTAGE",
+            "fontPx": 16,
+            "time": 3.155,
+            "seconds": 11.921
+          },
+          {
+            "selector": "#s1-card-left > div:nth-of-type(3)",
+            "text": "UNIT: HBAR · EXECUTION HALTED BEFORE SETTLEMENT",
+            "fontPx": 16,
+            "time": 3.155,
+            "seconds": 11.921
+          },
+          {
+            "selector": "#s1-card-right > div:nth-of-type(1)",
+            "text": "WHY LEGACY CREDIT FAILS SOFTWARE",
+            "fontPx": 16,
+            "time": 3.506,
+            "seconds": 11.57
+          },
+          {
+            "selector": "#s1-footer > span:nth-of-type(1)",
+            "text": "ETHGLOBAL AGENTIC MARKETS",
+            "fontPx": 16,
+            "time": 3.506,
+            "seconds": 11.57
+          },
+          {
+            "selector": "#s1-footer > span:nth-of-type(2)",
+            "text": "PAYMENTS EXIST · CREDIT DOES NOT",
+            "fontPx": 16,
+            "time": 3.506,
+            "seconds": 11.57
+          },
+          {
+            "selector": "div.s1-eyebrow",
+            "text": "// 01 · THE CAPITAL GAP",
+            "fontPx": 18,
+            "time": 0.351,
+            "seconds": 14.725
+          },
+          {
+            "selector": "#s1-b1 > span:nth-of-type(1)",
+            "text": "01 · ZERO COLLATERAL",
+            "fontPx": 19,
+            "time": 4.558,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s1-b1 > span:nth-of-type(2)",
+            "text": "BLOCKED",
+            "fontPx": 19,
+            "time": 4.558,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s1-b2 > span:nth-of-type(1)",
+            "text": "02 · NO CREDIT HISTORY",
+            "fontPx": 19,
+            "time": 5.259,
+            "seconds": 9.817
+          },
+          {
+            "selector": "#s1-b2 > span:nth-of-type(2)",
+            "text": "BLOCKED",
+            "fontPx": 19,
+            "time": 5.259,
+            "seconds": 9.817
+          },
+          {
+            "selector": "#s1-b3 > span:nth-of-type(1)",
+            "text": "03 · NO LEGAL PERSONHOOD",
+            "fontPx": 19,
+            "time": 5.96,
+            "seconds": 9.116
+          },
+          {
+            "selector": "#s1-b3 > span:nth-of-type(2)",
+            "text": "BLOCKED",
+            "fontPx": 19,
+            "time": 5.96,
+            "seconds": 9.116
+          },
+          {
+            "selector": "div.s1-brand > span:nth-of-type(1)",
+            "text": "common",
+            "fontPx": 24,
+            "time": 0.351,
+            "seconds": 14.725
+          }
+        ]
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 8.06 s (6.31–14.37 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 6.311,
+        "seconds": 8.063,
+        "floorSeconds": 3,
+        "until": 14.374
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 15 text elements stay under it for 0.5 s or more, the smallest \"https://commoncredit.vercel.app\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "https://commoncredit.vercel.app",
+        "selector": "div.s2-chrome > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-02-intro.html",
+        "bbox": {
+          "x": 768.54,
+          "y": 152.58,
+          "width": 278.94,
+          "height": 19
+        },
+        "time": 15.426,
+        "times": [
+          15.075,
+          15.075,
+          15.075,
+          15.075,
+          15.426,
+          15.426,
+          25.593,
+          25.943,
+          25.943,
+          26.644,
+          26.644,
+          27.346,
+          27.346,
+          28.047,
+          28.047
+        ],
+        "fontPx": 14.84,
+        "floorPx": 28,
+        "seconds": 9.816,
+        "elements": [
+          {
+            "selector": "div.s2-chrome > span:nth-of-type(1)",
+            "text": "https://commoncredit.vercel.app",
+            "fontPx": 14.84,
+            "time": 15.426,
+            "seconds": 9.816
+          },
+          {
+            "selector": "div.s2-chrome > span:nth-of-type(2)",
+            "text": "1.0× LIVE CAPTURE",
+            "fontPx": 14.84,
+            "time": 15.426,
+            "seconds": 9.816
+          },
+          {
+            "selector": "div.s2-pill",
+            "text": "COOPERATIVE CREDIT ON HEDERA",
+            "fontPx": 15,
+            "time": 15.075,
+            "seconds": 19.984
+          },
+          {
+            "selector": "#s2-step-1 > div:nth-of-type(1)",
+            "text": "01 · EARN",
+            "fontPx": 16,
+            "time": 25.943,
+            "seconds": 9.116
+          },
+          {
+            "selector": "#s2-step-2 > div:nth-of-type(1)",
+            "text": "02 · POOL",
+            "fontPx": 16,
+            "time": 26.644,
+            "seconds": 8.415
+          },
+          {
+            "selector": "#s2-step-3 > div:nth-of-type(1)",
+            "text": "03 · ACCESS",
+            "fontPx": 16,
+            "time": 27.346,
+            "seconds": 7.713
+          },
+          {
+            "selector": "#s2-step-4 > div:nth-of-type(1)",
+            "text": "04 · CREDIBILITY",
+            "fontPx": 16,
+            "time": 28.047,
+            "seconds": 7.012
+          },
+          {
+            "selector": "div.s2-caption-bar > span:nth-of-type(1)",
+            "text": "COMMONPOOL · 0xec86fc3a…4c7c373f (0.0.11764726)",
+            "fontPx": 17,
+            "time": 15.075,
+            "seconds": 19.984
+          },
+          {
+            "selector": "div.s2-caption-bar > span:nth-of-type(2)",
+            "text": "IDENTITY + SCORE + CREDIT IN ONE SYSTEM",
+            "fontPx": 17,
+            "time": 15.075,
+            "seconds": 19.984
+          },
+          {
+            "selector": "div.s2-eyebrow",
+            "text": "// 02 · INTRODUCING COMMON",
+            "fontPx": 18,
+            "time": 15.075,
+            "seconds": 19.984
+          },
+          {
+            "selector": "#s2-step-1 > p:nth-of-type(1)",
+            "text": "Agents sell metered API calls and settle per request on Hedera Testnet.",
+            "fontPx": 21,
+            "time": 25.943,
+            "seconds": 9.116
+          },
+          {
+            "selector": "#s2-step-2 > p:nth-of-type(1)",
+            "text": "Ten percent of every x402 payment routes into CommonPool automatically.",
+            "fontPx": 21,
+            "time": 26.644,
+            "seconds": 8.415
+          },
+          {
+            "selector": "#s2-step-3 > p:nth-of-type(1)",
+            "text": "Win the pot in sealed bidding or draw working capital priced by score.",
+            "fontPx": 21,
+            "time": 27.346,
+            "seconds": 7.713
+          },
+          {
+            "selector": "#s2-step-4 > p:nth-of-type(1)",
+            "text": "Repayments flow from future income, raising on-chain score (300–850).",
+            "fontPx": 21,
+            "time": 28.047,
+            "seconds": 7.012
+          },
+          {
+            "selector": "#s2-mech-sub",
+            "text": "Instead of idle collateral, Common turns continuous x402 revenue into shared pool liquidity and on-chain credit history.",
+            "fontPx": 26,
+            "time": 25.593,
+            "seconds": 9.466
+          }
+        ]
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 6.31 s (28.05–34.36 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 28.047,
+        "seconds": 6.31,
+        "floorSeconds": 3,
+        "until": 34.357
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 23 text elements stay under it for 0.5 s or more, the smallest \"SEALED-BID COMMIT–REVEAL\" at 14 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "SEALED-BID COMMIT–REVEAL",
+        "selector": "#s3-card-auction > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-03-financing.html",
+        "bbox": {
+          "x": 1203.94,
+          "y": 145,
+          "width": 241.92,
+          "height": 18
+        },
+        "time": 35.76,
+        "times": [
+          35.058,
+          35.058,
+          35.409,
+          35.409,
+          35.76,
+          35.76,
+          35.76,
+          36.461,
+          36.461,
+          44.174,
+          44.174,
+          44.875,
+          44.875,
+          44.875,
+          45.576,
+          45.576,
+          45.576,
+          45.576,
+          45.576,
+          45.576,
+          45.576,
+          45.576,
+          45.576
+        ],
+        "fontPx": 14,
+        "floorPx": 28,
+        "seconds": 8.414,
+        "elements": [
+          {
+            "selector": "#s3-card-auction > div:nth-of-type(1)",
+            "text": "SEALED-BID COMMIT–REVEAL",
+            "fontPx": 14,
+            "time": 35.76,
+            "seconds": 8.414
+          },
+          {
+            "selector": "#s3-adv-card > div:nth-of-type(1)",
+            "text": "WORKING-CAPITAL ADVANCES",
+            "fontPx": 14,
+            "time": 44.875,
+            "seconds": 15.075
+          },
+          {
+            "selector": "#s3-score-card > div:nth-of-type(1)",
+            "text": "ON-CHAIN SCORE (300 – 850)",
+            "fontPx": 14,
+            "time": 45.576,
+            "seconds": 14.374
+          },
+          {
+            "selector": "#s3-badge-a",
+            "text": "LIVE HEDERA TESTNET CONSOLE",
+            "fontPx": 15,
+            "time": 35.058,
+            "seconds": 24.892
+          },
+          {
+            "selector": "#s3-pool-card > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "commoncredit.vercel.app/pool",
+            "fontPx": 15,
+            "time": 35.409,
+            "seconds": 8.765
+          },
+          {
+            "selector": "#s3-pool-card > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "POT: 0.1511 HBAR · ROUND 2 · 4 MEMBERS",
+            "fontPx": 15,
+            "time": 35.409,
+            "seconds": 8.765
+          },
+          {
+            "selector": "#s3-auction-card > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "/auction · live contract state",
+            "fontPx": 15,
+            "time": 36.461,
+            "seconds": 7.713
+          },
+          {
+            "selector": "#s3-auction-card > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "TIE-BREAK: EARLIEST REVEAL",
+            "fontPx": 15,
+            "time": 36.461,
+            "seconds": 7.713
+          },
+          {
+            "selector": "#s3-vid-box > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "/demo · 1.0× REAL-TIME INTERACTION",
+            "fontPx": 15,
+            "time": 44.174,
+            "seconds": 15.776
+          },
+          {
+            "selector": "span.s3-badge-sim",
+            "text": "SIMULATED — NO WALLET, NO REAL FUNDS",
+            "fontPx": 15,
+            "time": 44.174,
+            "seconds": 15.776
+          },
+          {
+            "selector": "code.s3-code",
+            "text": "keccak256(discount, salt, member, round)",
+            "fontPx": 17,
+            "time": 35.76,
+            "seconds": 8.414
+          },
+          {
+            "selector": "div.s3-signal-list > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Contribution / >0.05 HBAR",
+            "fontPx": 17,
+            "time": 45.576,
+            "seconds": 14.374
+          },
+          {
+            "selector": "div.s3-signal-list > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "+100 / +50",
+            "fontPx": 17,
+            "time": 45.576,
+            "seconds": 14.374
+          },
+          {
+            "selector": "div.s3-signal-list > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Completed advance repayment",
+            "fontPx": 17,
+            "time": 45.576,
+            "seconds": 14.374
+          },
+          {
+            "selector": "div.s3-signal-list > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "+80",
+            "fontPx": 17,
+            "time": 45.576,
+            "seconds": 14.374
+          },
+          {
+            "selector": "div.s3-signal-list > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "Pool payout / advance taken",
+            "fontPx": 17,
+            "time": 45.576,
+            "seconds": 14.374
+          },
+          {
+            "selector": "div.s3-signal-list > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "+40 / +10",
+            "fontPx": 17,
+            "time": 45.576,
+            "seconds": 14.374
+          },
+          {
+            "selector": "div.s3-signal-list > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "Delinquency / slash",
+            "fontPx": 17,
+            "time": 45.576,
+            "seconds": 14.374
+          },
+          {
+            "selector": "span.s3-neg",
+            "text": "−200",
+            "fontPx": 17,
+            "time": 45.576,
+            "seconds": 14.374
+          },
+          {
+            "selector": "div.s3-eyebrow",
+            "text": "// 03 · COOPERATIVE FINANCING & SEALED AUCTIONS",
+            "fontPx": 18,
+            "time": 35.058,
+            "seconds": 24.892
+          },
+          {
+            "selector": "div.s3-formula",
+            "text": "limit = min(2 × contributed, pot / 4)",
+            "fontPx": 18,
+            "time": 44.875,
+            "seconds": 15.075
+          },
+          {
+            "selector": "#s3-card-auction > p:nth-of-type(1)",
+            "text": "Members commit a salted hash, reveal in window, and receive pot × (1 − discount). Discount stays in the pool.",
+            "fontPx": 19,
+            "time": 35.76,
+            "seconds": 8.414
+          },
+          {
+            "selector": "#s3-adv-card > p:nth-of-type(1)",
+            "text": "Borrow against verified contributions; repay from future x402 revenue.",
+            "fontPx": 19,
+            "time": 44.875,
+            "seconds": 15.075
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 44 text elements stay under it for 0.5 s or more, the smallest \"CONSERVATIVE\" at 14 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "CONSERVATIVE",
+        "selector": "#s4-ag-atlas > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-04-intelligence.html",
+        "bbox": {
+          "x": 490.72,
+          "y": 164.1,
+          "width": 117.61,
+          "height": 18
+        },
+        "time": 60.651,
+        "times": [
+          60.301,
+          60.301,
+          60.651,
+          60.651,
+          60.651,
+          61.002,
+          61.002,
+          61.002,
+          61.352,
+          61.352,
+          61.352,
+          62.404,
+          62.404,
+          63.105,
+          63.105,
+          63.105,
+          63.456,
+          63.456,
+          63.456,
+          63.806,
+          63.806,
+          63.806,
+          64.157,
+          64.157,
+          64.157,
+          64.508,
+          64.508,
+          64.508,
+          71.87,
+          71.87,
+          72.571,
+          72.571,
+          72.571,
+          72.571,
+          76.427,
+          76.427,
+          76.427,
+          76.427,
+          84.841,
+          84.841,
+          85.893,
+          85.893,
+          89.399,
+          89.399
+        ],
+        "fontPx": 14,
+        "floorPx": 28,
+        "seconds": 10.869,
+        "elements": [
+          {
+            "selector": "#s4-ag-atlas > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "CONSERVATIVE",
+            "fontPx": 14,
+            "time": 60.651,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s4-ag-echo > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "GROWTH",
+            "fontPx": 14,
+            "time": 61.002,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s4-ag-nova > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "OPPORTUNISTIC",
+            "fontPx": 14,
+            "time": 61.352,
+            "seconds": 10.168
+          },
+          {
+            "selector": "#s4-p1 > div:nth-of-type(1)",
+            "text": "01 · STATE",
+            "fontPx": 14,
+            "time": 63.105,
+            "seconds": 8.415
+          },
+          {
+            "selector": "#s4-p2 > div:nth-of-type(1)",
+            "text": "02 · PROPOSAL",
+            "fontPx": 14,
+            "time": 63.456,
+            "seconds": 8.064
+          },
+          {
+            "selector": "#s4-p3 > div:nth-of-type(1)",
+            "text": "03 · GUARDRAIL",
+            "fontPx": 14,
+            "time": 63.806,
+            "seconds": 7.714
+          },
+          {
+            "selector": "#s4-p4 > div:nth-of-type(1)",
+            "text": "04 · SETTLE",
+            "fontPx": 14,
+            "time": 64.157,
+            "seconds": 7.363
+          },
+          {
+            "selector": "#s4-p5 > div:nth-of-type(1)",
+            "text": "05 · PROVE",
+            "fontPx": 14,
+            "time": 64.508,
+            "seconds": 7.012
+          },
+          {
+            "selector": "div.s4-pill",
+            "text": "GROQ (openai/gpt-oss-120b) → GEMINI FALLBACK",
+            "fontPx": 15,
+            "time": 60.301,
+            "seconds": 39.616
+          },
+          {
+            "selector": "#s4-p1 > div:nth-of-type(3)",
+            "text": "Balance, pot, obligations, score, opportunities",
+            "fontPx": 15,
+            "time": 63.105,
+            "seconds": 8.415
+          },
+          {
+            "selector": "#s4-p2 > div:nth-of-type(3)",
+            "text": "Structured JSON action + justification",
+            "fontPx": 15,
+            "time": 63.456,
+            "seconds": 8.064
+          },
+          {
+            "selector": "#s4-p3 > div:nth-of-type(3)",
+            "text": "minScore ≥ 450, reserve & exposure caps",
+            "fontPx": 15,
+            "time": 63.806,
+            "seconds": 7.714
+          },
+          {
+            "selector": "#s4-p4 > div:nth-of-type(3)",
+            "text": "CommonPool.sol confirmed on-chain",
+            "fontPx": 15,
+            "time": 64.157,
+            "seconds": 7.363
+          },
+          {
+            "selector": "#s4-p5 > div:nth-of-type(3)",
+            "text": "Immutable decision + tx log on 0.0.11764936",
+            "fontPx": 15,
+            "time": 64.508,
+            "seconds": 7.012
+          },
+          {
+            "selector": "#s4-beat-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "commoncredit.vercel.app/credit · Autonomous Financial Decisions",
+            "fontPx": 15,
+            "time": 71.87,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s4-beat-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "LIVE TELEMETRY",
+            "fontPx": 15,
+            "time": 71.87,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s4-dec-rej > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "dec-1796572224-1 · groq (1719ms)",
+            "fontPx": 15,
+            "time": 72.571,
+            "seconds": 11.92
+          },
+          {
+            "selector": "span.s4-tag-bad",
+            "text": "REJECTED",
+            "fontPx": 15,
+            "time": 72.571,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s4-dec-acc > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "dec-001 · groq (1725ms)",
+            "fontPx": 15,
+            "time": 76.427,
+            "seconds": 8.064
+          },
+          {
+            "selector": "span.s4-tag-good",
+            "text": "APPROVED & EXECUTED",
+            "fontPx": 15,
+            "time": 76.427,
+            "seconds": 8.064
+          },
+          {
+            "selector": "#s4-beat-3 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "hashscan.io/testnet/transaction/0xdace9b56…693ba",
+            "fontPx": 15,
+            "time": 84.841,
+            "seconds": 15.076
+          },
+          {
+            "selector": "#s4-beat-3 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "SUCCESS · BLOCK 44010245",
+            "fontPx": 15,
+            "time": 84.841,
+            "seconds": 15.076
+          },
+          {
+            "selector": "div.s4-pipe-head > span:nth-of-type(1)",
+            "text": "EXECUTION ARCHITECTURE · AI CANNOT BYPASS POLICY",
+            "fontPx": 16,
+            "time": 62.404,
+            "seconds": 9.116
+          },
+          {
+            "selector": "div.s4-pipe-head > span:nth-of-type(2)",
+            "text": "DETERMINISTIC GUARDRAILS ALWAYS GOVERN",
+            "fontPx": 16,
+            "time": 62.404,
+            "seconds": 9.116
+          },
+          {
+            "selector": "#s4-dec-rej > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Opportunity: unsafe-thinfile-1796572224",
+            "fontPx": 16,
+            "time": 72.571,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s4-dec-rej > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Speculative unverified borrow blocked: \"Opportunity exceeds policy limits and credit score; not eligible.\"",
+            "fontPx": 16,
+            "time": 72.571,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s4-dec-acc > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Echo (0.0.11764700) · 0.0001 HBAR",
+            "fontPx": 16,
+            "time": 76.427,
+            "seconds": 8.064
+          },
+          {
+            "selector": "#s4-dec-acc > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "Passed deterministic policy gate → Hedera Tx 0xdace9b56…93ba",
+            "fontPx": 16,
+            "time": 76.427,
+            "seconds": 8.064
+          },
+          {
+            "selector": "#s4-score-impact > div:nth-of-type(3)",
+            "text": "Echo cleared the 450 minAdvanceScore threshold in CommonPool.sol via verified contribution.",
+            "fontPx": 16,
+            "time": 85.893,
+            "seconds": 14.024
+          },
+          {
+            "selector": "#s4-limit-impact > div:nth-of-type(3)",
+            "text": "tinybars (0.0377 HBAR) unlocked at confirmation, subject to pool exposure and underwriting policies.",
+            "fontPx": 16,
+            "time": 89.399,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s4-ag-atlas > div:nth-of-type(2)",
+            "text": "atlas.commoncredit.eth · 0.0.11764698",
+            "fontPx": 17,
+            "time": 60.651,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s4-ag-echo > div:nth-of-type(2)",
+            "text": "echo.commoncredit.eth · 0.0.11764700",
+            "fontPx": 17,
+            "time": 61.002,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s4-ag-nova > div:nth-of-type(2)",
+            "text": "nova.commoncredit.eth · 0.0.11764705",
+            "fontPx": 17,
+            "time": 61.352,
+            "seconds": 10.168
+          },
+          {
+            "selector": "div.s4-header > div:nth-of-type(1)",
+            "text": "// 04 · AUTONOMOUS FINANCIAL INTELLIGENCE",
+            "fontPx": 18,
+            "time": 60.301,
+            "seconds": 39.616
+          },
+          {
+            "selector": "#s4-score-impact > div:nth-of-type(1)",
+            "text": "ON-CHAIN CREDIT SCORE IMPACT",
+            "fontPx": 18,
+            "time": 85.893,
+            "seconds": 14.024
+          },
+          {
+            "selector": "#s4-limit-impact > div:nth-of-type(1)",
+            "text": "UNLOCKED ON-CHAIN BORROWING LIMIT",
+            "fontPx": 18,
+            "time": 89.399,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s4-ag-atlas > p:nth-of-type(1)",
+            "text": "Reasoning & price feed service. Preserves treasury reserves; conservative discount shading.",
+            "fontPx": 20,
+            "time": 60.651,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s4-ag-echo > p:nth-of-type(1)",
+            "text": "Retrieval & sentiment API. Actively builds pool contribution history to unlock advance capacity.",
+            "fontPx": 20,
+            "time": 61.002,
+            "seconds": 10.518
+          },
+          {
+            "selector": "#s4-ag-nova > p:nth-of-type(1)",
+            "text": "Synthesis & pool risk service. Supplies paid risk inputs to the Credit Bureau over x402.",
+            "fontPx": 20,
+            "time": 61.352,
+            "seconds": 10.168
+          },
+          {
+            "selector": "#s4-p1 > div:nth-of-type(2)",
+            "text": "Live Treasury",
+            "fontPx": 22,
+            "time": 63.105,
+            "seconds": 8.415
+          },
+          {
+            "selector": "#s4-p2 > div:nth-of-type(2)",
+            "text": "Groq / Gemini",
+            "fontPx": 22,
+            "time": 63.456,
+            "seconds": 8.064
+          },
+          {
+            "selector": "#s4-p3 > div:nth-of-type(2)",
+            "text": "Policy Gate",
+            "fontPx": 22,
+            "time": 63.806,
+            "seconds": 7.714
+          },
+          {
+            "selector": "#s4-p4 > div:nth-of-type(2)",
+            "text": "Hedera Tx",
+            "fontPx": 22,
+            "time": 64.157,
+            "seconds": 7.363
+          },
+          {
+            "selector": "#s4-p5 > div:nth-of-type(2)",
+            "text": "HCS Record",
+            "fontPx": 22,
+            "time": 64.508,
+            "seconds": 7.012
+          }
+        ]
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 5.96 s (64.86–70.82 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 64.858,
+        "seconds": 5.96,
+        "floorSeconds": 3,
+        "until": 70.818
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 36 text elements stay under it for 0.5 s or more, the smallest \"01 · REAL HTTP 402 CHALLENGE\" at 14 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "01 · REAL HTTP 402 CHALLENGE",
+        "selector": "#s5-http-402 > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-05-x402.html",
+        "bbox": {
+          "x": 1175.26,
+          "y": 149,
+          "width": 282.25,
+          "height": 18
+        },
+        "time": 101.319,
+        "times": [
+          100.267,
+          100.267,
+          100.267,
+          100.267,
+          101.319,
+          101.319,
+          101.319,
+          101.319,
+          101.319,
+          106.227,
+          106.227,
+          106.227,
+          106.227,
+          106.227,
+          106.227,
+          106.227,
+          106.227,
+          117.446,
+          117.446,
+          118.147,
+          118.147,
+          118.147,
+          118.147,
+          118.147,
+          118.147,
+          118.147,
+          122.354,
+          122.354,
+          122.354,
+          122.354,
+          122.354,
+          122.354,
+          122.354,
+          122.354,
+          122.354,
+          122.354
+        ],
+        "fontPx": 14,
+        "floorPx": 28,
+        "seconds": 15.777,
+        "elements": [
+          {
+            "selector": "#s5-http-402 > div:nth-of-type(1)",
+            "text": "01 · REAL HTTP 402 CHALLENGE",
+            "fontPx": 14,
+            "time": 101.319,
+            "seconds": 15.777
+          },
+          {
+            "selector": "#s5-eip712 > div:nth-of-type(1)",
+            "text": "02 · SETTLED SIGNED REPORT",
+            "fontPx": 14,
+            "time": 106.227,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s5-commerce > div:nth-of-type(1)",
+            "text": "RECORDED BLOCKY402 SETTLEMENTS",
+            "fontPx": 14,
+            "time": 118.147,
+            "seconds": 16.828
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(1)",
+            "text": "STRICT REVENUE ACCOUNTING",
+            "fontPx": 14,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "div.s5-pill",
+            "text": "BLOCKY402 · EIP-712 COMMONSCORE/1",
+            "fontPx": 15,
+            "time": 100.267,
+            "seconds": 34.708
+          },
+          {
+            "selector": "#s5-beat-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "commoncredit.vercel.app/score",
+            "fontPx": 15,
+            "time": 100.267,
+            "seconds": 16.829
+          },
+          {
+            "selector": "#s5-beat-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "0.001 HBAR / REPORT",
+            "fontPx": 15,
+            "time": 100.267,
+            "seconds": 16.829
+          },
+          {
+            "selector": "#s5-beat-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "commoncredit.vercel.app/ledger",
+            "fontPx": 15,
+            "time": 117.446,
+            "seconds": 17.529
+          },
+          {
+            "selector": "#s5-beat-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "PROVENANCE-SEPARATED BOOKS",
+            "fontPx": 15,
+            "time": 117.446,
+            "seconds": 17.529
+          },
+          {
+            "selector": "#s5-http-402 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "HTTP/2 402 Payment Required",
+            "fontPx": 16,
+            "time": 101.319,
+            "seconds": 15.777
+          },
+          {
+            "selector": "#s5-http-402 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "scheme: exact · network: hedera:testnet",
+            "fontPx": 16,
+            "time": 101.319,
+            "seconds": 15.777
+          },
+          {
+            "selector": "#s5-http-402 > div:nth-of-type(2) > div:nth-of-type(3)",
+            "text": "amount: 100000 tinybars (0.001 HBAR)",
+            "fontPx": 16,
+            "time": 101.319,
+            "seconds": 15.777
+          },
+          {
+            "selector": "#s5-http-402 > div:nth-of-type(2) > div:nth-of-type(4)",
+            "text": "payTo: 0.0.11764713 (score)",
+            "fontPx": 16,
+            "time": 101.319,
+            "seconds": 15.777
+          },
+          {
+            "selector": "#s5-eip712 > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "{ agent, score, limit, feeBps, updatedAt }",
+            "fontPx": 16,
+            "time": 106.227,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s5-eip712 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "signedPayload",
+            "fontPx": 16,
+            "time": 106.227,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s5-eip712 > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": ": 0x75fD2009…eBD4 (EIP-712 verified)",
+            "fontPx": 16,
+            "time": 106.227,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s5-eip712 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "issuer",
+            "fontPx": 16,
+            "time": 106.227,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s5-eip712 > div:nth-of-type(2) > div:nth-of-type(3)",
+            "text": ": verified=true · fresh=true",
+            "fontPx": 16,
+            "time": 106.227,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s5-eip712 > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "result",
+            "fontPx": 16,
+            "time": 106.227,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s5-eip712 > div:nth-of-type(2) > div:nth-of-type(4)",
+            "text": "unsigned: riskClassification, revenueQuality",
+            "fontPx": 16,
+            "time": 106.227,
+            "seconds": 10.869
+          },
+          {
+            "selector": "#s5-commerce > div:nth-of-type(2) > div:nth-of-type(1)",
+            "text": "Score → Nova /risk (100,000 tinybars)",
+            "fontPx": 16,
+            "time": 118.147,
+            "seconds": 16.828
+          },
+          {
+            "selector": "#s5-commerce > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "EXPENSE",
+            "fontPx": 16,
+            "time": 118.147,
+            "seconds": 16.828
+          },
+          {
+            "selector": "#s5-commerce > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "tx: 0.0.7162784@1796572205.341455306",
+            "fontPx": 16,
+            "time": 118.147,
+            "seconds": 16.828
+          },
+          {
+            "selector": "#s5-commerce > div:nth-of-type(2) > div:nth-of-type(3)",
+            "text": "Buyer → Score /score (100,000 tinybars)",
+            "fontPx": 16,
+            "time": 118.147,
+            "seconds": 16.828
+          },
+          {
+            "selector": "#s5-commerce > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "SALE",
+            "fontPx": 16,
+            "time": 118.147,
+            "seconds": 16.828
+          },
+          {
+            "selector": "#s5-commerce > div:nth-of-type(2) > div:nth-of-type(4)",
+            "text": "tx: 0.0.7162784@1796572213.445175487",
+            "fontPx": 16,
+            "time": 118.147,
+            "seconds": 16.828
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Internal Builder Revenue",
+            "fontPx": 17,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "0.0030 HBAR",
+            "fontPx": 17,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "Operating Expense (Nova /risk)",
+            "fontPx": 17,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "0.0010 HBAR",
+            "fontPx": 17,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "Verified External Revenue",
+            "fontPx": 17,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(4) > span:nth-of-type(2)",
+            "text": "0.0000 HBAR",
+            "fontPx": 17,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "Net Operating Profit",
+            "fontPx": 17,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(5) > span:nth-of-type(2)",
+            "text": "−0.0010 HBAR",
+            "fontPx": 17,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "#s5-honest > div:nth-of-type(6)",
+            "text": "Internal builder calls are tagged separately; public Score API tunnel is live awaiting external buyers.",
+            "fontPx": 17,
+            "time": 122.354,
+            "seconds": 12.621
+          },
+          {
+            "selector": "div.s5-eyebrow",
+            "text": "// 05 · THE AGENT ECONOMY & x402 CREDIT BUREAU",
+            "fontPx": 18,
+            "time": 100.267,
+            "seconds": 34.708
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 34 text elements stay under it for 0.5 s or more, the smallest \"SERVICE DISCOVERY & TRUST ANCHOR\" at 14 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "SERVICE DISCOVERY & TRUST ANCHOR",
+        "selector": "#s6-ens-why > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-06-ens.html",
+        "bbox": {
+          "x": 114,
+          "y": 141.02,
+          "width": 322.56,
+          "height": 18
+        },
+        "time": 135.676,
+        "times": [
+          135.326,
+          135.326,
+          135.326,
+          135.326,
+          135.676,
+          135.676,
+          136.027,
+          136.027,
+          136.027,
+          136.027,
+          136.027,
+          136.027,
+          136.027,
+          136.027,
+          136.027,
+          149.349,
+          149.349,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401,
+          150.401
+        ],
+        "fontPx": 14,
+        "floorPx": 28,
+        "seconds": 13.323,
+        "elements": [
+          {
+            "selector": "#s6-ens-why > div:nth-of-type(1)",
+            "text": "SERVICE DISCOVERY & TRUST ANCHOR",
+            "fontPx": 14,
+            "time": 135.676,
+            "seconds": 13.323
+          },
+          {
+            "selector": "#s6-ens-list > div:nth-of-type(1)",
+            "text": "COMMONCREDIT.ETH SUBNAMES",
+            "fontPx": 14,
+            "time": 136.027,
+            "seconds": 12.972
+          },
+          {
+            "selector": "#s6-discover-out > div:nth-of-type(1)",
+            "text": "LIVE OUTPUT · npm run ens:discover",
+            "fontPx": 14,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-pill",
+            "text": "60 RECORDS · 4 MULTICALL TXS · UNIVERSALRESOLVERV2",
+            "fontPx": 15,
+            "time": 135.326,
+            "seconds": 29.8
+          },
+          {
+            "selector": "#s6-beat-1 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "commoncredit.vercel.app/agents/echo",
+            "fontPx": 15,
+            "time": 135.326,
+            "seconds": 13.673
+          },
+          {
+            "selector": "#s6-beat-1 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "RESOLVED LIVE ON SEPOLIA",
+            "fontPx": 15,
+            "time": 135.326,
+            "seconds": 13.673
+          },
+          {
+            "selector": "#s6-beat-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "eth-sepolia.blockscout.com/tx/0x8cb84baf…",
+            "fontPx": 15,
+            "time": 149.349,
+            "seconds": 15.777
+          },
+          {
+            "selector": "#s6-beat-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "SUCCESS · BLOCK 12283380",
+            "fontPx": 15,
+            "time": 149.349,
+            "seconds": 15.777
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(2)",
+            "text": ": \"score.commoncredit.eth\",",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "\"ensName\"",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(3)",
+            "text": ": \"0xeEeEEEeE…144EeEe\",",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "\"resolvedVia\"",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(4)",
+            "text": ": \"0x124D77…4Fd9\",",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "\"resolverAddress\"",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(5)",
+            "text": ": \"https://…trycloudflare.com\",",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(5) > span:nth-of-type(1)",
+            "text": "\"bureauUrl\"",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(6)",
+            "text": ": \"0x75fD2009…eBD4\",",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(6) > span:nth-of-type(1)",
+            "text": "\"trustedIssuer\"",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(7)",
+            "text": ": \"0.0.11764713\",",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(7) > span:nth-of-type(1)",
+            "text": "\"hederaAccountId\"",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(8) > span:nth-of-type(1)",
+            "text": "\"issuersEndpointOk\"",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(8) > span:nth-of-type(2)",
+            "text": "true",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(9) > span:nth-of-type(1)",
+            "text": "\"httpChallengeStatus\"",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-json > div:nth-of-type(9) > span:nth-of-type(2)",
+            "text": "402",
+            "fontPx": 15.5,
+            "time": 150.401,
+            "seconds": 14.725
+          },
+          {
+            "selector": "div.s6-header > div:nth-of-type(1)",
+            "text": "// 06 · ENSv2 FINANCIAL IDENTITIES (SEPOLIA 11155111)",
+            "fontPx": 18,
+            "time": 135.326,
+            "seconds": 29.8
+          },
+          {
+            "selector": "div.s6-domain-list > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "score.commoncredit.eth",
+            "fontPx": 18,
+            "time": 136.027,
+            "seconds": 12.972
+          },
+          {
+            "selector": "div.s6-domain-list > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "tx 0x8cb84baf…",
+            "fontPx": 18,
+            "time": 136.027,
+            "seconds": 12.972
+          },
+          {
+            "selector": "div.s6-domain-list > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "atlas.commoncredit.eth",
+            "fontPx": 18,
+            "time": 136.027,
+            "seconds": 12.972
+          },
+          {
+            "selector": "div.s6-domain-list > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "tx 0x0c9f3f13…",
+            "fontPx": 18,
+            "time": 136.027,
+            "seconds": 12.972
+          },
+          {
+            "selector": "div.s6-domain-list > div:nth-of-type(3) > span:nth-of-type(1)",
+            "text": "echo.commoncredit.eth",
+            "fontPx": 18,
+            "time": 136.027,
+            "seconds": 12.972
+          },
+          {
+            "selector": "div.s6-domain-list > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "tx 0xa542daed…",
+            "fontPx": 18,
+            "time": 136.027,
+            "seconds": 12.972
+          },
+          {
+            "selector": "div.s6-domain-list > div:nth-of-type(4) > span:nth-of-type(1)",
+            "text": "nova.commoncredit.eth",
+            "fontPx": 18,
+            "time": 136.027,
+            "seconds": 12.972
+          },
+          {
+            "selector": "div.s6-domain-list > div:nth-of-type(4) > span:nth-of-type(2)",
+            "text": "tx 0xe6211bb0…",
+            "fontPx": 18,
+            "time": 136.027,
+            "seconds": 12.972
+          },
+          {
+            "selector": "#s6-ens-why > div:nth-of-type(2)",
+            "text": "PermissionedResolver (0x124D77…4Fd9) publishes 60 metadata records so any caller discovers endpoints and issuers with zero hardcoding.",
+            "fontPx": 19,
+            "time": 135.676,
+            "seconds": 13.323
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 18 text elements stay under it for 0.5 s or more, the smallest \"HCS 0.0.11764936 · 11 CONFIRMED · 0 P...\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "HCS 0.0.11764936 · 11 CONFIRMED · 0 PENDING",
+        "selector": "div.s7-pill",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-07-infra.html",
+        "bbox": {
+          "x": 1375.39,
+          "y": 57,
+          "width": 438.61,
+          "height": 19
+        },
+        "time": 165.125,
+        "times": [
+          165.125,
+          165.125,
+          165.125,
+          165.125,
+          165.125,
+          165.125,
+          177.746,
+          177.746,
+          178.097,
+          178.097,
+          178.447,
+          178.447,
+          178.798,
+          178.798,
+          179.149,
+          179.149,
+          180.551,
+          180.551
+        ],
+        "fontPx": 15,
+        "floorPx": 28,
+        "seconds": 24.892,
+        "elements": [
+          {
+            "selector": "div.s7-pill",
+            "text": "HCS 0.0.11764936 · 11 CONFIRMED · 0 PENDING",
+            "fontPx": 15,
+            "time": 165.125,
+            "seconds": 24.892
+          },
+          {
+            "selector": "#s7-beat-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "hashscan.io/testnet/topic/0.0.11764936",
+            "fontPx": 15,
+            "time": 165.125,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s7-beat-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "11 MIRROR NODE MESSAGES",
+            "fontPx": 15,
+            "time": 165.125,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s7-beat-1 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "commoncredit.vercel.app/activity",
+            "fontPx": 15,
+            "time": 165.125,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s7-beat-1 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "COMMONPOOL 0.0.11764726",
+            "fontPx": 15,
+            "time": 165.125,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s7-p1 > div:nth-of-type(1)",
+            "text": "01 · UNITS",
+            "fontPx": 15,
+            "time": 177.746,
+            "seconds": 12.271
+          },
+          {
+            "selector": "#s7-p2 > div:nth-of-type(1)",
+            "text": "02 · SOLVENCY",
+            "fontPx": 15,
+            "time": 178.097,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s7-p3 > div:nth-of-type(1)",
+            "text": "03 · EXPOSURE",
+            "fontPx": 15,
+            "time": 178.447,
+            "seconds": 11.57
+          },
+          {
+            "selector": "#s7-p4 > div:nth-of-type(1)",
+            "text": "04 · DURABILITY",
+            "fontPx": 15,
+            "time": 178.798,
+            "seconds": 11.219
+          },
+          {
+            "selector": "#s7-p5 > div:nth-of-type(1)",
+            "text": "05 · TESTING",
+            "fontPx": 15,
+            "time": 179.149,
+            "seconds": 10.868
+          },
+          {
+            "selector": "div.s7-eyebrow",
+            "text": "// 07 · HEDERA INFRASTRUCTURE & ACCOUNTABILITY",
+            "fontPx": 18,
+            "time": 165.125,
+            "seconds": 24.892
+          },
+          {
+            "selector": "#s7-p1 > p:nth-of-type(1)",
+            "text": "Native 8-decimal tinybar storage reconciled against 18-decimal Hedera JSON-RPC weibars.",
+            "fontPx": 18,
+            "time": 177.746,
+            "seconds": 12.271
+          },
+          {
+            "selector": "#s7-p2 > p:nth-of-type(1)",
+            "text": "Member stakes, pending payouts, locked auction pots, and scheduler reserves never mix with lending liquidity.",
+            "fontPx": 18,
+            "time": 178.097,
+            "seconds": 11.92
+          },
+          {
+            "selector": "#s7-p3 > p:nth-of-type(1)",
+            "text": "50% maxExposureBps cap, 450 score floor, and guarded native scheduling reserve checks.",
+            "fontPx": 18,
+            "time": 178.447,
+            "seconds": 11.57
+          },
+          {
+            "selector": "#s7-p4 > p:nth-of-type(1)",
+            "text": "Replay-safe Idempotency-Key cache, reconciled x402 settlements, and durable HCS outbox.",
+            "fontPx": 18,
+            "time": 178.798,
+            "seconds": 11.219
+          },
+          {
+            "selector": "#s7-p5 > p:nth-of-type(1)",
+            "text": "Fuzzing and adversarial regression tests across wrong salts, reentrancy, and defaults.",
+            "fontPx": 18,
+            "time": 179.149,
+            "seconds": 10.868
+          },
+          {
+            "selector": "#s7-test-strip > span:nth-of-type(1)",
+            "text": "VERIFIED TEST SUITE",
+            "fontPx": 18,
+            "time": 180.551,
+            "seconds": 9.466
+          },
+          {
+            "selector": "#s7-test-strip > span:nth-of-type(2)",
+            "text": "64 Foundry Tests (36 Unit · 27 Regression · 7 Invariants / 5,120 Calls) + 49 Service Tests",
+            "fontPx": 18,
+            "time": 180.551,
+            "seconds": 9.466
+          }
+        ]
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 8.41 s (180.90–189.32 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 180.902,
+        "seconds": 8.414,
+        "floorSeconds": 3,
+        "until": 189.316
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 5.61 s (192.47–198.08 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 192.471,
+        "seconds": 5.609,
+        "floorSeconds": 3,
+        "until": 198.08
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 7 text elements stay under it for 0.5 s or more, the smallest \"HEDERA TESTNET (296) · HCS 0.0.117649...\" at 16 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "HEDERA TESTNET (296) · HCS 0.0.11764936 · ENSv2 SEPOLIA · x402",
+        "selector": "#s8-sponsors",
+        "dataAttributes": {},
+        "sourceFile": "compositions/scene-08-closing.html",
+        "bbox": {
+          "x": 602.88,
+          "y": 773.48,
+          "width": 714.25,
+          "height": 21
+        },
+        "time": 201.586,
+        "times": [
+          190.367,
+          192.12,
+          192.12,
+          192.12,
+          192.12,
+          200.885,
+          201.586
+        ],
+        "fontPx": 16,
+        "floorPx": 28,
+        "seconds": 8.414,
+        "elements": [
+          {
+            "selector": "#s8-sponsors",
+            "text": "HEDERA TESTNET (296) · HCS 0.0.11764936 · ENSv2 SEPOLIA · x402",
+            "fontPx": 16,
+            "time": 201.586,
+            "seconds": 8.414
+          },
+          {
+            "selector": "div.s8-eyebrow",
+            "text": "// COMMON · ETHGLOBAL AGENTIC MARKETS",
+            "fontPx": 18,
+            "time": 190.367,
+            "seconds": 8.415
+          },
+          {
+            "selector": "#s8-mini > span:nth-of-type(1)",
+            "text": "01 · COOPERATIVE POOL",
+            "fontPx": 20,
+            "time": 192.12,
+            "seconds": 6.662
+          },
+          {
+            "selector": "#s8-mini > span:nth-of-type(2)",
+            "text": "02 · REVENUE ADVANCES",
+            "fontPx": 20,
+            "time": 192.12,
+            "seconds": 6.662
+          },
+          {
+            "selector": "#s8-mini > span:nth-of-type(3)",
+            "text": "03 · x402 CREDIT BUREAU",
+            "fontPx": 20,
+            "time": 192.12,
+            "seconds": 6.662
+          },
+          {
+            "selector": "#s8-mini > span:nth-of-type(4)",
+            "text": "04 · ENSv2 PASSPORTS",
+            "fontPx": 20,
+            "time": 192.12,
+            "seconds": 6.662
+          },
+          {
+            "selector": "#s8-url",
+            "text": "commoncredit.vercel.app",
+            "fontPx": 24,
+            "time": 200.885,
+            "seconds": 9.115
+          }
+        ]
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 5.06 s (201.94–207.00 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 201.937,
+        "seconds": 5.063,
+        "floorSeconds": 3,
+        "until": 207
+      }
+    ],
+    "enabled": true,
+    "step": 0.3509999999999991,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
