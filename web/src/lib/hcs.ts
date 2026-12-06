@@ -28,7 +28,9 @@ export async function loadAudit(limit = 25): Promise<AuditEntry[]> {
   if (!topicId) return [];
   const url = `${mirrorUrl}/api/v1/topics/${topicId}/messages?limit=${limit}&order=desc`;
   const res = await fetch(url);
-  if (!res.ok) return [];
+  if (!res.ok) {
+    throw new Error(`Mirror Node HCS fetch failed: HTTP ${res.status}`);
+  }
   const json = (await res.json()) as { messages?: Array<{ message: string; consensus_timestamp: string }> };
   return (json.messages ?? []).map((m) => {
     try {

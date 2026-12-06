@@ -1,6 +1,8 @@
 import { verifyTypedData } from "viem";
 import { poolAddress } from "./chain";
 
+export const DEFAULT_SCORE_MAX_AGE_SECONDS = 300;
+
 export const scoreDomain = {
   name: "CommonScore",
   version: "1",
@@ -28,8 +30,23 @@ export interface ScoreReport {
   signature: `0x${string}`;
 }
 
-export async function verifyReport(report: ScoreReport): Promise<boolean> {
-  return verifyTypedData({
+export interface ScoreVerificationResult {
+  validSignature: boolean;
+  fresh: boolean;
+  ageSeconds: number;
+  maxAgeSeconds: number;
+  reason?: string;
+}
+
+/**
+ * Independently verify EIP-712 signature AND enforce report freshness against signed `updatedAt`.
+ * Supplementary off-chain fields are NOT covered by this signature.
+ */
+export async function verifyReportWithFreshness(
+  report: ScoreReport,
+  maxAgeSeconds = DEFAULT_SCORE_MAX_AGE_SECONDS,
+): Promise<ScoreVerificationResult> {
+  const validSignature = await verifyTypedData({
     address: report.issuer,
     domain: scoreDomain,
     types: scoreTypes,
@@ -43,4 +60,26 @@ export async function verifyReport(report: ScoreReport): Promise<boolean> {
     },
     signature: report.signature,
   });
+
+  const updatedAtSec = Number(report.updatedAt);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const ageSeconds = Number.isFinite(updatedAtSec) ? nowSec - updatedAtSec : Number.POSITIVE_INFINITY;
+  const fresh = ageSeconds >= -60 && ageSeconds <= maxAgeSeconds;
+
+  return {
+    validSignature,
+    fresh,
+    ageSeconds,
+    maxAgeSeconds,
+    reason: !validSignature
+      ? "Invalid EIP-712 CommonScore/1 signature"
+      : !fresh
+        ? `Signed report expired (age ${ageSeconds}s > ${maxAgeSeconds}s maxAge)`
+        : undefined,
+  };
+}
+
+export async function verifyReport(report: ScoreReport): Promise<boolean> {
+  const res = await verifyReportWithFreshness(report);
+  return res.validSignature && res.fresh;
 }

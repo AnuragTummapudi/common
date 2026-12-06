@@ -77,13 +77,8 @@ export interface TxPublicClientLike {
 
 export interface TxWalletClientLike {
   account: { address: Address };
-  signTransaction?: (args: {
-    to: Address;
-    data: Hex;
-    value?: bigint;
-    nonce: number;
-    account: unknown;
-  }) => Promise<Hex>;
+  prepareTransactionRequest?: (args: any) => Promise<any>;
+  signTransaction?: (args: any) => Promise<Hex>;
   writeContract: (args: {
     address: Address;
     abi: Abi;
@@ -333,13 +328,18 @@ export async function executeContractTx<TReconciled = unknown>(
         functionName: params.functionName,
         args: params.args,
       });
-      const serialized = await walletClient!.signTransaction({
+      const baseTx = {
         to: params.address,
         data,
         value: valueWeibars,
         nonce,
         account: walletClient!.account,
-      });
+        chain: hederaTestnet,
+      };
+      const preparedTx = walletClient!.prepareTransactionRequest
+        ? await walletClient!.prepareTransactionRequest(baseTx)
+        : baseTx;
+      const serialized = await walletClient!.signTransaction(preparedTx);
       const precomputedHash = keccak256(serialized);
       await store.upsertPendingOp({
         opId: params.opId,

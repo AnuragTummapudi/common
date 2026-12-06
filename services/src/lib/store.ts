@@ -138,6 +138,8 @@ export interface PersistedDecisionRecord {
   decisionSource: "ai_model" | "deterministic_fallback" | "human_manual";
   provider?: string;
   model?: string;
+  latencyMs?: number;
+  fallbackReason?: string;
   opportunityId?: string;
   auctionId?: string;
   proposedAction: string;

@@ -1,7 +1,8 @@
+import { privateKeyToAccount } from "viem/accounts";
 import { config, loadOwner, requirePool } from "./lib/config.js";
 import { publicClient, hederaTestnet } from "./lib/hedera.js";
 import { poolAbi } from "./lib/abi.js";
-import { contribute, readPool } from "./lib/pool.js";
+import { contribute, getMember, join, readPool } from "./lib/pool.js";
 import { assertTxSucceeded, withRetry } from "./lib/transactions.js";
 import {
   formatTinybarsToHbar,
@@ -57,14 +58,26 @@ async function main() {
   }
 
   const owner = loadOwner();
+  const ownerAddr = privateKeyToAccount(owner.privateKey).address;
+  const member = await getMember(ownerAddr);
+  if (!member[0]) {
+    const stakeTinybars = await withRetry(() =>
+      publicClient.readContract({ address: poolAddr, abi: poolAbi, functionName: "joinStake" }),
+    );
+    console.log(`Joining owner (${ownerAddr}) with stake ${stakeTinybars} tinybars for monetary probe...`);
+    assertTxSucceeded(await join(owner.privateKey, stakeTinybars, `probe:join:${Date.now()}`, "probe"));
+  }
+  const beforeAfterJoinPool = await readPool();
+  const beforeAfterJoinRpcWeibars = await withRetry(() => publicClient.getBalance({ address: poolAddr }));
+
   const res = assertTxSucceeded(await contribute(owner.privateKey, probeTinybars, `probe:${Date.now()}`, "probe"));
   const afterPool = await readPool();
   const afterRpcBalanceWeibars = await withRetry(() => publicClient.getBalance({ address: poolAddr }));
 
   console.log("=== Hedera Unit Probe (post-tx) ===");
   console.log("tx hash:", res.hash);
-  console.log("pot delta (tinybars):", (afterPool.potTinybars - beforePool.potTinybars).toString());
-  console.log("RPC balance delta (weibars):", (afterRpcBalanceWeibars - beforeRpcBalanceWeibars).toString());
+  console.log("pot delta (tinybars):", (afterPool.potTinybars - beforeAfterJoinPool.potTinybars).toString());
+  console.log("RPC balance delta (weibars):", (afterRpcBalanceWeibars - beforeAfterJoinRpcWeibars).toString());
 
   const maxAdv = await withRetry(() =>
     publicClient.readContract({

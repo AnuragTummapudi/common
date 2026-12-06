@@ -1,4 +1,4 @@
-import { loadAiProviderConfig, type AiProviderConfig } from "./config.js";
+import { loadAiProviderChain, type AiProviderConfig } from "./config.js";
 import { recordLedgerEvent } from "./ledger.js";
 import { evaluateOpportunity, type FinancialOpportunity } from "./opportunity.js";
 import {
@@ -22,6 +22,7 @@ export interface ModelAdapterResponse {
 }
 
 export interface ModelAdapter {
+  providerLabel?: string;
   propose: (systemPrompt: string, userPrompt: string) => Promise<ModelAdapterResponse>;
 }
 
@@ -31,6 +32,7 @@ export interface DecisionOutcome {
   decisionSource: DecisionSource;
   provider?: string;
   model?: string;
+  latencyMs?: number;
   proposal: AiDecisionProposal;
   enforcement: GuardrailEnforcementResult;
   fallbackReason?: string;
@@ -133,13 +135,14 @@ function extractJsonText(raw: string): string {
   return fenced ? fenced[1].trim() : trimmed;
 }
 
-/** Built-in REST adapter supporting OpenAI-compatible, Gemini, and Anthropic endpoints via fetch. */
-export function createEnvModelAdapter(cfg: AiProviderConfig = loadAiProviderConfig()): ModelAdapter | null {
+/** Built-in REST adapter supporting Groq, Gemini, OpenAI-compatible, and Anthropic endpoints via fetch. */
+export function createEnvModelAdapter(cfg: AiProviderConfig): ModelAdapter | null {
   if (cfg.provider === "none" || !cfg.apiKey) return null;
 
   return {
+    providerLabel: cfg.provider,
     propose: async (systemPrompt, userPrompt) => {
-      if (cfg.provider === "openai") {
+      if (cfg.provider === "groq" || cfg.provider === "openai") {
         const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
           method: "POST",
           headers: {
@@ -157,10 +160,10 @@ export function createEnvModelAdapter(cfg: AiProviderConfig = loadAiProviderConf
           }),
           signal: AbortSignal.timeout(15_000),
         });
-        if (!res.ok) throw new Error(`OpenAI API HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`${cfg.provider} API HTTP ${res.status}`);
         const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
         const rawText = data.choices?.[0]?.message?.content ?? "";
-        return { rawText, provider: "openai", model: cfg.model ?? "unknown" };
+        return { rawText, provider: cfg.provider, model: cfg.model ?? "unknown" };
       }
 
       if (cfg.provider === "gemini") {
@@ -174,10 +177,10 @@ export function createEnvModelAdapter(cfg: AiProviderConfig = loadAiProviderConf
               contents: [{ role: "user", parts: [{ text: userPrompt }] }],
               generationConfig: { temperature: 0, responseMimeType: "application/json" },
             }),
-            signal: AbortSignal.timeout(15_000),
+            signal: AbortSignal.timeout(25_000),
           },
         );
-        if (!res.ok) throw new Error(`Gemini API HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`gemini API HTTP ${res.status}`);
         const data = (await res.json()) as {
           candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
         };
@@ -185,7 +188,7 @@ export function createEnvModelAdapter(cfg: AiProviderConfig = loadAiProviderConf
         return { rawText, provider: "gemini", model: cfg.model ?? "unknown" };
       }
 
-      // anthropic / gateway
+      // anthropic
       const res = await fetch(`${cfg.baseUrl}/v1/messages`, {
         method: "POST",
         headers: {
@@ -203,7 +206,7 @@ export function createEnvModelAdapter(cfg: AiProviderConfig = loadAiProviderConf
         }),
         signal: AbortSignal.timeout(15_000),
       });
-      if (!res.ok) throw new Error(`Anthropic API HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`anthropic API HTTP ${res.status}`);
       const data = (await res.json()) as { content?: Array<{ type: string; text?: string }> };
       const rawText = data.content?.find((c) => c.type === "text")?.text ?? "";
       return { rawText, provider: "anthropic", model: cfg.model ?? "unknown" };
@@ -211,8 +214,14 @@ export function createEnvModelAdapter(cfg: AiProviderConfig = loadAiProviderConf
   };
 }
 
+/** Build ordered adapter failover chain (Groq primary -> Gemini fallback -> optional extras). */
+export function createEnvModelChain(chain: AiProviderConfig[] = loadAiProviderChain()): ModelAdapter[] {
+  return chain.map((c) => createEnvModelAdapter(c)).filter((a): a is ModelAdapter => a !== null);
+}
+
 export interface ProposeDecisionDeps {
   adapter?: ModelAdapter | null;
+  adapters?: ModelAdapter[];
   store?: DurableStore;
   accountId?: string;
   privateKey?: string;
@@ -222,9 +231,9 @@ export interface ProposeDecisionDeps {
 
 /**
  * Execute the full Common financial decision pipeline:
- * Live Treasury + Opportunities -> AI Proposal -> Strict Schema Check ->
- * Deterministic Guardrails -> Persisted Decision & HCS Evidence.
- * Falls back transparently to `deterministic_fallback` if no model is configured or model errors.
+ * Live Treasury + Opportunities -> Primary AI (Groq) -> Fallback AI (Gemini) ->
+ * Strict Schema Check -> Deterministic Guardrails -> Persisted Decision & HCS Evidence.
+ * Falls back transparently to `deterministic_fallback` if all models fail or none are configured.
  */
 export async function proposeAndValidateFinancialDecision(
   ctx: PolicyEvaluationContext,
@@ -233,39 +242,61 @@ export async function proposeAndValidateFinancialDecision(
   const nowUnix = ctx.nowUnix ?? Math.floor(Date.now() / 1000);
   const store = deps.store ?? defaultStore;
   const ledgerFn = deps.recordLedger ?? recordLedgerEvent;
-  const adapter = deps.adapter === undefined ? createEnvModelAdapter() : deps.adapter;
+
+  const adapterChain: ModelAdapter[] =
+    deps.adapters !== undefined
+      ? deps.adapters
+      : deps.adapter === null
+        ? []
+        : deps.adapter !== undefined
+          ? [deps.adapter]
+          : createEnvModelChain();
 
   let proposal: AiDecisionProposal | undefined;
   let decisionSource: DecisionSource = "deterministic_fallback";
   let provider: string | undefined;
   let model: string | undefined;
-  let fallbackReason: string | undefined;
+  let latencyMs: number | undefined;
+  const failures: string[] = [];
 
-  if (adapter) {
-    try {
-      const { systemPrompt, userPrompt } = buildFinancialDecisionPrompts(ctx.treasury, ctx.opportunities, nowUnix);
-      const res = await adapter.propose(systemPrompt, userPrompt);
-      const parsed = JSON.parse(extractJsonText(res.rawText)) as unknown;
-      const schemaCheck = validateProposalSchema(parsed);
-      if (!schemaCheck.ok) {
-        throw new Error(`AI schema validation failed: ${schemaCheck.error}`);
+  if (adapterChain.length > 0) {
+    const { systemPrompt, userPrompt } = buildFinancialDecisionPrompts(ctx.treasury, ctx.opportunities, nowUnix);
+    for (const adapter of adapterChain) {
+      const t0 = Date.now();
+      try {
+        const res = await adapter.propose(systemPrompt, userPrompt);
+        const elapsed = Date.now() - t0;
+        const parsed = JSON.parse(extractJsonText(res.rawText)) as unknown;
+        const schemaCheck = validateProposalSchema(parsed);
+        if (!schemaCheck.ok) {
+          throw new Error(`AI schema validation failed: ${schemaCheck.error}`);
+        }
+        proposal = schemaCheck.proposal;
+        decisionSource = "ai_model";
+        provider = res.provider;
+        model = res.model;
+        latencyMs = elapsed;
+        break;
+      } catch (err) {
+        const elapsed = Date.now() - t0;
+        const label = adapter.providerLabel ?? "model";
+        const msg = err instanceof Error ? err.message : String(err);
+        failures.push(`${label} (${elapsed}ms): ${msg}`);
       }
-      proposal = schemaCheck.proposal;
-      decisionSource = "ai_model";
-      provider = res.provider;
-      model = res.model;
-    } catch (err) {
-      if (deps.allowAiFallback === false) {
-        throw err;
-      }
-      fallbackReason = err instanceof Error ? err.message : String(err);
-      proposal = buildDeterministicProposal(ctx);
-      decisionSource = "deterministic_fallback";
     }
-  } else {
-    fallbackReason = "No AI model provider credentials configured";
+  }
+
+  let fallbackReason: string | undefined;
+  if (!proposal) {
+    if (deps.allowAiFallback === false) {
+      throw new Error(failures.join(" | ") || "No AI model provider credentials configured");
+    }
+    fallbackReason = failures.length > 0 ? failures.join(" | ") : "No AI model provider credentials configured";
     proposal = buildDeterministicProposal(ctx);
     decisionSource = "deterministic_fallback";
+  } else if (failures.length > 0) {
+    // Primary model failed and secondary AI (e.g., Gemini) succeeded
+    fallbackReason = failures.join(" | ");
   }
 
   const enforcement = validateAndEnforceProposal(proposal, ctx);
@@ -278,6 +309,8 @@ export async function proposeAndValidateFinancialDecision(
     decisionSource,
     provider,
     model,
+    latencyMs,
+    fallbackReason,
     opportunityId: proposal.targetId,
     auctionId: ctx.treasury.auction.open ? ctx.treasury.auction.auctionId.toString() : undefined,
     proposedAction: proposal.action,
@@ -310,6 +343,8 @@ export async function proposeAndValidateFinancialDecision(
         decisionSource,
         provider: provider ?? "none",
         model: model ?? "none",
+        latencyMs: latencyMs ?? 0,
+        fallbackReason: fallbackReason ?? "",
         strategy: ctx.treasury.strategy,
         proposedAction: proposal.action,
         finalAction: enforcement.finalAction,
@@ -328,6 +363,7 @@ export async function proposeAndValidateFinancialDecision(
     decisionSource,
     provider,
     model,
+    latencyMs,
     proposal,
     enforcement,
     fallbackReason,

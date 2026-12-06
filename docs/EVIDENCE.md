@@ -1,82 +1,66 @@
-# Common 2.0 — Verification & Sponsor Evidence
+# Common 2.0 — Verification, Deployment & Sponsor Evidence
 
-This document separates **verified local functionality** from **confirmed Hedera/Sepolia testnet actions** and **pending deployment steps**. No explorer link, payment, or audit is claimed before execution.
-
----
-
-## 1. Verified Local Functionality
-
-### Smart Contracts (`contracts/`)
-- Formatter & compiler: `cd contracts && forge fmt --check && forge build` (exit code `0`)
-- Runtime bytecode size: `CommonPool.json` creation bytecode `23,197` bytes; deployed runtime bytecode `22,809` bytes (within EVM `24,576`-byte limit)
-- Test suite (`cd contracts && forge test --summary`): **64 passed, 0 failed, 0 skipped**
-  - `CommonPoolInvariants`: `1 passed` (7 protocol invariants across 128 runs / 5,120 calls / 0 reverts)
-  - `CommonPoolRegressionTest`: `27 passed`
-  - `CommonPoolTest`: `36 passed` (512 fuzz runs per fuzz test)
-
-### Services & Autonomous Credit Engine (`services/`)
-- TypeScript strict build: `npm --workspace services run build` (exit code `0`)
-- Test suite (`npm --workspace services test`): **34 passed, 0 failed, 0 skipped** covering:
-  - Monetary conversion & tinybar/weibar boundaries (`units.test.ts`, `6` tests)
-  - Serialized wallet locks, simulation, receipt event decoding, and prepared/pending crash recovery (`transactions.test.ts`, `5` tests)
-  - x402 deduplication, 3-tier revenue classification (`external_verified`, `external_unverified`, `internal_revenue`), cumulative contributions, and settlement recovery (`revenue.test.ts`, `3` tests)
-  - Standalone Score API startup, x402 auth/400 cancellation, composite idempotency binding, `/issuers`, `/ready`, `/decisions`, `/treasury` (`score-api.test.ts`, `2` tests)
-  - Auction salt crash/restart recovery & HCS outbox durable flush (`orchestrator-ledger.test.ts`, `3` tests)
-  - Decision policy (`decision.test.ts`, `6` tests)
-  - Autonomous Credit & Treasury Engine (`credit-engine.test.ts`, `9` tests):
-    - Self-funded profitable opportunity (no unnecessary borrow)
-    - Shortfall-funded profitable opportunity (borrows exact shortage only) + automated repayment & contribution + duplicate opportunity guard
-    - Deterministic rejection of unprofitable, low-credit, illiquid, delinquent, excessive-cost, and expired opportunities
-    - AI schema rejection (malformed output, forbidden `to`/`calldata` keys), over-borrowing guardrail block, prompt-injection sanitization, provider-failure fallback labeling (`deterministic_fallback`)
-    - Differentiated strategy divergence across `atlas` (`conservative`), `echo` (`growth`), and `nova` (`opportunistic`)
-    - Thin-file `insufficient_history` classification (`repaymentReliabilityBps: null`) and non-fabricated revenue classification
-    - Partial repayment, unpaid contribution carry-forward, reserve protection, and restart-idempotent allocation
-
-### Web Console (`web/`)
-- Production build: `npm --workspace web run build` (exit code `0`)
-- Displays explicit `Live` vs `Simulated` vs `Failed` status badges, strategy tags (`conservative`, `growth`, `opportunistic`), AI/fallback decision trail, 3-tier revenue provenance (`verified external`, `unverified external`, `internal builder`), and signed vs supplementary Credit Bureau fields without adding routes or redesigning landing page.
+This document records **exact observed status** across local tests, deployment readiness, Hedera testnet execution, and sponsor tracks. Every item carries one explicit status (`VERIFIED`, `LOCAL ONLY`, `BLOCKED`, `FAILED`, or `NOT ATTEMPTED`). No explorer link, counterparty sale, or AI inference is fabricated.
 
 ---
 
-## 2. Confirmed Testnet Actions
+## 1. Evidence Matrix
 
-**None recorded yet (`UNVERIFIED` live execution in this workspace).**
-
-Read-only network preflight from local environment:
-- `https://testnet.hashio.io/api` (`eth_chainId`): HTTP `200`
-- `https://testnet.mirrornode.hedera.com/api/v1/network/nodes?limit=1`: HTTP `200`
-- `https://api.testnet.blocky402.com/supported`: HTTP `200`
-- `npm --workspace services run probe`: Stopped cleanly with `Missing POOL_ADDRESS` because `.env` and funded testnet keys are not configured in this environment.
-
-| Item | Network | Status | Explorer Link |
+| Item | Status | Observed Result / Reference | Blocker / Next Action |
 |---|---|---|---|
-| `CommonPool` contract | Hedera testnet (`296`) | Pending deployment | — |
-| HCS audit topic | Hedera testnet | Pending creation (`npm run topic`) | — |
-| Testnet probe tx | Hedera testnet | Pending `.env` + funded accounts | — |
-| Score sale (`x402`) | Hedera testnet | Pending deployed pool + facilitator run | — |
-| ENS records (`*.common.eth`) | Ethereum Sepolia | Pending `ENS_RESOLVER_ADDRESS` | — |
-| ParticleCS / Bloxchain guard | Ethereum Sepolia | Pending funded Sepolia keys | — |
+| `CommonPool.sol` unit, fuzz & invariant suite | `VERIFIED` (`LOCAL ONLY`) | `cd contracts && forge test --summary` → `64` passed (`CommonPoolInvariants` 1, `CommonPoolRegressionTest` 27, `CommonPoolTest` 36), `0` failed | — |
+| `CommonPool.sol` bytecode size | `VERIFIED` (`LOCAL ONLY`) | Creation `23,197` B / Runtime `22,809` B (<= `24,576` B EVM limit) | — |
+| Backend TypeScript & test suite | `VERIFIED` (`LOCAL ONLY`) | `npm --workspace services run build && npm --workspace services test` → `38` passed (`0` failed) | — |
+| Web production build & fail-closed live mode | `VERIFIED` (`LOCAL ONLY`) | `npm --workspace web run build` clean; fail-closed live RPC/Mirror/Bureau checks + `/demo` preserved | Set `VITE_POOL_ADDRESS`, `VITE_HCS_TOPIC_ID`, `VITE_SCORE_API_URL` after deploy |
+| Guided setup & provisioning infrastructure | `VERIFIED` (`LOCAL ONLY`) | `setup.ts`, `provision.ts`, `doctor.ts`, `ai-check.ts`, `verify-external.ts` implemented and tested | Create `.env` via `npm --workspace services run setup -- --write` |
+| Hedera Testnet RPC & Mirror Node & Facilitator | `VERIFIED` | JSON-RPC `eth_chainId` (`296`), Mirror Node `/network/nodes`, Blocky402 `/supported` (`exact` + `hedera:testnet`) reachable | Funded owner credentials required for writes |
+| AI provider chain (`ai:check`) | `VERIFIED` | Primary `groq` + fallback `gemini` verified via live inference (`deterministic_fallback` isolated) | Ready for live treasury proposals |
+| Owner Hedera account & HBAR balance | `BLOCKED` | `.env` missing; `OWNER_ACCOUNT_ID` and `OWNER_PRIVATE_KEY` unset | Create/fund ECDSA testnet account at `https://portal.hedera.com/` (~20 HBAR) |
+| Provisioned agent accounts (`ATLAS`, `ECHO`, `NOVA`, `SCORE`, `BUYER`) | `BLOCKED` | Pending funded `OWNER_*` | Run `npm --workspace services run provision` then `-- --execute` |
+| Live `CommonPool` deployment (`296`) | `BLOCKED` | Pending funded `OWNER_*` | Run `npm --workspace services run deploy` |
+| Live HCS topic & Mirror retrieval | `BLOCKED` | Pending funded `OWNER_*` | Run `npm --workspace services run topic` |
+| Live HIP-1215 (`0x16b`) native scheduling | `NOT ATTEMPTED` | Pending live `CommonPool` deploy | Verified on testnet post-deploy via `start()` / `openAuction()`; manual close fallback preserved |
+| Live AI-driven DeFi transaction | `BLOCKED` | Scenario 1 & 2 verified `LOCAL ONLY`; live execution requires deployed pool + valid AI key | Run `npm --workspace services run workflow echo` post-deploy |
+| Live x402 internal settlement & operating expense | `BLOCKED` | Verified `LOCAL ONLY`; live Blocky402 testnet settlement pending provisioned accounts | Start `score.ts` + `nova.ts` and run `buyScore` / `buyFrom` |
+| Independent external counterparty purchase | `BLOCKED` | Onboarding kit ready ([ONBOARDING.md](./ONBOARDING.md)) & Mirror verifier ready (`verify:external`); zero real external buyers yet | Expose public Score URL + run external participant purchase |
+| Sepolia ENS (`*.common.eth`) write | `NOT ATTEMPTED` | `update-ens.ts` updated with strategy/risk/limit keys; optional for Hedera path | Set `ENS_RESOLVER_ADDRESS` and run `npm --workspace services run ens:update` |
+| Sepolia ParticleCS / Bloxchain guard | `NOT ATTEMPTED` | `committee.ts` + tinybar-fixed `relayer.ts` preserved; optional for Hedera path | Set `BLOXCHAIN_*` env vars and run `npm --workspace services run committee` |
 
 ---
 
-## 3. Pending Actions for Live Deployment
+## 2. Live Execution Ledger (Fill Only After Confirmed Testnet Runs)
 
-1. Create `.env` from [.env.example](../.env.example) with Hedera ECDSA testnet accounts (`OWNER`, `SCORE`, `ATLAS`, `ECHO`, `NOVA`, `BUYER`, and optionally `EXTERNAL_BUYER` + `VERIFIED_EXTERNAL_PAYERS`) and an AI provider key (`OPENAI_API_KEY` or `GEMINI_API_KEY` or valid `ANTHROPIC_API_KEY`).
-2. Fund Hedera testnet accounts with testnet HBAR (recommended: `OWNER` >= 15 HBAR for deploy + `SCHEDULER_FUNDING_HBAR=10` + `start()`, member agents >= 2 HBAR each for stakes/advances/contributions, `BUYER`/`EXTERNAL_BUYER` >= 1 HBAR).
-3. Run:
-   - `npm --workspace services run topic` → set `HCS_TOPIC_ID`
-   - `npm --workspace services run deploy` → set `POOL_ADDRESS` & `VITE_POOL_ADDRESS`
-   - `PROBE_EXECUTE=1 npm --workspace services run probe` → verify Hedera tinybar/weibar probe live
-   - `npm --workspace services run build && npm --workspace services run start:score` → host public Score API (`SCORE_URL`)
-   - `npm --workspace services run workflow echo` / `npm --workspace services run demo` → execute live workflow & capture HashScan links.
-
----
-
-## 4. Sponsor Qualification Matrix
-
-| Track | Readiness | What Is Implemented | Remaining Requirement for Qualification |
+| Item | Network | Confirmed Transaction / ID | Explorer Link |
 |---|---|---|---|
-| **Hedera — Most Profitable Agent** | Locally complete / Live pending | 3-tier revenue provenance (`external_verified`, `external_unverified`, `internal_revenue`), real operating expenses (`operating_expense` + `financing_fee`), standalone x402 Credit Bureau API (`score.ts` + `Dockerfile`), HCS schema `2.0` outbox | Public hosting + real external counterparty settlement tx on Hedera testnet |
-| **Hedera — Smartest DeFi Agent** | Locally complete / Live pending | Treasury engine (`treasury.ts`), opportunity-based shortfall borrowing (`opportunity.ts`), AI proposal + schema validation + deterministic guardrails (`ai-decision.ts`, `risk.ts`), differentiated strategies (`atlas`/`echo`/`nova`), automatic repayment allocation (`credit-policy.ts`) | Live AI provider run + confirmed `CommonPool` transactions on HashScan |
-| **ENS — Best Integration with ENSv2** | Ready / Live pending | [update-ens.ts](../services/src/update-ens.ts) publishes agent identity, endpoint, score, strategy, risk classification, and off-chain limit to `*.common.eth` | Funded Sepolia `ENS_RESOLVER_ADDRESS` write tx |
-| **ParticleCS — Best Governed Agentic App** | Ready / Live pending | [committee.ts](../services/src/committee.ts) + [relayer.ts](../services/src/relayer.ts) (fixed tinybar sync) integrate `@bloxchain/sdk` `GuardController` allowlists & meta-tx governance | Live Sepolia `npm --workspace services run committee` execution |
+| `CommonPool` contract | Hedera testnet (`296`) | _pending_ | — |
+| HCS audit topic | Hedera testnet | _pending_ | — |
+| Provisioned accounts (builder-controlled) | Hedera testnet | _pending (`services/data/provisioned-accounts.json`)_ | — |
+| First monetary probe (`probe.ts`) | Hedera testnet | _pending_ | — |
+| Membership join + seed capital | Hedera testnet | _pending_ | — |
+| First live AI decision & DeFi tx | Hedera testnet | _pending_ | — |
+| Operating input purchase (`cost`) | Hedera testnet | _pending_ | — |
+| Internal Credit Bureau x402 test | Hedera testnet | _pending_ | — |
+| Independent external x402 purchase | Hedera testnet | _pending_ | — |
+
+---
+
+## 3. Sponsor Qualification Matrix
+
+| Sponsor Track | Current Qualification | Notes |
+|---|---|---|
+| **Hedera — Most Profitable Agent** | `BLOCKED` (infrastructure complete locally) | Needs hosted Score API, confirmed operating expense tx, and independent external x402 revenue tx on Hedera testnet |
+| **Hedera — Smartest DeFi Agent** | `BLOCKED` (engine complete locally) | Needs valid AI API key (`ai:check` PASS) + confirmed on-chain DeFi transaction + HCS decision audit on Hedera testnet |
+| **ENS — AI Agents with ENSv2** | `NOT ATTEMPTED` (script ready) | Needs funded Sepolia write via [update-ens.ts](../services/src/update-ens.ts) |
+| **ParticleCS — Best Governed Agentic App** | `NOT ATTEMPTED` (integration ready) | Needs funded Sepolia run via [committee.ts](../services/src/committee.ts) |
+
+---
+
+## 4. Development Provenance & AI Disclosure
+
+- **Architecture & Pre-existing Foundation:** Repository history before `5e0c0aa` established the initial `CommonPool.sol` contract, Hedera/x402 scaffolding, React console UI (`web/`), ENS integration, and Bloxchain committee scripts.
+- **Event Additions (Phases 1–4):** Implemented incrementally during this sprint with AI-assisted coding (`Antigravity`):
+  - **Phase 1:** Sealed-bid auction round isolation, leave/rejoin prevention, reentrancy/payout pull fixes, and invariant suite.
+  - **Phase 2:** Hedera native 8-decimal tinybar accounting across contracts/services/frontend, durable atomic JSON store, serialized nonce/timeout tx executor, fail-closed `onAfterSettle` x402 handler, schema `2.0` HCS ledger, and standalone Score API.
+  - **Phase 3:** `treasury.ts`, `opportunity.ts`, `credit-policy.ts`, `risk.ts`, `ai-decision.ts`, `workflow.ts`, inter-process lockfiles, pre-broadcast prepared-tx crash guards, 3-tier revenue provenance, and UI status badges.
+  - **Phase 4:** `setup.ts`, `provision.ts`, `ai-check.ts`, `doctor.ts`, `verify-external.ts`, idempotent `deploy.ts`/`create-topic.ts`, Credit Bureau signed `updatedAt` freshness enforcement, fail-closed frontend live reads, and [ONBOARDING.md](./ONBOARDING.md).
+- **Truthfulness policy:** Seeded stakes/capital are never counted as revenue; deterministic fallbacks are explicitly labeled `deterministic_fallback` and never reported as AI inference; unverified external payers are never promoted to `external_verified`.

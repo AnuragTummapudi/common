@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { formatHbar } from "../lib/chain";
 import { AGENT_NAMES, useCommon } from "../lib/useCommon";
-import { verifyReport } from "../lib/score";
+import { verifyReportWithFreshness } from "../lib/score";
 import { Section, SourceBadge } from "../components/ui";
 
 export default function Score() {
@@ -12,8 +12,14 @@ export default function Score() {
   async function onVerify() {
     try {
       const parsed = JSON.parse(report);
-      const ok = await verifyReport(parsed);
-      setResult(ok ? "valid signature" : "invalid signature");
+      const check = await verifyReportWithFreshness(parsed);
+      if (check.validSignature && check.fresh) {
+        setResult(`valid signature & fresh (${check.ageSeconds}s old) · signed fields verified`);
+      } else if (check.validSignature && !check.fresh) {
+        setResult(`expired signature (age ${check.ageSeconds}s > ${check.maxAgeSeconds}s) — signed updatedAt rejected`);
+      } else {
+        setResult(check.reason ?? "invalid signature");
+      }
     } catch {
       setResult("invalid JSON or fields");
     }
@@ -133,7 +139,7 @@ export default function Score() {
             <button className="btn" onClick={onVerify}>
               Verify signature
             </button>
-            {result && <span className={result === "valid signature" ? "pos" : "neg"}>{result}</span>}
+            {result && <span className={result.startsWith("valid signature") ? "pos" : "neg"}>{result}</span>}
           </div>
         </div>
       </Section>

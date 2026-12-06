@@ -5,15 +5,21 @@ import { createClientHederaSigner, PrivateKey } from "@x402/hedera";
 import { verifyTypedData } from "viem";
 import { config, loadScoreAgent, type AgentConfig } from "./lib/config.js";
 import type { BuyerConfig } from "./buyer.js";
-import { scoreDomain, scoreTypes } from "./lib/score.js";
+import { scoreDomain, scoreTypes, DEFAULT_SCORE_TTL_SECONDS } from "./lib/score.js";
 
 export interface ScorePurchase {
   report: Record<string, unknown>;
   verified: boolean;
+  fresh: boolean;
+  ageSeconds: number;
   transaction: string | undefined;
 }
 
-export async function buyScore(buyer: BuyerConfig, address: `0x${string}`): Promise<ScorePurchase> {
+export async function buyScore(
+  buyer: BuyerConfig,
+  address: `0x${string}`,
+  maxAgeSeconds = DEFAULT_SCORE_TTL_SECONDS,
+): Promise<ScorePurchase> {
   const signer = createClientHederaSigner(
     buyer.accountId,
     PrivateKey.fromStringECDSA(buyer.privateKey),
@@ -44,7 +50,12 @@ export async function buyScore(buyer: BuyerConfig, address: `0x${string}`): Prom
     (issuer) => issuer.toLowerCase() === String(data.issuer).toLowerCase(),
   );
 
-  const verified =
+  const updatedAtNum = Number(data.updatedAt);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const ageSeconds = Number.isFinite(updatedAtNum) ? nowSec - updatedAtNum : Number.POSITIVE_INFINITY;
+  const fresh = ageSeconds >= -60 && ageSeconds <= maxAgeSeconds;
+
+  const signatureValid =
     issuerAllowed &&
     (await verifyTypedData({
     address: data.issuer as `0x${string}`,
@@ -61,7 +72,7 @@ export async function buyScore(buyer: BuyerConfig, address: `0x${string}`): Prom
     signature: data.signature as `0x${string}`,
   }));
 
-  return { report: data, verified, transaction: settlement?.transaction };
+  return { report: data, verified: signatureValid && fresh, fresh, ageSeconds, transaction: settlement?.transaction };
 }
 
 export function scoreAgentAsBuyer(): BuyerConfig {

@@ -68,17 +68,16 @@ async function fetchBureauTelemetry(): Promise<{
   treasurySummary: TreasuryApiSummary | null;
 }> {
   if (!scoreApiUrl) return { decisions: [], treasurySummary: null };
-  try {
-    const [dRes, tRes] = await Promise.all([
-      fetch(`${scoreApiUrl}/decisions`),
-      fetch(`${scoreApiUrl}/treasury`),
-    ]);
-    const decisions = dRes.ok ? ((await dRes.json()) as { decisions?: DecisionView[] }).decisions ?? [] : [];
-    const treasurySummary = tRes.ok ? ((await tRes.json()) as { ledgerSummary?: TreasuryApiSummary }).ledgerSummary ?? null : null;
-    return { decisions, treasurySummary };
-  } catch {
-    return { decisions: [], treasurySummary: null };
+  const [dRes, tRes] = await Promise.all([
+    fetch(`${scoreApiUrl}/decisions`),
+    fetch(`${scoreApiUrl}/treasury`),
+  ]);
+  if (!dRes.ok || !tRes.ok) {
+    throw new Error(`Score API telemetry error: decisions=${dRes.status} treasury=${tRes.status}`);
   }
+  const decisions = ((await dRes.json()) as { decisions?: DecisionView[] }).decisions ?? [];
+  const treasurySummary = ((await tRes.json()) as { ledgerSummary?: TreasuryApiSummary }).ledgerSummary ?? null;
+  return { decisions, treasurySummary };
 }
 
 export function CommonProvider({ children }: { children: ReactNode }) {
@@ -124,7 +123,12 @@ export function CommonProvider({ children }: { children: ReactNode }) {
         });
       } catch (err) {
         if (!alive) return;
-        setState((s) => ({ ...s, error: err instanceof Error ? err.message : String(err), loading: false }));
+        setState((s) => ({
+          ...s,
+          isLive: false,
+          error: err instanceof Error ? err.message : String(err),
+          loading: false,
+        }));
       }
     }
     tick();

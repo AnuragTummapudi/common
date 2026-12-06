@@ -1,5 +1,14 @@
-import "dotenv/config";
+import { existsSync } from "node:fs";
+import dotenv from "dotenv";
 import { privateKeyToAccount } from "viem/accounts";
+import { resolveEnvPath } from "./env-file.js";
+
+const rootEnv = resolveEnvPath();
+if (existsSync(rootEnv)) {
+  dotenv.config({ path: rootEnv });
+} else {
+  dotenv.config();
+}
 
 function required(name: string): string {
   const v = process.env[name];
@@ -154,7 +163,7 @@ export function loadVerifiedExternalPayers(): Set<string> {
   return ids;
 }
 
-export type AiProviderKind = "openai" | "gemini" | "anthropic" | "none";
+export type AiProviderKind = "groq" | "gemini" | "openai" | "anthropic" | "none";
 
 export interface AiProviderConfig {
   provider: AiProviderKind;
@@ -163,39 +172,74 @@ export interface AiProviderConfig {
   model?: string;
 }
 
-/**
- * Inspect environment credentials for optional AI financial proposal generation.
- * Never logs or returns secret values outside in-memory provider configuration.
- */
-export function loadAiProviderConfig(): AiProviderConfig {
-  const forced = (process.env.AI_PROVIDER || "").toLowerCase();
-  if ((forced === "openai" || (!forced && isConfiguredValue(process.env.OPENAI_API_KEY))) && isConfiguredValue(process.env.OPENAI_API_KEY)) {
-    return {
-      provider: "openai",
-      apiKey: process.env.OPENAI_API_KEY,
-      baseUrl: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
-      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-    };
-  }
+export function loadGroqProviderConfig(): AiProviderConfig | null {
+  const groqKey = process.env.GROQ_API_KEY;
+  if (!isConfiguredValue(groqKey)) return null;
+  return {
+    provider: "groq",
+    apiKey: groqKey,
+    baseUrl: process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1",
+    model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+  };
+}
+
+export function loadGeminiProviderConfig(): AiProviderConfig | null {
   const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-  if ((forced === "gemini" || (!forced && isConfiguredValue(geminiKey))) && isConfiguredValue(geminiKey)) {
-    return {
-      provider: "gemini",
-      apiKey: geminiKey,
-      baseUrl: process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta",
-      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
-    };
+  if (!isConfiguredValue(geminiKey)) return null;
+  return {
+    provider: "gemini",
+    apiKey: geminiKey,
+    baseUrl: process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta",
+    model: process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
+  };
+}
+
+/**
+ * Inspect ordered explicit application AI provider credentials:
+ * Primary: Groq (GROQ_API_KEY / GROQ_MODEL)
+ * Fallback: Gemini (GEMINI_API_KEY / GEMINI_MODEL)
+ * Plus optional OpenAI / Anthropic if configured.
+ * Never consumes unrelated coding-agent shell tokens (e.g., ANTHROPIC_AUTH_TOKEN, AI_GATEWAY_API_KEY).
+ */
+export function loadAiProviderChain(): AiProviderConfig[] {
+  const forced = (process.env.AI_PROVIDER || "").toLowerCase();
+  const chain: AiProviderConfig[] = [];
+
+  const groq = loadGroqProviderConfig();
+  const gemini = loadGeminiProviderConfig();
+  const openaiKey = process.env.OPENAI_API_KEY;
+  const openai: AiProviderConfig | null = isConfiguredValue(openaiKey)
+    ? {
+        provider: "openai",
+        apiKey: openaiKey,
+        baseUrl: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
+        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+      }
+    : null;
+  const anthropicKey = process.env.ANTHROPIC_API_KEY;
+  const anthropic: AiProviderConfig | null = isConfiguredValue(anthropicKey)
+    ? {
+        provider: "anthropic",
+        apiKey: anthropicKey,
+        baseUrl: process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com",
+        model: process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest",
+      }
+    : null;
+
+  const map: Record<string, AiProviderConfig | null> = { groq, gemini, openai, anthropic };
+  if (forced && map[forced]) {
+    chain.push(map[forced]!);
   }
-  const anthropicKey = process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.AI_GATEWAY_API_KEY;
-  if ((forced === "anthropic" || (!forced && isConfiguredValue(anthropicKey))) && isConfiguredValue(anthropicKey)) {
-    return {
-      provider: "anthropic",
-      apiKey: anthropicKey,
-      baseUrl: process.env.ANTHROPIC_BASE_URL || process.env.AI_GATEWAY_URL || "https://api.anthropic.com",
-      model: process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest",
-    };
+  for (const cfg of [groq, gemini, openai, anthropic]) {
+    if (cfg && !chain.some((c) => c.provider === cfg.provider)) {
+      chain.push(cfg);
+    }
   }
-  return { provider: "none" };
+  return chain;
+}
+
+export function loadAiProviderConfig(): AiProviderConfig {
+  return loadAiProviderChain()[0] ?? { provider: "none" };
 }
 
 /** Validate only the environment variables needed for a given standalone role. */

@@ -16,7 +16,7 @@ import { DurableStore, defaultStore } from "./lib/store.js";
 import { publicClient } from "./lib/hedera.js";
 import { poolAddress } from "./lib/pool.js";
 import { withRetry } from "./lib/transactions.js";
-import { loadAiProviderConfig } from "./lib/config.js";
+import { loadAiProviderChain, loadAiProviderConfig } from "./lib/config.js";
 import { summarizeLedger } from "./lib/ledger.js";
 
 interface CacheEntry {
@@ -191,6 +191,7 @@ export async function createScoreApp(deps: ScoreAppDeps): Promise<Express> {
     res.json({
       configuredProvider: aiCfg.provider,
       configuredModel: aiCfg.model ?? null,
+      providerChain: loadAiProviderChain().map((p) => ({ provider: p.provider, model: p.model ?? null })),
       count: decisions.length,
       decisions,
     });
