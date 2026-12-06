@@ -392,8 +392,8 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
       {!active ? (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <LogIn className="h-4 w-4 text-primary" /> Join the pool
+            <CardTitle className="flex items-center gap-2 font-serif text-2xl font-normal">
+              <LogIn className="h-4 w-4 text-[#c5922b]" /> Join the pool
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -419,8 +419,8 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Coins className="h-4 w-4 text-primary" /> Contribute
+              <CardTitle className="flex items-center gap-2 font-serif text-2xl font-normal">
+                <Coins className="h-4 w-4 text-[#c5922b]" /> Contribute
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -447,8 +447,8 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Gavel className="h-4 w-4 text-primary" /> Auction — round {currentRound || "—"}
+              <CardTitle className="flex items-center gap-2 font-serif text-2xl font-normal">
+                <Gavel className="h-4 w-4 text-[#c5922b]" /> Auction — round {currentRound || "—"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -538,8 +538,8 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <TrendingUp className="h-4 w-4 text-primary" /> Credit line
+              <CardTitle className="flex items-center gap-2 font-serif text-2xl font-normal">
+                <TrendingUp className="h-4 w-4 text-[#c5922b]" /> Credit line
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -598,8 +598,8 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <LogOut className="h-4 w-4 text-primary" /> Position
+              <CardTitle className="flex items-center gap-2 font-serif text-2xl font-normal">
+                <LogOut className="h-4 w-4 text-[#c5922b]" /> Position
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center gap-3">

@@ -47,15 +47,15 @@ function env(name: string, fallback?: string): string {
 }
 
 const rpc = process.env.BLOXCHAIN_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
-const owner = privateKeyToAccount(env("BLOXCHAIN_OWNER_PRIVATE_KEY") as Hex);
-const broadcaster = privateKeyToAccount(env("BLOXCHAIN_BROADCASTER_PRIVATE_KEY") as Hex);
 const publicClient = createPublicClient({ chain: sepolia, transport: http(rpc) });
-const ownerWallet = createWalletClient({ account: owner, chain: sepolia, transport: http(rpc) });
-const broadcasterWallet = createWalletClient({ account: broadcaster, chain: sepolia, transport: http(rpc) });
 
 const network = resolveOfficialNetwork(official as unknown as OfficialAddressesFile, sepolia.id);
 assertNetworkIsOfficial(network);
 
+let owner!: ReturnType<typeof privateKeyToAccount>;
+let broadcaster!: ReturnType<typeof privateKeyToAccount>;
+let ownerWallet!: ReturnType<typeof createWalletClient>;
+let broadcasterWallet!: ReturnType<typeof createWalletClient>;
 let account: Address;
 
 const ERC20_TRANSFER_OPERATION = keccak256(toHex("ERC20_TRANSFER"));
@@ -184,7 +184,78 @@ async function configure(token: Address): Promise<void> {
   console.log("[committee] roles granted");
 }
 
+async function inspectCommitteeReadiness(reason: string) {
+  const blockNumber = await publicClient.getBlockNumber();
+  const configuredAccount = process.env.BLOXCHAIN_ACCOUNT_ADDRESS;
+  let deployedCodeSize = 0;
+  if (configuredAccount && /^0x[0-9a-fA-F]{40}$/.test(configuredAccount)) {
+    const code = await publicClient.getCode({ address: configuredAccount as Address });
+    deployedCodeSize = code ? Math.max(0, (code.length - 2) / 2) : 0;
+  }
+
+  const requiredEnv = [
+    "BLOXCHAIN_OWNER_PRIVATE_KEY",
+    "BLOXCHAIN_BROADCASTER_PRIVATE_KEY",
+    "BLOXCHAIN_RECOVERY_ADDRESS",
+    "BLOXCHAIN_TOKEN_ADDRESS",
+    "BLOXCHAIN_OTHER_TOKEN_ADDRESS",
+  ];
+  const missingEnv = requiredEnv.filter((key) => {
+    const v = process.env[key];
+    return !v || v.startsWith("0x...");
+  });
+
+  const report = {
+    mode: "dry-run",
+    reason,
+    chain: "sepolia",
+    chainId: sepolia.id,
+    sepoliaBlockNumber: blockNumber.toString(),
+    rpc,
+    officialBasicFactory: getOfficialAddress(network, "BasicFactory"),
+    sendGasLimit: basicFactorySendGasLimit(network).toString(),
+    configuredAccount: configuredAccount || null,
+    configuredAccountBytecodeBytes: deployedCodeSize,
+    missingEnv,
+    enforcedPolicy: {
+      roles: ["OWNER_ROLE (SIGN_META_REQUEST_AND_APPROVE)", "BROADCASTER_ROLE (EXECUTE_META_REQUEST_AND_APPROVE)"],
+      operationType: ERC20_TRANSFER_OPERATION,
+      allowedFunctionSelector: EngineBlox.ERC20_TRANSFER_SELECTOR,
+      guardConfigSelector: GUARD_CONTROLLER_FUNCTION_SELECTORS.GUARD_CONFIG_BATCH_META_SELECTOR,
+      roleConfigSelector: RUNTIME_RBAC_FUNCTION_SELECTORS.ROLE_CONFIG_BATCH_META_SELECTOR,
+      targetBridge: "Sepolia committee approval -> services/src/relayer.ts -> Hedera CommonPool.requestAdvance()",
+      replayProtection: "services/data/relayed.json executionHash set + epoch window verification",
+    },
+    status: missingEnv.length === 0 ? "ready_for_execute" : "blocked_missing_sepolia_bloxchain_keys",
+  };
+
+  console.log(JSON.stringify(report, null, 2));
+}
+
 async function main() {
+  const args = new Set(process.argv.slice(2));
+  const dryRunFlag = args.has("--dry-run");
+  const executeFlag = args.has("--execute");
+  const requiredEnv = [
+    "BLOXCHAIN_OWNER_PRIVATE_KEY",
+    "BLOXCHAIN_BROADCASTER_PRIVATE_KEY",
+    "BLOXCHAIN_TOKEN_ADDRESS",
+    "BLOXCHAIN_OTHER_TOKEN_ADDRESS",
+  ];
+  const missing = requiredEnv.filter((k) => !process.env[k] || process.env[k]!.startsWith("0x..."));
+
+  if (dryRunFlag || (missing.length > 0 && !executeFlag)) {
+    await inspectCommitteeReadiness(
+      dryRunFlag ? "explicit --dry-run" : "BLOXCHAIN_* signers/tokens not configured in .env; running read-only readiness inspection",
+    );
+    return;
+  }
+
+  owner = privateKeyToAccount(env("BLOXCHAIN_OWNER_PRIVATE_KEY") as Hex);
+  broadcaster = privateKeyToAccount(env("BLOXCHAIN_BROADCASTER_PRIVATE_KEY") as Hex);
+  ownerWallet = createWalletClient({ account: owner, chain: sepolia, transport: http(rpc) });
+  broadcasterWallet = createWalletClient({ account: broadcaster, chain: sepolia, transport: http(rpc) });
+
   const token = env("BLOXCHAIN_TOKEN_ADDRESS") as Address;
   const otherToken = env("BLOXCHAIN_OTHER_TOKEN_ADDRESS") as Address;
 

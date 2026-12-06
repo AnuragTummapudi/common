@@ -21,6 +21,9 @@
     "deploy": "tsx src/deploy.ts",
     "topic": "tsx src/create-topic.ts",
     "probe": "tsx src/probe.ts",
+    "hip1215:check": "tsx src/hip1215-check.ts",
+    "ledger:flush": "tsx src/ledger-flush.ts",
+    "ownership:transfer": "tsx src/transfer-ownership.ts",
     "setup": "tsx src/setup.ts",
     "provision": "tsx src/provision.ts",
     "ai:check": "tsx src/ai-check.ts",
@@ -29,9 +32,10 @@
     "workflow": "tsx src/workflow.ts",
     "score:buy": "tsx src/external-buyer.ts",
     "ens:update": "tsx src/update-ens.ts",
+    "ens:discover": "tsx src/discover-ens.ts",
     "committee": "tsx src/committee.ts",
     "relay": "tsx src/relayer.ts",
-    "test": "tsx --test test/*.test.ts"
+    "test": "COMMON_DISABLE_DOTENV=1 tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "^2.0.0",

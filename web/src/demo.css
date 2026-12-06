@@ -1,31 +1,31 @@
 /* ============================================================
    Common — simulated demo
-   Styles for src/pages/Demo.tsx only. Plain CSS layered on the
-   tokens defined in src/styles.css. No global rules are touched.
+   Styles for src/pages/Demo.tsx aligned with the landing page's
+   #EEEEEE / #131313 / #FFFFFF / antique-gold design system.
    ============================================================ */
 
 .demo-mono {
   font-family: var(--mono);
 }
 
-/* ── section head (same dot language as .panel-head h2) ────── */
+/* ── section head ──────────────────────────────────────────── */
 .demo-h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
-  font-size: 17px;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 .demo-h2::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(68, 76, 231, 0.12);
+  content: "//";
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted-2);
 }
 .demo-note {
   font-family: var(--mono);
@@ -34,12 +34,13 @@
   color: var(--muted-2);
 }
 
-/* ── dark run console (extra specificity beats the card bg) ─── */
-.card.demo-console {
+/* ── dark run console ──────────────────────────────────────── */
+.card.demo-console,
+.demo-console {
   background: var(--dark);
   color: var(--dark-text);
   border-color: var(--dark-line);
-  box-shadow: 0 24px 60px rgba(11, 11, 12, 0.24);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.24);
 }
 .demo-console .demo-status,
 .demo-console .demo-fine {
@@ -60,7 +61,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-2);
@@ -78,15 +79,15 @@
   flex: none;
 }
 .demo-rail-item.done {
-  color: var(--accent);
-  border-color: rgba(68, 76, 231, 0.22);
-  background: var(--accent-soft);
+  color: var(--gold);
+  border-color: rgba(197, 146, 43, 0.28);
+  background: var(--gold-soft);
 }
-.demo-rail-item.done .demo-rail-dot { background: var(--accent); }
+.demo-rail-item.done .demo-rail-dot { background: var(--gold); }
 .demo-rail-item.active {
   color: #ffffff;
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--dark);
+  background: var(--dark);
 }
 .demo-rail-item.active .demo-rail-dot {
   background: #ffffff;
@@ -101,28 +102,29 @@
 }
 .demo-console .demo-rail-dot { background: var(--dark-line); }
 .demo-console .demo-rail-item.done {
-  color: var(--accent-lav);
-  border-color: rgba(154, 160, 247, 0.32);
-  background: rgba(154, 160, 247, 0.12);
+  color: var(--gold-bright);
+  border-color: rgba(215, 167, 98, 0.34);
+  background: rgba(215, 167, 98, 0.12);
 }
-.demo-console .demo-rail-item.done .demo-rail-dot { background: var(--accent-lav); }
+.demo-console .demo-rail-item.done .demo-rail-dot { background: var(--gold-bright); }
 .demo-console .demo-rail-item.active {
-  color: #ffffff;
-  border-color: var(--accent);
-  background: var(--accent);
+  color: var(--dark);
+  border-color: #ffffff;
+  background: #ffffff;
 }
-.demo-console .demo-rail-item.active .demo-rail-dot { background: #ffffff; }
+.demo-console .demo-rail-item.active .demo-rail-dot { background: var(--dark); }
 
 @keyframes demo-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
 
-/* ── lavender finish card ──────────────────────────────────── */
-.card.demo-finish {
-  background: var(--accent-soft);
-  border-color: rgba(68, 76, 231, 0.3);
-  box-shadow: 0 0 0 1px rgba(68, 76, 231, 0.1), 0 18px 50px rgba(30, 20, 90, 0.12);
+/* ── parchment finish card ─────────────────────────────────── */
+.card.demo-finish,
+.demo-finish {
+  background: #fdfbf6;
+  border-color: rgba(197, 146, 43, 0.35);
+  box-shadow: 0 12px 36px rgba(19, 19, 19, 0.08);
 }
 
 /* ── dashed empty hints ────────────────────────────────────── */
@@ -146,7 +148,7 @@
 }
 .demo-log-line {
   display: grid;
-  grid-template-columns: 10px 76px 46px minmax(0, 1fr) 44px;
+  grid-template-columns: 10px 80px 46px minmax(0, 1fr) 44px;
   gap: 4px 10px;
   align-items: baseline;
   padding: 9px 0;
@@ -157,8 +159,8 @@
 }
 .demo-log-line:last-child { border-bottom: 0; }
 .demo-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   align-self: center;
   flex: none;
@@ -166,7 +168,7 @@
 .demo-log-kind {
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  font-size: 10px;
+  font-size: 9.5px;
 }
 .demo-log-agent {
   color: var(--ink);
@@ -178,19 +180,19 @@
   text-align: right;
 }
 
-/* one hue per event kind — dot and label share it */
-.demo-dot[data-kind="join"] { background: rgba(15, 15, 15, 0.45); }
-.demo-log-kind[data-kind="join"] { color: rgba(15, 15, 15, 0.45); }
-.demo-dot[data-kind="contribution"] { background: var(--accent); }
-.demo-log-kind[data-kind="contribution"] { color: var(--accent); }
+/* one muted editorial hue per event kind */
+.demo-dot[data-kind="join"] { background: rgba(19, 19, 19, 0.45); }
+.demo-log-kind[data-kind="join"] { color: rgba(19, 19, 19, 0.55); }
+.demo-dot[data-kind="contribution"] { background: var(--good); }
+.demo-log-kind[data-kind="contribution"] { color: var(--good); }
 .demo-dot[data-kind="bid"] { background: var(--warm); }
 .demo-log-kind[data-kind="bid"] { color: var(--warm); }
-.demo-dot[data-kind="payout"] { background: var(--info); }
-.demo-log-kind[data-kind="payout"] { color: var(--info); }
-.demo-dot[data-kind="advance"] { background: var(--violet); }
-.demo-log-kind[data-kind="advance"] { color: var(--violet); }
-.demo-dot[data-kind="repay"] { background: #0c8a5f; }
-.demo-log-kind[data-kind="repay"] { color: #0c8a5f; }
+.demo-dot[data-kind="payout"] { background: var(--gold); }
+.demo-log-kind[data-kind="payout"] { color: var(--gold); }
+.demo-dot[data-kind="advance"] { background: var(--info); }
+.demo-log-kind[data-kind="advance"] { color: var(--info); }
+.demo-dot[data-kind="repay"] { background: var(--good); }
+.demo-log-kind[data-kind="repay"] { color: var(--good); }
 
 /* ── responsive ─────────────────────────────────────────────── */
 @media (max-width: 640px) {

@@ -108,7 +108,11 @@ test("contributes remaining obligation cumulatively and recovers cleanly after r
         submittedAmounts.push(amt);
         return { hash: "0xabc", status: "confirmed" };
       },
-      recordLedger: (acc, pk, input) => recordLedgerEvent(acc, pk, input, { store }),
+      recordLedger: (acc, pk, input) =>
+        recordLedgerEvent(acc, pk, input, {
+          store,
+          publisher: { publish: async () => ({ published: false, topicId: "", status: "MOCK_OFFLINE" }) },
+        }),
     });
 
     assert.equal(contributed, 10_000n);

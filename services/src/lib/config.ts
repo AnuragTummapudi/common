@@ -4,10 +4,12 @@ import { privateKeyToAccount } from "viem/accounts";
 import { resolveEnvPath } from "./env-file.js";
 
 const rootEnv = resolveEnvPath();
-if (existsSync(rootEnv)) {
-  dotenv.config({ path: rootEnv });
-} else {
-  dotenv.config();
+if (!process.env.COMMON_DISABLE_DOTENV) {
+  if (existsSync(rootEnv)) {
+    dotenv.config({ path: rootEnv });
+  } else {
+    dotenv.config();
+  }
 }
 
 function required(name: string): string {

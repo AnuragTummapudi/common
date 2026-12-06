@@ -53,7 +53,11 @@ test("agent persists salt on commit and recovers cleanly after restart to reveal
         return ("0x" + "cc".repeat(32)) as `0x${string}`;
       },
       submitCommit: async () => ({ hash: "0xcommit1", status: "confirmed" }),
-      recordLedger: (acc, pk, input) => recordLedgerEvent(acc, pk, input, { store }),
+      recordLedger: (acc, pk, input) =>
+        recordLedgerEvent(acc, pk, input, {
+          store,
+          publisher: { publish: async () => ({ published: false, topicId: "", status: "MOCK_OFFLINE" }) },
+        }),
     });
 
     assert.ok(committedSalt);

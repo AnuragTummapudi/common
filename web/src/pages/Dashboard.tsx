@@ -87,47 +87,47 @@ export default function Dashboard() {
         >
           <Card className="border-0 shadow-none">
             <CardHeader className="p-4 pb-1">
-              <CardTitle className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              <CardTitle className="font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                 Round
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <p className="font-mono text-2xl">{pool ? pool.round.toString() : "—"}</p>
+              <p className="font-serif text-3xl leading-none">{pool ? pool.round.toString() : "—"}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-none">
             <CardHeader className="p-4 pb-1">
-              <CardTitle className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              <CardTitle className="font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                 Members
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <p className="font-mono text-2xl">{pool ? pool.memberCount.toString() : "—"}</p>
+              <p className="font-serif text-3xl leading-none">{pool ? pool.memberCount.toString() : "—"}</p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-none">
             <CardHeader className="p-4 pb-1">
-              <CardTitle className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              <CardTitle className="font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                 Auction
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <p className="font-mono text-2xl">
+              <p className="font-serif text-3xl leading-none">
                 {pool?.auctionOpen ? `${Math.max(0, Math.floor(remaining / 1000))}s` : "closed"}
               </p>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-none">
             <CardHeader className="p-4 pb-1">
-              <CardTitle className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              <CardTitle className="font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                 Last payout
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <p className="font-mono text-2xl">
+              <p className="font-serif text-3xl leading-none">
                 {pool && pool.payout > 0n ? formatHbar(pool.payout) : "—"}
                 {pool && pool.payout > 0n && (
-                  <span className="ml-1 text-xs text-muted-foreground">HBAR</span>
+                  <span className="ml-1 font-mono text-[10px] text-muted-foreground">HBAR</span>
                 )}
               </p>
             </CardContent>
@@ -138,10 +138,10 @@ export default function Dashboard() {
       <section className="space-y-5 pt-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              Members
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              // Members
             </p>
-            <h2 className="text-2xl font-semibold tracking-tight">The three agents</h2>
+            <h2 className="mt-1 font-serif text-3xl font-normal tracking-[-0.02em]">The three agents</h2>
           </div>
           <p className="text-sm text-muted-foreground">each agent sells one x402 service</p>
         </div>
@@ -167,12 +167,14 @@ export default function Dashboard() {
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              Auction
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              // Auction
             </p>
-            <h2 className="text-2xl font-semibold tracking-tight">Commit → reveal → settle</h2>
+            <h2 className="mt-1 font-serif text-3xl font-normal tracking-[-0.02em]">
+              Commit → reveal → settle
+            </h2>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="font-mono text-xs text-muted-foreground">
             {winnerName
               ? `winner: ${winnerName} at ${Number(pool?.discountBps ?? 0n) / 100}%`
               : pool?.auctionOpen
@@ -181,12 +183,12 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <Card className="border-white/10 bg-[#0b0b0c] text-white shadow-lg">
+        <Card className="border-white/10 bg-[#131313] text-white shadow-[0_22px_60px_rgba(0,0,0,0.24)]">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="flex items-center gap-2 text-sm font-medium uppercase tracking-[0.12em] text-white/80">
-              <Gavel className="h-4 w-4 text-[#9aa0f7]" /> Live bids
+            <CardTitle className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.12em] text-white/80">
+              <Gavel className="h-4 w-4 text-[#d7a762]" /> Live bids
             </CardTitle>
-            <Badge variant="outline" className="border-white/20 text-white/70">
+            <Badge variant="outline" className="border-white/20 bg-transparent text-white/75">
               {pool?.auctionOpen ? "open" : "closed"}
             </Badge>
           </CardHeader>
@@ -199,7 +201,7 @@ export default function Dashboard() {
                   <div className="flex items-center gap-2 text-sm capitalize">{name}</div>
                   <Progress
                     value={pct}
-                    className="h-2 bg-white/10"
+                    className="h-2 bg-white/10 [&>div]:bg-[#d7a762]"
                     aria-label={`${name} bid ${pct}%`}
                   />
                   <span className="text-right font-mono text-xs text-white/80">
@@ -224,12 +226,12 @@ export default function Dashboard() {
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              Activity
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              // Activity
             </p>
-            <h2 className="text-2xl font-semibold tracking-tight">Recent events</h2>
+            <h2 className="mt-1 font-serif text-3xl font-normal tracking-[-0.02em]">Recent events</h2>
           </div>
-          <p className="text-sm text-muted-foreground">HCS audit log</p>
+          <p className="font-mono text-xs text-muted-foreground">HCS audit log</p>
         </div>
 
         <Card>

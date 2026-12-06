@@ -72,9 +72,12 @@ export function defaultProvisionBudget(): ProvisionBudgetPolicy {
     score: parseHbarToTinybars(process.env.PROVISION_SCORE_HBAR || formatTinybarsToHbar(defaultPerRole)),
     buyer: parseHbarToTinybars(process.env.PROVISION_BUYER_HBAR || formatTinybarsToHbar(defaultPerRole)),
   };
+  const transport = (process.env.PROVISION_TRANSPORT || "auto").toLowerCase();
   return {
     fundingTinybarsByRole,
-    estimatedFeePerCreateTinybars: parseHbarToTinybars(process.env.PROVISION_EST_FEE_HBAR || "0.25"),
+    estimatedFeePerCreateTinybars: parseHbarToTinybars(
+      process.env.PROVISION_EST_FEE_HBAR || (transport === "rpc" ? "1.1" : "0.25"),
+    ),
     maxTotalBudgetTinybars: parseHbarToTinybars(process.env.PROVISION_MAX_BUDGET_HBAR || "8"),
     minOwnerReserveTinybars: parseHbarToTinybars(process.env.PROVISION_MIN_OWNER_RESERVE_HBAR || "12"),
   };
@@ -389,16 +392,33 @@ export async function runProvisioning(deps: ProvisionDeps = {}): Promise<Provisi
   }
 
   const creator = deps.createHederaEcdsaAccount ?? createHederaAccountOnTestnet;
+  let runningRemainingBalance = ownerBalanceTinybars;
 
   for (const role of toCreate) {
-    const generated = generateCompatibleEcdsaKey();
     const fundingTinybars = budget.fundingTinybarsByRole[role];
+    const spentSoFar = ownerBalanceTinybars - runningRemainingBalance;
+    const projectedAfterNext = spentSoFar + fundingTinybars + budget.estimatedFeePerCreateTinybars;
+    if (projectedAfterNext > budget.maxTotalBudgetTinybars) {
+      throw new Error(
+        `Provisioning halted before ${role}: cumulative spend (${formatTinybarsToHbar(projectedAfterNext)} HBAR) would exceed budget cap (${formatTinybarsToHbar(budget.maxTotalBudgetTinybars)} HBAR)`,
+      );
+    }
+    if (runningRemainingBalance - fundingTinybars - budget.estimatedFeePerCreateTinybars < budget.minOwnerReserveTinybars) {
+      throw new Error(`Provisioning halted before ${role}: owner reserve floor would be breached.`);
+    }
+
+    const generated = generateCompatibleEcdsaKey();
     const created = await creator({
       owner,
       role,
       newPrivateKey: generated.privateKeyHex,
       fundingTinybars,
     });
+
+    // Re-query actual balance where supported so real EVM gas is counted against the cap
+    runningRemainingBalance = await getBal(owner).catch(
+      () => runningRemainingBalance - fundingTinybars - budget.estimatedFeePerCreateTinybars,
+    );
 
     const upper = role.toUpperCase();
     // Save immediately per account so mid-run interruption never loses created account credentials

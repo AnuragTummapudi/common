@@ -81,13 +81,13 @@ export function AgentCard({
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
       className="h-full"
     >
-      <Card className={`h-full ${isWinner ? "border-primary/40 shadow-md" : ""}`}>
+      <Card className={`h-full ${isWinner ? "border-[#c5922b]/50 bg-[#fdfbf6]" : ""}`}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div className="flex items-center gap-3">
             <AgentMark name={name} size={44} />
             <div>
-              <CardTitle className="text-lg capitalize">{name}</CardTitle>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">
+              <CardTitle className="font-serif text-2xl font-normal capitalize">{name}</CardTitle>
+              <p className="font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#9b6d16]">
                 {AGENT_ROLES[name] ?? "agent"}
               </p>
             </div>

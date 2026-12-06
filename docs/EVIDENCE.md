@@ -1,66 +1,60 @@
 # Common 2.0 — Verification, Deployment & Sponsor Evidence
 
-This document records **exact observed status** across local tests, deployment readiness, Hedera testnet execution, and sponsor tracks. Every item carries one explicit status (`VERIFIED`, `LOCAL ONLY`, `BLOCKED`, `FAILED`, or `NOT ATTEMPTED`). No explorer link, counterparty sale, or AI inference is fabricated.
+This document records **exact observed status** across local tests, Phase 4B live Hedera testnet execution, and sponsor tracks. Only verified on-chain identifiers and observed outputs are listed.
 
 ---
 
-## 1. Evidence Matrix
+## 1. Confirmed Live Testnet Ledger (`hedera:testnet`, Chain ID `296`)
 
-| Item | Status | Observed Result / Reference | Blocker / Next Action |
+| Item | Network | Confirmed Identifier / Value | Explorer Link / Status |
 |---|---|---|---|
-| `CommonPool.sol` unit, fuzz & invariant suite | `VERIFIED` (`LOCAL ONLY`) | `cd contracts && forge test --summary` → `64` passed (`CommonPoolInvariants` 1, `CommonPoolRegressionTest` 27, `CommonPoolTest` 36), `0` failed | — |
-| `CommonPool.sol` bytecode size | `VERIFIED` (`LOCAL ONLY`) | Creation `23,197` B / Runtime `22,809` B (<= `24,576` B EVM limit) | — |
-| Backend TypeScript & test suite | `VERIFIED` (`LOCAL ONLY`) | `npm --workspace services run build && npm --workspace services test` → `38` passed (`0` failed) | — |
-| Web production build & fail-closed live mode | `VERIFIED` (`LOCAL ONLY`) | `npm --workspace web run build` clean; fail-closed live RPC/Mirror/Bureau checks + `/demo` preserved | Set `VITE_POOL_ADDRESS`, `VITE_HCS_TOPIC_ID`, `VITE_SCORE_API_URL` after deploy |
-| Guided setup & provisioning infrastructure | `VERIFIED` (`LOCAL ONLY`) | `setup.ts`, `provision.ts`, `doctor.ts`, `ai-check.ts`, `verify-external.ts` implemented and tested | Create `.env` via `npm --workspace services run setup -- --write` |
-| Hedera Testnet RPC & Mirror Node & Facilitator | `VERIFIED` | JSON-RPC `eth_chainId` (`296`), Mirror Node `/network/nodes`, Blocky402 `/supported` (`exact` + `hedera:testnet`) reachable | Funded owner credentials required for writes |
-| AI provider chain (`ai:check`) | `VERIFIED` | Primary `groq` + fallback `gemini` verified via live inference (`deterministic_fallback` isolated) | Ready for live treasury proposals |
-| Owner Hedera account & HBAR balance | `BLOCKED` | `.env` missing; `OWNER_ACCOUNT_ID` and `OWNER_PRIVATE_KEY` unset | Create/fund ECDSA testnet account at `https://portal.hedera.com/` (~20 HBAR) |
-| Provisioned agent accounts (`ATLAS`, `ECHO`, `NOVA`, `SCORE`, `BUYER`) | `BLOCKED` | Pending funded `OWNER_*` | Run `npm --workspace services run provision` then `-- --execute` |
-| Live `CommonPool` deployment (`296`) | `BLOCKED` | Pending funded `OWNER_*` | Run `npm --workspace services run deploy` |
-| Live HCS topic & Mirror retrieval | `BLOCKED` | Pending funded `OWNER_*` | Run `npm --workspace services run topic` |
-| Live HIP-1215 (`0x16b`) native scheduling | `NOT ATTEMPTED` | Pending live `CommonPool` deploy | Verified on testnet post-deploy via `start()` / `openAuction()`; manual close fallback preserved |
-| Live AI-driven DeFi transaction | `BLOCKED` | Scenario 1 & 2 verified `LOCAL ONLY`; live execution requires deployed pool + valid AI key | Run `npm --workspace services run workflow echo` post-deploy |
-| Live x402 internal settlement & operating expense | `BLOCKED` | Verified `LOCAL ONLY`; live Blocky402 testnet settlement pending provisioned accounts | Start `score.ts` + `nova.ts` and run `buyScore` / `buyFrom` |
-| Independent external counterparty purchase | `BLOCKED` | Onboarding kit ready ([ONBOARDING.md](./ONBOARDING.md)) & Mirror verifier ready (`verify:external`); zero real external buyers yet | Expose public Score URL + run external participant purchase |
-| Sepolia ENS (`*.common.eth`) write | `NOT ATTEMPTED` | `update-ens.ts` updated with strategy/risk/limit keys; optional for Hedera path | Set `ENS_RESOLVER_ADDRESS` and run `npm --workspace services run ens:update` |
-| Sepolia ParticleCS / Bloxchain guard | `NOT ATTEMPTED` | `committee.ts` + tinybar-fixed `relayer.ts` preserved; optional for Hedera path | Set `BLOXCHAIN_*` env vars and run `npm --workspace services run committee` |
+| **Deployer / Owner** | Hedera testnet | `0.0.6913447` (`0x592A84e915310Dd193c16624837A5ed8554344dd`) | `https://hashscan.io/testnet/account/0.0.6913447` (`VERIFIED`) |
+| **`CommonPool` Contract** | Hedera testnet | `0.0.11764726` (`0xec86fc3a024b500d1af8ed2935254bae4c7c373f`) | `https://hashscan.io/testnet/contract/0xec86fc3a024b500d1af8ed2935254bae4c7c373f` (`VERIFIED`) |
+| **Deploy Transaction** | Hedera testnet | `0x9acacbbfe47441e3ed1d0a58cfe130c82201e575e6058dc729311f61c92931ac` | `https://hashscan.io/testnet/transaction/0x9acacbbfe47441e3ed1d0a58cfe130c82201e575e6058dc729311f61c92931ac` (`VERIFIED`) |
+| **Monetary Probe (`contribute` 0.001 HBAR)** | Hedera testnet | `potDelta=100000 tinybars`, `rpcDelta=1000000000000000 weibars` | `https://hashscan.io/testnet/transaction/0xc47aceaf2eadeb1d371766247935c48e92b822a8ebf377a3957f40710734701e` (`VERIFIED`) |
+| **Provisioned `atlas`** (builder-controlled) | Hedera testnet | `0.0.11764698` (`0x7e27237B5049feEEb5c76fb13808E5a5b062b7f3`) | `https://hashscan.io/testnet/transaction/0x4726d7bdf18f41ba89f9c1e81d99a21b35988cf0f8d07f4926fcb4d078c0f56e` (`VERIFIED`) |
+| **Provisioned `echo`** (builder-controlled) | Hedera testnet | `0.0.11764700` (`0x1377EAF025594654f5Fd4cA3cb37886E26936d12`) | `https://hashscan.io/testnet/transaction/0x5f1f64c873bd13ae0aeaa757d8dc788ef85fff01c9e455185103c4ede1e4abdc` (`VERIFIED`) |
+| **Provisioned `nova`** (builder-controlled) | Hedera testnet | `0.0.11764705` (`0xC7947397ab10AD1976cBB1769038795F56A55428`) | `https://hashscan.io/testnet/transaction/0x10d2781388eb25f593bddf3cd63286be38d1695185aa5ba53c83a4b1a0f5974d` (`VERIFIED`) |
+| **Provisioned `score`** (builder-controlled) | Hedera testnet | `0.0.11764713` (`0x75fD2009024661f1Cc25A689024247775387eBD4`) | `https://hashscan.io/testnet/transaction/0x6efc041db61d5708517e77f9f3dc4e8509507ef6798c2e63dda0e534f663dfce` (`VERIFIED`) |
+| **Provisioned `buyer`** (builder-controlled) | Hedera testnet | `0.0.11764717` (`0xDc62cb2B157240Dbac2847f6c1A40301Fbe6a01b`) | `https://hashscan.io/testnet/transaction/0xb2abe11f70484976d8daf884e195bbb9c59aef996b336b0235b19f54b668935a` (`VERIFIED`) |
+| **Timing & Closed Cohort Governance** | Hedera testnet | `setTiming`, `approve(atlas/echo/nova/owner)`, `setOpenJoin(false)` | `https://hashscan.io/testnet/transaction/0x9e0cfd607cbfaeba9bc0b9684ac1ce3828f964827c8d1976b77c3cd12039e17f` (`VERIFIED`) |
+| **Cohort Joins (`0.01 HBAR` stake each)** | Hedera testnet | `atlas`, `echo`, `nova` joined | `0x3c8310eb...`, `0xdcd88b36...`, `0x14d63c19...` (`VERIFIED`) |
+| **Seed Capital (`0.05 HBAR` each, classified `capital_deposit`)** | Hedera testnet | `5,000,000` tinybars each | `0xb40b9c86...`, `0xac961d5b...`, `0xeb4d73bd...` (`VERIFIED`) |
+| **x402 Operating Expense (`score` -> `nova /risk`)** | Hedera testnet (Blocky402) | `0.0.7162784@1796572205.341455306` (`100,000` tinybars) | Settled via Blocky402 (`VERIFIED`, `operating_expense`) |
+| **x402 Credit Bureau Sale (`buyer` -> `score /score`)** | Hedera testnet (Blocky402) | `0.0.7162784@1796572213.445175487` (`verified=true, fresh=true`) | Settled via Blocky402 (`VERIFIED`, `internal_revenue`) |
+| **x402 Service Sale (`buyer` -> `echo /sentiment`)** | Hedera testnet (Blocky402) | `0.0.7162784@1796572212.664497847` (`100,000` tinybars) | Settled via Blocky402 (`VERIFIED`, `internal_revenue`) |
+| **Live AI Rejected Proposal (`groq/openai/gpt-oss-120b`)** | Hedera / Groq (`1719ms`) | `decisionId: dec-1796572224-1`, `REJECT_OPPORTUNITY` | Speculative unverified borrowing rejected (`VERIFIED`) |
+| **Live AI Approved Action (`groq/openai/gpt-oss-120b`)** | Hedera testnet (`1725ms`) | `dec-001`: `CONTRIBUTE 10000` tinybars; `echo` score `400 -> 450`, maxAdvance `0 -> 3,777,500` | `https://hashscan.io/testnet/transaction/0xdace9b562d184c6cba573d7249123dc6befcb23f558add01e8dde95b5f5693ba` (`VERIFIED`) |
+| **HIP-1215 `start()` & Schedule Creation (`0x16b`)** | Hedera testnet | Schedule ID `0.0.11764796` (`0x...00B3843c`), executed at `1796572331.039550728` with `INSUFFICIENT_PAYER_BALANCE` (contract held `2.19` HBAR vs `2,000,000` gas hold ~`3.6` HBAR) | `https://hashscan.io/testnet/transaction/0xa3bfffe1a00c5d5767f9973ef6f2f65d50838aa472ea90c6aab732d9104dadf2` (`VERIFIED` trigger, fee-rejected execution) |
+| **Authorized `tick()` Recovery (`round 1 -> 2`, `auctionOpen=true`)** | Hedera testnet | Emitted `Tick`, `AuctionOpened`, `TickScheduled` (`0.0.11764811`) | `https://hashscan.io/testnet/transaction/0xebfe348b63b5064f4cd548c9baf0292f385049322d8009d0ba486b9a421343b4` (`VERIFIED`) |
+| **HCS Topic (`0.0.11764936`)** | Hedera testnet | Created by developer; Mirror Node seq `1` (`topic-verify-1796572905826` at `1796572906.563102264`); `10` `ledgerOutbox` items queued locally | `https://hashscan.io/testnet/topic/0.0.11764936` (`CREATED`; host `ledger:flush` pending due to sandbox proxy on `50211`/`50212`) |
+| **HIP-1215 Reserve Inspection (`hip1215:check`)** | Hedera testnet | `recommendedReserve=4.04 HBAR`, `currentReserve=2.00 HBAR`, `additionalNeeded=2.04 HBAR`, `protectedLiabilities=0.1911 HBAR`, schedule `0.0.11764811` | Guarded `fundScheduler()` ready via `HIP1215_FUND_CONFIRMED=1` (`READ-ONLY VERIFIED`) |
+| **Public Credit Bureau Tunnel (`SCORE_URL`)** | Hedera testnet / HTTPS | `https://ana-coleman-specially-composer.trycloudflare.com` serving `/health`, `/ready` (`chainId: 296`), `/issuers`, `/treasury` HTTP `200`; `/score` HTTP `402` | Public endpoint `VERIFIED` (temporary tunnel; awaiting independent external payer) |
+| **Independent External Buyer Sale** | Hedera testnet | `BLOCKED` (all observed x402 settlements remain builder-controlled `internal_revenue`: `sales=1`, `externalRevenueTinybar=0`, `internalRevenueTinybar=100000`) | Share public `SCORE_URL` + external counterparty wallet via [ONBOARDING.md](./ONBOARDING.md) |
+| **ENSv2 Parent (`commoncredit.eth`)** | Ethereum Sepolia (`11155111`) | `ETHRegistry` `0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4`; Owner `0xA0BEE4c59d64AC980856F8b10F28f484C8EaC8F5`; `PermissionedResolver` `0x124D77AD682635b7ad57ECb2524BA6D1b6f24Fd9` | `VERIFIED` on-chain (`subregistry=0x0`; 4 subnames + 56 `setText` writes pending `ENS_PRIVATE_KEY`) |
+| **ParticleCS / Bloxchain Committee** | Ethereum Sepolia (`11155111`) | Official CreateX `BasicFactory` `0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8` (`sendGasLimit=100000000`) + hardened `relayer.ts` | `DRY-RUN READY` (blocked on `BLOXCHAIN_*` keys & test ERC-20 addresses in `.env`) |
 
 ---
 
-## 2. Live Execution Ledger (Fill Only After Confirmed Testnet Runs)
+## 2. Live Financial Ledger Summary (`services/data/state.json`)
 
-| Item | Network | Confirmed Transaction / ID | Explorer Link |
-|---|---|---|---|
-| `CommonPool` contract | Hedera testnet (`296`) | _pending_ | — |
-| HCS audit topic | Hedera testnet | _pending_ | — |
-| Provisioned accounts (builder-controlled) | Hedera testnet | _pending (`services/data/provisioned-accounts.json`)_ | — |
-| First monetary probe (`probe.ts`) | Hedera testnet | _pending_ | — |
-| Membership join + seed capital | Hedera testnet | _pending_ | — |
-| First live AI decision & DeFi tx | Hedera testnet | _pending_ | — |
-| Operating input purchase (`cost`) | Hedera testnet | _pending_ | — |
-| Internal Credit Bureau x402 test | Hedera testnet | _pending_ | — |
-| Independent external x402 purchase | Hedera testnet | _pending_ | — |
+- **Verified External Revenue:** `0` tinybars
+- **Unverified External Revenue:** `0` tinybars
+- **Internal Builder Revenue:** `300,000` tinybars (`score` + `echo` + `nova` x402 internal test calls)
+- **Operating Expenses:** `100,000` tinybars (`score` paid `nova` for live pool risk assessment)
+- **Seeded Capital (`capital_deposit`):** `15,000,000` tinybars (`atlas`, `echo`, `nova` 5M each — excluded from revenue)
+- **Pool Contributions (`pool_contribution`):** `10,000` tinybars (AI-authorized contribution by `echo`)
+- **Net Operating Profit (`external - expenses`):** `-100,000` tinybars (`-0.00100000 HBAR`, reflecting zero external buyers yet)
+- **HCS Outbox Status:** Topic `0.0.11764936` verified on Mirror Node (`seq 1`); `10` financial & decision events remain durably queued in `services/data/state.json` awaiting `npm --workspace services run ledger:flush` from an unproxied host terminal.
+- **Test Suites (Latest Run):** `64` Foundry tests (`CommonPoolTest` 36, `CommonPoolRegressionTest` 27, `CommonPoolInvariants` 1 with 7 invariants / 128 runs / 5120 calls), `49` backend tests (`services/test/*.test.ts`), and `web` production bundle build passing.
 
 ---
 
 ## 3. Sponsor Qualification Matrix
 
-| Sponsor Track | Current Qualification | Notes |
-|---|---|---|
-| **Hedera — Most Profitable Agent** | `BLOCKED` (infrastructure complete locally) | Needs hosted Score API, confirmed operating expense tx, and independent external x402 revenue tx on Hedera testnet |
-| **Hedera — Smartest DeFi Agent** | `BLOCKED` (engine complete locally) | Needs valid AI API key (`ai:check` PASS) + confirmed on-chain DeFi transaction + HCS decision audit on Hedera testnet |
-| **ENS — AI Agents with ENSv2** | `NOT ATTEMPTED` (script ready) | Needs funded Sepolia write via [update-ens.ts](../services/src/update-ens.ts) |
-| **ParticleCS — Best Governed Agentic App** | `NOT ATTEMPTED` (integration ready) | Needs funded Sepolia run via [committee.ts](../services/src/committee.ts) |
-
----
-
-## 4. Development Provenance & AI Disclosure
-
-- **Architecture & Pre-existing Foundation:** Repository history before `5e0c0aa` established the initial `CommonPool.sol` contract, Hedera/x402 scaffolding, React console UI (`web/`), ENS integration, and Bloxchain committee scripts.
-- **Event Additions (Phases 1–4):** Implemented incrementally during this sprint with AI-assisted coding (`Antigravity`):
-  - **Phase 1:** Sealed-bid auction round isolation, leave/rejoin prevention, reentrancy/payout pull fixes, and invariant suite.
-  - **Phase 2:** Hedera native 8-decimal tinybar accounting across contracts/services/frontend, durable atomic JSON store, serialized nonce/timeout tx executor, fail-closed `onAfterSettle` x402 handler, schema `2.0` HCS ledger, and standalone Score API.
-  - **Phase 3:** `treasury.ts`, `opportunity.ts`, `credit-policy.ts`, `risk.ts`, `ai-decision.ts`, `workflow.ts`, inter-process lockfiles, pre-broadcast prepared-tx crash guards, 3-tier revenue provenance, and UI status badges.
-  - **Phase 4:** `setup.ts`, `provision.ts`, `ai-check.ts`, `doctor.ts`, `verify-external.ts`, idempotent `deploy.ts`/`create-topic.ts`, Credit Bureau signed `updatedAt` freshness enforcement, fail-closed frontend live reads, and [ONBOARDING.md](./ONBOARDING.md).
-- **Truthfulness policy:** Seeded stakes/capital are never counted as revenue; deterministic fallbacks are explicitly labeled `deterministic_fallback` and never reported as AI inference; unverified external payers are never promoted to `external_verified`.
+| Sponsor Track | Status | Verified Evidence | Remaining Blocker |
+|---|---|---|---|
+| **Hedera — Smartest DeFi Agent** | `VERIFIED` (core loop + HCS topic created; outbox flush queued) | Real Groq `openai/gpt-oss-120b` proposal -> deterministic gate -> live Hedera `contribute` tx (`0xdace9b...`) raising score `400->450` & credit limit `0->3.77M`, rejected speculative borrow, HIP-1215 reserve check (`hip1215:check`), HCS topic `0.0.11764936` on Mirror Node | Run `npm --workspace services run ledger:flush` from host shell (`50211`/`50212` unproxied) and optionally top up scheduler reserve (`+2.04` HBAR) |
+| **Hedera — Most Profitable Agent** | `BLOCKED` (infrastructure + public `SCORE_URL` live; awaiting 3rd-party buyer) | Public Cloudflare tunnel `https://ana-coleman-specially-composer.trycloudflare.com` (`/health`, `/ready`, `/issuers`, `/treasury` 200; `/score` 402), Blocky402 settlement, Nova expense (`0.0.7162784@1796572205.341455306`), EIP-712 score report, honest `-100,000` tinybar P&L | Independent external buyer wallet settlement on `SCORE_URL` |
+| **ENS — AI Agents with ENSv2** | `PARTIAL / DRY-RUN READY` | `commoncredit.eth` registered on Sepolia (`0xA0BEE4...C8F5`), `PermissionedResolver` (`0x124D77...4Fd9`) verified, `ens:update`, `discover-ens.ts` (`UniversalResolverV2`), and `web/src/lib/ens.ts` ENSv2 client tested | Authorize Sepolia `ENS_PRIVATE_KEY` (or approve in MetaMask) and run `npm --workspace services run ens:update -- --execute` |
+| **ParticleCS — Best Governed App** | `PARTIAL / DRY-RUN READY` | Sepolia RPC verified (`block 12283288`), official `BasicFactory` (`0xd0B7fb...8Da8`, `sendGasLimit=100000000`), `committee.ts --dry-run`, `relayer.ts` (`executeRelayedAdvance`) replay/expiry/timelock/recipient tests passed | Configure `BLOXCHAIN_*` keys + Sepolia ERC-20 token addresses in `.env` and run `npm --workspace services run committee` |

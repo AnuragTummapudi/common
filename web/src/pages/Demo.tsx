@@ -302,9 +302,9 @@ function Fade({ children, className }: { children: ReactNode; className?: string
 
 function StatCell({ label, sub, children }: { label: string; sub?: string; children: ReactNode }) {
   return (
-    <div className="rounded-lg bg-muted/50 p-3">
+    <div className="rounded-[2px] border border-black/[0.08] bg-[#f6f6f5] p-3">
       <span className="label">{label}</span>
-      <div className="demo-mono mt-1 text-lg tracking-tight">{children}</div>
+      <div className="mt-1 font-serif text-2xl leading-tight tracking-[-0.02em]">{children}</div>
       {sub && <p className="mt-1 text-[10px] leading-snug text-muted-foreground">{sub}</p>}
     </div>
   );
@@ -315,8 +315,8 @@ function PoolStat({ label, value, sub }: { label: string; value: ReactNode; sub:
     <Card>
       <CardContent className="p-5">
         <span className="label">{label}</span>
-        <div className="demo-mono mt-2 flex items-baseline gap-2">
-          <span className="text-3xl tracking-tight sm:text-4xl">{value}</span>
+        <div className="mt-2 flex items-baseline gap-2 font-serif">
+          <span className="text-4xl leading-none tracking-[-0.025em] sm:text-5xl">{value}</span>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">{sub}</p>
       </CardContent>
@@ -341,16 +341,16 @@ function MemberCard({
 }) {
   return (
     <Card
-      className={`h-full ${isYou ? "border-primary/30 ring-1 ring-primary/15" : ""} ${
-        member.winner ? "border-primary/40" : ""
+      className={`h-full ${isYou ? "border-[#131313]/35 ring-1 ring-[#131313]/15" : ""} ${
+        member.winner ? "border-[#c5922b]/50 bg-[#fdfbf6]" : ""
       }`}
     >
       <CardHeader className="flex flex-row items-start justify-between space-y-0 p-5 pb-3">
         <div className="flex items-center gap-3">
           <AgentMark name={name} size={44} />
           <div>
-            <CardTitle className="text-lg capitalize">{name}</CardTitle>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">
+            <CardTitle className="font-serif text-2xl font-normal capitalize">{name}</CardTitle>
+            <p className="font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#9b6d16]">
               {AGENT_ROLES[name] ?? "agent"}
             </p>
           </div>
@@ -395,7 +395,7 @@ function MemberCard({
         </div>
         {member.winner && settledRound !== null && (
           <Fade>
-            <p className="demo-mono text-[11px] text-primary">
+            <p className="demo-mono text-[11px] text-[#9b6d16]">
               won round {settledRound} · received {fmtHbar(member.received)} HBAR
             </p>
           </Fade>
@@ -427,8 +427,8 @@ function CreditLineCard({
         <div className="flex items-center gap-3">
           <AgentMark name={agent} size={36} />
           <div>
-            <CardTitle className="text-lg">Credit line</CardTitle>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">
+            <CardTitle className="font-serif text-2xl font-normal">Credit line</CardTitle>
+            <p className="font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#9b6d16]">
               {agent} · {AGENT_ROLES[agent] ?? "agent"}
             </p>
           </div>
@@ -461,7 +461,7 @@ function CreditLineCard({
         <Separator />
 
         {advance ? (
-          <Fade className="rounded-lg border border-primary/15 bg-primary/5 p-3.5">
+          <Fade className="rounded-[2px] border border-[#c5922b]/30 bg-[#fdfbf6] p-3.5">
             <dl className="demo-mono grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-xs">
               <dt className="text-muted-foreground">principal</dt>
               <dd className="text-right">{fmtHbar(advance.principal)} HBAR</dd>
@@ -471,7 +471,7 @@ function CreditLineCard({
               <dd className="text-right font-semibold">{fmtHbar(advance.principal + advance.fee, 6)} HBAR</dd>
             </dl>
             {advance.repaid && (
-              <p className="demo-mono mt-2.5 border-t border-primary/15 pt-2.5 text-[11px] text-primary">
+              <p className="demo-mono mt-2.5 border-t border-[#c5922b]/20 pt-2.5 text-[11px] text-[#9b6d16]">
                 repaid — score {member.score - SCORE_PER_REPAY} → {member.score} · next advance prices at {feePct(bps)}
               </p>
             )}
@@ -549,7 +549,7 @@ function FinishCard({ state, onRestart }: { state: SimState; onRestart: () => vo
         <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2.5">
             <Badge variant="default">round {state.round - 1} settled</Badge>
-            <h3 className="text-2xl font-semibold tracking-tight">Round complete</h3>
+            <h3 className="font-serif text-3xl font-normal tracking-[-0.02em]">Round complete</h3>
             <p className="max-w-[56ch] text-sm leading-relaxed text-muted-foreground">
               {youWon
                 ? `You took the pot at a ${winnerBid}% discount, drew the full line, and repaid it with a fee. The discount and the fee both stayed in the pool — round ${state.round} is open.`
@@ -644,11 +644,11 @@ export default function Demo() {
           >
             <TabsList className="grid w-full max-w-md grid-cols-3">
               {AGENTS.map((name) => (
-                <TabsTrigger key={name} value={name} className="h-auto gap-2 px-3 py-2">
+                <TabsTrigger key={name} value={name} className="group h-auto gap-2 px-3 py-2">
                   <AgentMark name={name} size={24} />
                   <span className="flex flex-col items-start leading-none">
                     <span className="text-[13px] font-medium capitalize">{name}</span>
-                    <span className="demo-mono mt-1 text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
+                    <span className="demo-mono mt-1 text-[9px] uppercase tracking-[0.1em] text-muted-foreground group-data-[state=active]:text-white/60">
                       {AGENT_ROLES[name] ?? "agent"}
                     </span>
                   </span>
@@ -660,15 +660,24 @@ export default function Demo() {
       </section>
 
       {/* run controls */}
-      <Card className="demo-console mt-8">
+      <Card className="demo-console mt-8 border-white/10 bg-[#131313] text-white">
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2.5">
-            <Button size="lg" disabled={running || paused} onClick={() => dispatch({ type: "start" })}>
+            <Button
+              size="lg"
+              disabled={running || paused}
+              onClick={() => dispatch({ type: "start" })}
+              className="border-white bg-white text-[#131313] hover:bg-[#e8e8e6]"
+            >
               <Play className="h-4 w-4" />
               {state.phase === "done" ? "Run again" : "Run demo"}
             </Button>
             {(running || paused) && (
-              <Button variant="outline" onClick={() => dispatch({ type: running ? "pause" : "resume" })}>
+              <Button
+                variant="outline"
+                onClick={() => dispatch({ type: running ? "pause" : "resume" })}
+                className="border-white/25 bg-transparent text-white hover:border-white hover:bg-white/10"
+              >
                 {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 {running ? "Pause" : "Resume"}
               </Button>
@@ -677,16 +686,17 @@ export default function Demo() {
               variant="ghost"
               disabled={state.phase === "idle" && state.step === 0}
               onClick={() => dispatch({ type: "reset" })}
+              className="text-white/75 hover:bg-white/10 hover:text-white"
             >
               <RotateCcw className="h-4 w-4" />
               Reset
             </Button>
             <div className="demo-status ml-auto flex min-w-0 items-center gap-2" aria-live="polite">
-              {running && <LoaderCircle className="h-3.5 w-3.5 animate-spin text-[var(--accent-lav)]" />}
+              {running && <LoaderCircle className="h-3.5 w-3.5 animate-spin text-[#d7a762]" />}
               <span className="demo-mono truncate text-xs">{statusText}</span>
             </div>
           </div>
-          <Progress value={progress} className="h-1.5 bg-white/10" />
+          <Progress value={progress} className="h-1.5 bg-white/10 [&>div]:bg-[#d7a762]" />
           <ol className="demo-rail" aria-label="Scripted steps">
             {STEPS.map((def, i) => {
               const done = i < state.step || state.phase === "done";

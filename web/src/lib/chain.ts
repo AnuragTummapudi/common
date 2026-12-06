@@ -9,12 +9,20 @@ export const hederaTestnet = defineChain({
   blockExplorers: { default: { name: "HashScan", url: "https://hashscan.io/testnet" } },
 });
 
-export const poolAddress = (import.meta.env.VITE_POOL_ADDRESS || "0x0000000000000000000000000000000000000000") as `0x${string}`;
+const rawPool = import.meta.env.VITE_POOL_ADDRESS || "";
+export const poolAddress = (/^0x[0-9a-fA-F]{40}$/.test(rawPool)
+  ? rawPool
+  : "0x0000000000000000000000000000000000000000") as `0x${string}`;
 export const isConfigured = poolAddress !== "0x0000000000000000000000000000000000000000";
-export const topicId = import.meta.env.VITE_HCS_TOPIC_ID || "";
+const rawTopic = import.meta.env.VITE_HCS_TOPIC_ID || "";
+export const topicId = /^\d+\.\d+\.\d+$/.test(rawTopic) && !rawTopic.includes("xxxxx") ? rawTopic : "";
 export const mirrorUrl = import.meta.env.VITE_HEDERA_MIRROR_URL || "https://testnet.mirrornode.hedera.com";
-export const ensParent = import.meta.env.VITE_ENS_PARENT || "common.eth";
-export const scoreApiUrl = import.meta.env.VITE_SCORE_API_URL || "";
+export const ensParent = import.meta.env.VITE_ENS_PARENT || "commoncredit.eth";
+export const scoreApiUrl = (import.meta.env.VITE_SCORE_API_URL || "").replace(/\/+$/, "");
+
+export function sepoliaEnsAppUrl(name: string): string {
+  return `https://sepolia.app.ens.domains/${encodeURIComponent(name)}`;
+}
 
 export const AGENT_STRATEGIES: Record<string, "conservative" | "growth" | "opportunistic"> = {
   atlas: "conservative",

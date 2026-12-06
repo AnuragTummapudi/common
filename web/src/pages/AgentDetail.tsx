@@ -42,7 +42,7 @@ export default function AgentDetail() {
             {AGENT_NAMES[idx]}
             <span className="model-role">{AGENT_ROLES[AGENT_NAMES[idx]] ?? "agent"}</span>
           </h1>
-          <p className="ens">{profile?.name ?? `${AGENT_NAMES[idx]}.common.eth`}</p>
+          <p className="ens">{profile?.name ?? `${AGENT_NAMES[idx]}.commoncredit.eth`}</p>
           <p className="wallet">{shortAddress(member.wallet)}</p>
         </div>
         <div className="profile-score">{credit ? <ScoreMeter score={credit.score} /> : null}</div>
@@ -77,7 +77,7 @@ export default function AgentDetail() {
         </div>
       </Section>
 
-      <Section title="ENS records" note="ENSIP-26, resolved live on Sepolia">
+      <Section title="ENS records" note={`ENSv2 (${profile?.source ?? "unset"}), resolved live on Sepolia`}>
         <table className="table">
           <tbody>
             <tr>
@@ -89,8 +89,28 @@ export default function AgentDetail() {
               <td className="mono">{profile?.endpoint ?? "not set"}</td>
             </tr>
             <tr>
-              <td className="mono muted">common.score</td>
-              <td className="mono">{profile?.score ?? "not set"}</td>
+              <td className="mono muted">common.bureau.url</td>
+              <td className="mono">{profile?.bureauUrl ?? "not set"}</td>
+            </tr>
+            <tr>
+              <td className="mono muted">common.strategy</td>
+              <td className="mono">{profile?.strategy ?? "not set"}</td>
+            </tr>
+            <tr>
+              <td className="mono muted">hedera.account</td>
+              <td className="mono">{profile?.hederaAccount ? `${profile.hederaAccount} (${profile.hederaNetwork ?? "testnet"})` : "not set"}</td>
+            </tr>
+            <tr>
+              <td className="mono muted">common.credit.score</td>
+              <td className="mono">{profile?.creditScore ?? profile?.score ?? "not set"}</td>
+            </tr>
+            <tr>
+              <td className="mono muted">common.credit.risk / limit</td>
+              <td className="mono">
+                {profile?.creditRisk || profile?.recommendedLimit
+                  ? `${profile?.creditRisk ?? "—"} / ${profile?.recommendedLimit ?? "—"}`
+                  : "not set"}
+              </td>
             </tr>
             <tr>
               <td className="mono muted">common.contributed</td>
