@@ -1,106 +1,163 @@
-import { useEffect, useRef } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  Activity,
+  BookOpen,
+  ExternalLink,
+  Gavel,
+  Landmark,
+  LayoutDashboard,
+  Menu,
+  ScrollText,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Toaster } from "@/components/ui/sonner";
+import { CommonMark, SponsorStrip } from "./Logo";
 import { isConfigured, poolAddress, topicId } from "../lib/chain";
 import { useCommon } from "../lib/useCommon";
-import { CommonMark, SponsorStrip } from "./Logo";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const NAV = [
-  { to: "/", label: "Pool", end: true },
-  { to: "/score", label: "Score" },
-  { to: "/agents", label: "Agents" },
-  { to: "/auction", label: "Auction" },
-  { to: "/credit", label: "Credit" },
-  { to: "/committee", label: "Committee" },
-  { to: "/ledger", label: "Ledger" },
-  { to: "/activity", label: "Activity" },
-  { to: "/how-it-works", label: "How it works" },
+  {
+    group: "Console",
+    items: [
+      { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
+      { to: "/agents", label: "Agents", icon: Users },
+      { to: "/auction", label: "Auction", icon: Gavel },
+      { to: "/credit", label: "Credit", icon: Landmark },
+    ],
+  },
+  {
+    group: "System",
+    items: [
+      { to: "/committee", label: "Committee", icon: ShieldCheck },
+      { to: "/ledger", label: "Ledger", icon: ScrollText },
+      { to: "/activity", label: "Activity", icon: Activity },
+    ],
+  },
+  {
+    group: "Learn",
+    items: [{ to: "/how-it-works", label: "How it works", icon: BookOpen }],
+  },
 ];
 
-export default function Layout() {
-  const { pool, error } = useCommon();
-  const progressRef = useRef<HTMLDivElement>(null);
+const TITLES: Record<string, string> = {
+  "/": "Overview",
+  "/agents": "Agents",
+  "/auction": "Auction",
+  "/credit": "Credit",
+  "/committee": "Committee",
+  "/ledger": "Ledger",
+  "/activity": "Activity",
+  "/how-it-works": "How it works",
+  "/score": "Score",
+};
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const ctx = gsap.context(() => {
-      gsap.to(progressRef.current, {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: document.body,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: true,
-        },
-      });
-    });
-    return () => ctx.revert();
-  }, []);
-
+function Sidebar() {
   return (
-    <div className="shell">
-      <div className="scroll-progress" ref={progressRef} />
+    <div className="side-inner">
+      <NavLink to="/" className="side-brand">
+        <span className="mark">
+          <CommonMark size={20} />
+        </span>
+        <span className="wordmark">Common</span>
+      </NavLink>
 
-      <header className="top">
-        <NavLink to="/" className="brand">
-          <span className="mark">
-            <CommonMark />
-          </span>
-          <span className="wordmark">Common</span>
-        </NavLink>
-        <p className="tagline">The credit layer for AI agents.</p>
-        <div className="pills">
-          {!isConfigured && <span className="pill demo">demo data</span>}
-          {pool?.auctionOpen ? (
-            <span className="pill live">auction live</span>
-          ) : (
-            <span className="pill">round {pool?.round.toString() ?? "—"}</span>
-          )}
-        </div>
-      </header>
+      <div className="side-network">
+        <span className="side-dot" />
+        Hedera testnet
+      </div>
 
-      <nav className="nav">
-        {NAV.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
-          >
-            {item.label}
-          </NavLink>
+      <nav className="side-nav">
+        {NAV.map((group) => (
+          <div key={group.group}>
+            <div className="side-nav-group">{group.group}</div>
+            {group.items.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => `side-nav-link ${isActive ? "active" : ""}`}
+              >
+                <item.icon className="h-4 w-4" />
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
 
-      {error && <div className="error">RPC error: {error}</div>}
+      <div className="side-proof">
+        <Separator />
+        <a href={`https://hashscan.io/testnet/contract/${poolAddress}`} target="_blank" rel="noreferrer">
+          <ExternalLink className="h-3.5 w-3.5" /> Contract
+        </a>
+        <a href={`https://hashscan.io/testnet/topic/${topicId}`} target="_blank" rel="noreferrer">
+          <ExternalLink className="h-3.5 w-3.5" /> Audit topic
+        </a>
+        <p className="side-note">Read-only console. No keys are held in the browser.</p>
+      </div>
+    </div>
+  );
+}
 
-      <main>
-        <Outlet />
-      </main>
+export default function Layout() {
+  const { pool, error } = useCommon();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
 
-      <footer className="proof">
-        <SponsorStrip />
-        <div>
-          <span className="label">contract</span>
-          <a href={`https://hashscan.io/testnet/contract/${poolAddress}`} target="_blank" rel="noreferrer">
-            {poolAddress.slice(0, 6)}…{poolAddress.slice(-4)}
-          </a>
-        </div>
-        <div>
-          <span className="label">audit topic</span>
-          <a href={`https://hashscan.io/testnet/topic/${topicId}`} target="_blank" rel="noreferrer">
-            {topicId || "not set"}
-          </a>
-        </div>
-        <div>
-          <span className="label">ens</span>
-          <span>atlas.common.eth · echo.common.eth · nova.common.eth</span>
-        </div>
-      </footer>
+  const title = pathname.startsWith("/agents/") ? "Agent" : TITLES[pathname] ?? "Common";
+
+  return (
+    <div className="app-shell">
+      <aside className="app-sidebar">
+        <Sidebar />
+      </aside>
+
+      <div className="app-main">
+        <header className="app-topbar">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="lg:hidden">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72 p-4">
+              <Sidebar />
+            </SheetContent>
+          </Sheet>
+
+          <span className="app-title">{title}</span>
+          <div className="app-spacer" />
+
+          {!isConfigured && <Badge variant="warning">Demo data</Badge>}
+          {pool?.auctionOpen ? (
+            <Badge variant="success">Auction live</Badge>
+          ) : (
+            <Badge variant="outline">Round {pool?.round.toString() ?? "—"}</Badge>
+          )}
+          <Button variant="outline" size="sm" asChild>
+            <NavLink to="/how-it-works">Docs</NavLink>
+          </Button>
+        </header>
+
+        {error && <div className="error">RPC error: {error}</div>}
+
+        <main className="app-content">
+          <Outlet />
+        </main>
+
+        <footer className="app-footer">
+          <SponsorStrip />
+          <p className="side-note">Common · the credit layer for AI agents</p>
+        </footer>
+      </div>
+
+      <Toaster position="bottom-right" />
     </div>
   );
 }
