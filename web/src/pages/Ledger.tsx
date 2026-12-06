@@ -1,4 +1,4 @@
-import { formatTinybar } from "../lib/chain";
+import { displayAgent, formatTinybar } from "../lib/chain";
 import { useCommon } from "../lib/useCommon";
 import { Section, SourceBadge, Stat } from "../components/ui";
 
@@ -69,43 +69,45 @@ export default function Ledger() {
         {entries.length === 0 ? (
           <p className="muted">No revenue or cost entries yet.</p>
         ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>kind</th>
-                <th>classification</th>
-                <th>agent</th>
-                <th>memo</th>
-                <th>amount</th>
-                <th>tx</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((e, i) => (
-                <tr key={`${e.consensusTimestamp}-${i}`}>
-                  <td className={`mono ${e.type === "revenue" ? "pos" : "neg"}`}>{e.type}</td>
-                  <td className="mono">{e.classification ?? "—"}</td>
-                  <td className="mono">{e.agent ?? "—"}</td>
-                  <td className="mono">{e.memo ?? "—"}</td>
-                  <td className="mono">{e.amount ? formatTinybar(BigInt(e.amount)) : "—"}</td>
-                  <td className="mono">
-                    {e.tx ? (
-                      <a
-                        className="link"
-                        href={`https://hashscan.io/testnet/transaction/${e.tx}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {e.tx.slice(0, 10)}…
-                      </a>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>kind</th>
+                  <th>classification</th>
+                  <th>agent</th>
+                  <th>memo</th>
+                  <th>amount</th>
+                  <th>tx</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {entries.map((e, i) => (
+                  <tr key={`${e.consensusTimestamp}-${i}`}>
+                    <td className={`mono whitespace-nowrap ${e.type === "revenue" ? "pos" : "neg"}`}>{e.type}</td>
+                    <td className="mono whitespace-nowrap">{e.classification ?? "—"}</td>
+                    <td className="mono whitespace-nowrap" title={e.agent ?? undefined}>{displayAgent(e.agent)}</td>
+                    <td className="mono min-w-[160px]">{e.memo ?? "—"}</td>
+                    <td className="mono whitespace-nowrap">{e.amount ? formatTinybar(BigInt(e.amount)) : "—"}</td>
+                    <td className="mono whitespace-nowrap">
+                      {e.tx ? (
+                        <a
+                          className="link"
+                          href={`https://hashscan.io/testnet/transaction/${e.tx}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {e.tx.slice(0, 10)}…
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Section>
 

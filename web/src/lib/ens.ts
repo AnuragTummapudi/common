@@ -26,6 +26,7 @@ export interface EnsProfile {
   context?: string;
   endpoint?: string;
   bureauUrl?: string;
+  bureauIssuer?: string;
   strategy?: string;
   hederaAccount?: string;
   hederaNetwork?: string;
@@ -42,6 +43,7 @@ const KEYS = [
   "agent-context",
   "agent-endpoint[web]",
   "common.bureau.url",
+  "common.bureau.issuer",
   "common.strategy",
   "hedera.account",
   "hedera.network",
@@ -115,15 +117,16 @@ export async function loadEns(agent: string): Promise<EnsProfile> {
     context: values[0] ?? undefined,
     endpoint: values[1] ?? undefined,
     bureauUrl: values[2] ?? undefined,
-    strategy: values[3] ?? undefined,
-    hederaAccount: values[4] ?? undefined,
-    hederaNetwork: values[5] ?? undefined,
-    score: values[6] ?? undefined,
-    creditScore: values[7] ?? undefined,
-    creditRisk: values[8] ?? undefined,
-    recommendedLimit: values[9] ?? undefined,
-    contributed: values[10] ?? undefined,
-    received: values[11] ?? undefined,
-    model: values[12] ?? undefined,
+    bureauIssuer: values[3] ?? undefined,
+    strategy: values[4] ?? undefined,
+    hederaAccount: values[5] ?? undefined,
+    hederaNetwork: values[6] ?? undefined,
+    score: values[7] ?? undefined,
+    creditScore: values[8] ?? undefined,
+    creditRisk: values[9] ?? undefined,
+    recommendedLimit: values[10] ?? undefined,
+    contributed: values[11] ?? undefined,
+    received: values[12] ?? undefined,
+    model: values[13] ?? undefined,
   };
 }

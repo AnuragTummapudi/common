@@ -33,10 +33,9 @@ export const ethRegistryV2Abi = parseAbi([
 ]);
 
 export const permissionedResolverV2Abi = parseAbi([
+  "function multicall(bytes[] data) returns (bytes[])",
   "function setText(bytes name, string key, string value)",
   "function text(bytes32 node, string key) view returns (string)",
-  "function setAddr(bytes name, address a)",
-  "function addr(bytes32 node) view returns (address)",
   "function resolve(bytes name, bytes data) view returns (bytes)",
 ]);
 
@@ -189,10 +188,12 @@ export function buildEnsV2AgentRecords(input: AgentMetadataInput): {
 } {
   const safeServiceUrl = assertPublicEndpointUrl(input.serviceUrl);
   const safeBureauUrl = assertPublicEndpointUrl(input.bureauUrl);
+  const frontendUrl = assertPublicEndpointUrl(process.env.FRONTEND_URL || "https://commoncredit.vercel.app");
 
   const serviceRecords: Record<string, string> = {
     name: input.displayName,
     description: input.description,
+    url: frontendUrl,
     "agent-endpoint[web]": safeServiceUrl,
     "service.url": safeServiceUrl,
     "common.strategy": input.strategy,

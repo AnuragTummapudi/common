@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { AGENT_STRATEGIES, formatHbar, formatTinybar, shortAddress, type CreditView, type DataSourceStatus, type MemberView } from "../lib/chain";
+import { AGENT_STRATEGIES, displayAgent, formatHbar, formatTinybar, shortAddress, type CreditView, type DataSourceStatus, type MemberView } from "../lib/chain";
 import { formatConsensusTime, type AuditEntry } from "../lib/hcs";
 import { AgentMark, AGENT_ROLES } from "./Logo";
 import { Badge } from "@/components/ui/badge";
@@ -75,24 +75,30 @@ export function AgentCard({
   const score = credit?.score;
   const pct = score ? Math.max(0, Math.min(100, (Number(score) - 300) / 5.5)) : 0;
 
-  return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ type: "spring", stiffness: 300, damping: 24 }}
-      className="h-full"
-    >
-      <Card className={`h-full ${isWinner ? "border-[#c5922b]/50 bg-[#fdfbf6]" : ""}`}>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-          <div className="flex items-center gap-3">
-            <AgentMark name={name} size={44} />
-            <div>
-              <CardTitle className="font-serif text-2xl font-normal capitalize">{name}</CardTitle>
-              <p className="font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#9b6d16]">
-                {AGENT_ROLES[name] ?? "agent"}
-              </p>
+  const isAddressName = /^0x[0-9a-fA-F]{12,}$/.test(name.trim());
+  const displayName = displayAgent(name);
+  const ensLabel = isAddressName ? `wallet · ${shortAddress(name)}` : `${name}.common.eth`;
+
+    return (
+      <motion.div
+        whileHover={{ y: -4 }}
+        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+        className="h-full"
+      >
+        <Card className={`h-full ${isWinner ? "border-[#c5922b]/50 bg-[#fdfbf6]" : ""}`}>
+          <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <AgentMark name={name} size={44} />
+              <div className="min-w-0">
+                <CardTitle className="truncate font-serif text-2xl font-normal capitalize">
+                  {displayName}
+                </CardTitle>
+                <p className="font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#9b6d16]">
+                  {AGENT_ROLES[name] ?? "agent"}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
             <Badge variant="outline">{AGENT_STRATEGIES[name.toLowerCase()] ?? "standard"}</Badge>
             <Badge variant={member.delinquent ? "destructive" : member.hasWon ? "default" : "secondary"}>
               {member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"}
@@ -100,7 +106,7 @@ export function AgentCard({
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="font-mono text-xs text-muted-foreground">{name}.common.eth</p>
+          <p className="truncate font-mono text-xs text-muted-foreground">{ensLabel}</p>
           <div className="grid grid-cols-3 gap-2">
             <div>
               <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Contributed</p>
@@ -122,9 +128,9 @@ export function AgentCard({
             </div>
             <Progress value={pct} className="h-1.5" />
           </div>
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="font-mono">{shortAddress(member.wallet)}</span>
-            <span>stake {formatHbar(member.stake)} HBAR</span>
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="min-w-0 truncate font-mono">{shortAddress(member.wallet)}</span>
+            <span className="shrink-0">stake {formatHbar(member.stake)} HBAR</span>
           </div>
           <Button variant="outline" size="sm" className="w-full" asChild>
             <Link to={`/agents/${name}`}>
@@ -139,11 +145,12 @@ export function AgentCard({
 
 export function BidBar({ name, bid }: { name: string; bid: bigint }) {
   const pct = Math.max(0, Math.min(100, Number(bid) / 100));
+  const label = displayAgent(name);
   return (
     <div className="bid-row">
-      <span className="bid-name">
+      <span className="bid-name min-w-0" title={name}>
         <AgentMark name={name} size={22} />
-        {name}
+        <span className="truncate">{label}</span>
       </span>
       <div
         className="bar"
@@ -151,7 +158,7 @@ export function BidBar({ name, bid }: { name: string; bid: bigint }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        aria-label={`${name} bid ${pct}%`}
+        aria-label={`${label} bid ${pct}%`}
       >
         <motion.div
           className="fill"
@@ -173,7 +180,7 @@ export function LogList({ entries }: { entries: AuditEntry[] }) {
       {entries.map((e, i) => (
         <li key={`${e.consensusTimestamp}-${i}`}>
           <span className={`tag ${e.type}`}>{e.type}</span>
-          <span className="log-agent">{e.agent ?? "—"}</span>
+          <span className="log-agent" title={e.agent ?? undefined}>{displayAgent(e.agent)}</span>
           <span className="log-detail">
             {e.type === "decision"
               ? `${e.finalAction ?? e.action ?? "decide"} (${e.decisionSource ?? "policy"}${e.policyApproved === false ? " · REJECTED" : ""}) — ${truncate(e.rejectionReason || e.reasoning || e.memo || "", 140)}`

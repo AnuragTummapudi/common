@@ -105,7 +105,7 @@ export function CommonProvider({ children }: { children: ReactNode }) {
           fetchBureauTelemetry(),
         ]);
         const [profiles, creditPairs] = await Promise.all([
-          Promise.all(AGENT_NAMES.map((n) => loadEns(n))),
+          Promise.all([...AGENT_NAMES, "score"].map((n) => loadEns(n))),
           Promise.all(members.map(async (m) => [m.wallet, await loadCredit(m.wallet)] as const)),
         ]);
         if (!alive) return;

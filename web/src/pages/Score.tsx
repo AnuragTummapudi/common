@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { formatHbar } from "../lib/chain";
+import { displayAgent, ensParent, formatHbar } from "../lib/chain";
 import { AGENT_NAMES, useCommon } from "../lib/useCommon";
 import { verifyReportWithFreshness } from "../lib/score";
 import { Section, SourceBadge } from "../components/ui";
 
 export default function Score() {
-  const { isLive, members, credits } = useCommon();
+  const { isLive, members, credits, ens } = useCommon();
+  const bureauEns = ens.score;
   const [report, setReport] = useState("");
   const [result, setResult] = useState<string | null>(null);
 
@@ -60,6 +61,13 @@ export default function Score() {
             <span className="label">verify</span>
             <code>EIP-712 · CommonScore/1 · chainId 296</code>
           </div>
+          <div className="api-row">
+            <span className="label">ENSv2 discovery</span>
+            <code>
+              {`score.${ensParent}`} · {bureauEns?.bureauUrl ?? "resolving via UniversalResolverV2"}
+              {bureauEns?.bureauIssuer ? ` · issuer ${bureauEns.bureauIssuer.slice(0, 10)}…` : ""}
+            </code>
+          </div>
         </div>
         <p className="muted small">
           A buyer pays, receives the report, and verifies the issuer's signature before acting on it.
@@ -68,31 +76,36 @@ export default function Score() {
       </Section>
 
       <Section title="Current scores" note="what a buyer would receive">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>agent</th>
-              <th>score</th>
-              <th>advance limit</th>
-              <th>fee</th>
-              <th>repayments</th>
-            </tr>
-          </thead>
-          <tbody>
-            {members.map((m, i) => {
-              const c = credits[m.wallet];
-              return (
-                <tr key={m.wallet}>
-                  <td className="mono">{AGENT_NAMES[i] ?? m.wallet}</td>
-                  <td className="mono">{c?.score.toString() ?? "—"}</td>
-                  <td className="mono">{c ? formatHbar(c.limit) : "—"}</td>
-                  <td className="mono">{c ? `${Number(c.feeBps) / 100}%` : "—"}</td>
-                  <td className="mono">{m.repayments.toString()}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>agent</th>
+                <th>score</th>
+                <th>advance limit</th>
+                <th>fee</th>
+                <th>repayments</th>
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((m, i) => {
+                const c = credits[m.wallet];
+                const rawName = AGENT_NAMES[i] ?? m.wallet;
+                return (
+                  <tr key={m.wallet}>
+                    <td className="mono whitespace-nowrap" title={rawName}>
+                      {displayAgent(rawName)}
+                    </td>
+                    <td className="mono whitespace-nowrap">{c?.score.toString() ?? "—"}</td>
+                    <td className="mono whitespace-nowrap">{c ? formatHbar(c.limit) : "—"}</td>
+                    <td className="mono whitespace-nowrap">{c ? `${Number(c.feeBps) / 100}%` : "—"}</td>
+                    <td className="mono whitespace-nowrap">{m.repayments.toString()}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </Section>
 
       <Section title="Why this is a business">

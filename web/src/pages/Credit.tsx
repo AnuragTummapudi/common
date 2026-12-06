@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { formatHbar } from "../lib/chain";
+import { displayAgent, formatHbar } from "../lib/chain";
 import { AGENT_NAMES, useCommon } from "../lib/useCommon";
 import { Section, SourceBadge, Stat } from "../components/ui";
 
@@ -35,33 +35,38 @@ export default function Credit() {
       </section>
 
       <Section title="Borrowing table" note="limit = min(2 × contributed, pot / 4)">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>agent</th>
-              <th>score</th>
-              <th>limit</th>
-              <th>fee</th>
-              <th>open advance</th>
-              <th>repaid</th>
-            </tr>
-          </thead>
-          <tbody>
-            {members.map((m, i) => {
-              const c = credits[m.wallet];
-              return (
-                <tr key={m.wallet}>
-                  <td className="mono">{AGENT_NAMES[i] ?? m.wallet}</td>
-                  <td className="mono">{c?.score.toString() ?? "—"}</td>
-                  <td className="mono">{c ? formatHbar(c.limit) : "—"}</td>
-                  <td className="mono">{c ? `${Number(c.feeBps) / 100}%` : "—"}</td>
-                  <td className="mono">{c?.active ? formatHbar(c.principal) : "none"}</td>
-                  <td className="mono">{c ? formatHbar(c.repaid) : "—"}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>agent</th>
+                <th>score</th>
+                <th>limit</th>
+                <th>fee</th>
+                <th>open advance</th>
+                <th>repaid</th>
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((m, i) => {
+                const c = credits[m.wallet];
+                const rawName = AGENT_NAMES[i] ?? m.wallet;
+                return (
+                  <tr key={m.wallet}>
+                    <td className="mono whitespace-nowrap" title={rawName}>
+                      {displayAgent(rawName)}
+                    </td>
+                    <td className="mono whitespace-nowrap">{c?.score.toString() ?? "—"}</td>
+                    <td className="mono whitespace-nowrap">{c ? formatHbar(c.limit) : "—"}</td>
+                    <td className="mono whitespace-nowrap">{c ? `${Number(c.feeBps) / 100}%` : "—"}</td>
+                    <td className="mono whitespace-nowrap">{c?.active ? formatHbar(c.principal) : "none"}</td>
+                    <td className="mono whitespace-nowrap">{c ? formatHbar(c.repaid) : "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </Section>
 
       <Section title="Quote" note="what an advance would cost">
@@ -72,7 +77,7 @@ export default function Credit() {
               <select value={selected} onChange={(e) => setSelected(Number(e.target.value))}>
                 {members.map((m, i) => (
                   <option key={m.wallet} value={i}>
-                    {AGENT_NAMES[i] ?? m.wallet}
+                    {displayAgent(AGENT_NAMES[i] ?? m.wallet)}
                   </option>
                 ))}
               </select>
@@ -127,70 +132,74 @@ export default function Credit() {
 
       <Section title="Autonomous financial decisions" note="AI proposal + deterministic policy gate">
         {decisions.length > 0 ? (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>agent</th>
-                <th>strategy</th>
-                <th>source</th>
-                <th>action</th>
-                <th>amount</th>
-                <th>gate</th>
-                <th>tx</th>
-              </tr>
-            </thead>
-            <tbody>
-              {decisions.slice(0, 10).map((d) => (
-                <tr key={d.decisionId}>
-                  <td className="mono">{d.agent}</td>
-                  <td className="mono">{d.strategy}</td>
-                  <td className="mono">{d.decisionSource}</td>
-                  <td className="mono">{d.finalAction}</td>
-                  <td className="mono">{formatHbar(BigInt(d.amountTinybars))}</td>
-                  <td>
-                    <SourceBadge status={d.policyApproved ? "Live" : "Failed"} />
-                  </td>
-                  <td className="mono">
-                    {d.txHash ? (
-                      <a className="link" href={`https://hashscan.io/testnet/transaction/${d.txHash}`} target="_blank" rel="noreferrer">
-                        {d.txHash.slice(0, 10)}…
-                      </a>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>agent</th>
+                  <th>strategy</th>
+                  <th>source</th>
+                  <th>action</th>
+                  <th>amount</th>
+                  <th>gate</th>
+                  <th>tx</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>agent</th>
-                <th>source</th>
-                <th>action</th>
-                <th>gate</th>
-                <th>rationale</th>
-              </tr>
-            </thead>
-            <tbody>
-              {audit
-                .filter((e) => e.type === "decision")
-                .slice(0, 8)
-                .map((e, idx) => (
-                  <tr key={`${e.decisionId ?? idx}`}>
-                    <td className="mono">{e.agent ?? "—"}</td>
-                    <td className="mono">{e.decisionSource ?? (isLive ? "Live" : "Simulated")}</td>
-                    <td className="mono">{e.finalAction ?? e.action ?? "—"}</td>
+              </thead>
+              <tbody>
+                {decisions.slice(0, 10).map((d) => (
+                  <tr key={d.decisionId}>
+                    <td className="mono whitespace-nowrap">{displayAgent(d.agent)}</td>
+                    <td className="mono whitespace-nowrap">{d.strategy}</td>
+                    <td className="mono whitespace-nowrap">{d.decisionSource}</td>
+                    <td className="mono whitespace-nowrap">{d.finalAction}</td>
+                    <td className="mono whitespace-nowrap">{formatHbar(BigInt(d.amountTinybars))}</td>
                     <td>
-                      <SourceBadge status={e.policyApproved === false ? "Failed" : isLive ? "Live" : "Simulated"} />
+                      <SourceBadge status={d.policyApproved ? "Live" : "Failed"} />
                     </td>
-                    <td className="mono">{e.rejectionReason || e.reasoning || e.memo || "—"}</td>
+                    <td className="mono whitespace-nowrap">
+                      {d.txHash ? (
+                        <a className="link" href={`https://hashscan.io/testnet/transaction/${d.txHash}`} target="_blank" rel="noreferrer">
+                          {d.txHash.slice(0, 10)}…
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                   </tr>
                 ))}
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>agent</th>
+                  <th>source</th>
+                  <th>action</th>
+                  <th>gate</th>
+                  <th>rationale</th>
+                </tr>
+              </thead>
+              <tbody>
+                {audit
+                  .filter((e) => e.type === "decision")
+                  .slice(0, 8)
+                  .map((e, idx) => (
+                    <tr key={`${e.decisionId ?? idx}`}>
+                      <td className="mono whitespace-nowrap">{displayAgent(e.agent)}</td>
+                      <td className="mono whitespace-nowrap">{e.decisionSource ?? (isLive ? "Live" : "Simulated")}</td>
+                      <td className="mono whitespace-nowrap">{e.finalAction ?? e.action ?? "—"}</td>
+                      <td>
+                        <SourceBadge status={e.policyApproved === false ? "Failed" : isLive ? "Live" : "Simulated"} />
+                      </td>
+                      <td className="mono min-w-[200px]">{e.rejectionReason || e.reasoning || e.memo || "—"}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Section>
     </>

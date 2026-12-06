@@ -78,54 +78,56 @@ export default function AgentDetail() {
       </Section>
 
       <Section title="ENS records" note={`ENSv2 (${profile?.source ?? "unset"}), resolved live on Sepolia`}>
-        <table className="table">
-          <tbody>
-            <tr>
-              <td className="mono muted">agent-context</td>
-              <td className="mono">{profile?.context ?? "not set"}</td>
-            </tr>
-            <tr>
-              <td className="mono muted">agent-endpoint[web]</td>
-              <td className="mono">{profile?.endpoint ?? "not set"}</td>
-            </tr>
-            <tr>
-              <td className="mono muted">common.bureau.url</td>
-              <td className="mono">{profile?.bureauUrl ?? "not set"}</td>
-            </tr>
-            <tr>
-              <td className="mono muted">common.strategy</td>
-              <td className="mono">{profile?.strategy ?? "not set"}</td>
-            </tr>
-            <tr>
-              <td className="mono muted">hedera.account</td>
-              <td className="mono">{profile?.hederaAccount ? `${profile.hederaAccount} (${profile.hederaNetwork ?? "testnet"})` : "not set"}</td>
-            </tr>
-            <tr>
-              <td className="mono muted">common.credit.score</td>
-              <td className="mono">{profile?.creditScore ?? profile?.score ?? "not set"}</td>
-            </tr>
-            <tr>
-              <td className="mono muted">common.credit.risk / limit</td>
-              <td className="mono">
-                {profile?.creditRisk || profile?.recommendedLimit
-                  ? `${profile?.creditRisk ?? "—"} / ${profile?.recommendedLimit ?? "—"}`
-                  : "not set"}
-              </td>
-            </tr>
-            <tr>
-              <td className="mono muted">common.contributed</td>
-              <td className="mono">{profile?.contributed ?? "not set"}</td>
-            </tr>
-            <tr>
-              <td className="mono muted">common.received</td>
-              <td className="mono">{profile?.received ?? "not set"}</td>
-            </tr>
-            <tr>
-              <td className="mono muted">common.model</td>
-              <td className="mono">{profile?.model ?? "not set"}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table className="table">
+            <tbody>
+              <tr>
+                <td className="mono muted whitespace-nowrap">agent-context</td>
+                <td className="mono break-all">{profile?.context ?? "not set"}</td>
+              </tr>
+              <tr>
+                <td className="mono muted whitespace-nowrap">agent-endpoint[web]</td>
+                <td className="mono break-all">{profile?.endpoint ?? "not set"}</td>
+              </tr>
+              <tr>
+                <td className="mono muted whitespace-nowrap">common.bureau.url</td>
+                <td className="mono break-all">{profile?.bureauUrl ?? "not set"}</td>
+              </tr>
+              <tr>
+                <td className="mono muted whitespace-nowrap">common.strategy</td>
+                <td className="mono break-all">{profile?.strategy ?? "not set"}</td>
+              </tr>
+              <tr>
+                <td className="mono muted whitespace-nowrap">hedera.account</td>
+                <td className="mono break-all">{profile?.hederaAccount ? `${profile.hederaAccount} (${profile.hederaNetwork ?? "testnet"})` : "not set"}</td>
+              </tr>
+              <tr>
+                <td className="mono muted whitespace-nowrap">common.credit.score</td>
+                <td className="mono break-all">{profile?.creditScore ?? profile?.score ?? "not set"}</td>
+              </tr>
+              <tr>
+                <td className="mono muted whitespace-nowrap">common.credit.risk / limit</td>
+                <td className="mono break-all">
+                  {profile?.creditRisk || profile?.recommendedLimit
+                    ? `${profile?.creditRisk ?? "—"} / ${profile?.recommendedLimit ?? "—"}`
+                    : "not set"}
+                </td>
+              </tr>
+              <tr>
+                <td className="mono muted whitespace-nowrap">common.contributed</td>
+                <td className="mono break-all">{profile?.contributed ?? "not set"}</td>
+              </tr>
+              <tr>
+                <td className="mono muted whitespace-nowrap">common.received</td>
+                <td className="mono break-all">{profile?.received ?? "not set"}</td>
+              </tr>
+              <tr>
+                <td className="mono muted whitespace-nowrap">common.model</td>
+                <td className="mono break-all">{profile?.model ?? "not set"}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </Section>
 
       <Section title="History" note={`${agentAudit.length} events`}>

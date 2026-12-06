@@ -66,37 +66,39 @@ export default function Committee() {
       </Section>
 
       <Section title="Demo outcomes" note="allowed and rejected, on-chain">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>step</th>
-              <th>action</th>
-              <th>result</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td className="mono">1</td>
-              <td>transfer before any policy</td>
-              <td className="mono neg">rejected — no role, no allowlist</td>
-            </tr>
-            <tr>
-              <td className="mono">2</td>
-              <td>allowlist token + grant roles</td>
-              <td className="mono">configuration batches</td>
-            </tr>
-            <tr>
-              <td className="mono">3</td>
-              <td>transfer to the allowlisted token</td>
-              <td className="mono pos">allowed — COMPLETED</td>
-            </tr>
-            <tr>
-              <td className="mono">4</td>
-              <td>transfer to a non-allowlisted token</td>
-              <td className="mono neg">rejected — TargetNotWhitelisted</td>
-            </tr>
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>step</th>
+                <th>action</th>
+                <th>result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="mono whitespace-nowrap">1</td>
+                <td>transfer before any policy</td>
+                <td className="mono neg">rejected — no role, no allowlist</td>
+              </tr>
+              <tr>
+                <td className="mono whitespace-nowrap">2</td>
+                <td>allowlist token + grant roles</td>
+                <td className="mono">configuration batches</td>
+              </tr>
+              <tr>
+                <td className="mono whitespace-nowrap">3</td>
+                <td>transfer to the allowlisted token</td>
+                <td className="mono pos">allowed — COMPLETED</td>
+              </tr>
+              <tr>
+                <td className="mono whitespace-nowrap">4</td>
+                <td>transfer to a non-allowlisted token</td>
+                <td className="mono neg">rejected — TargetNotWhitelisted</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </Section>
 
       <Section title="Why this is not forced">

@@ -333,9 +333,9 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
   return (
     <div className="space-y-8">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
-          <div>
-            <CardTitle className="font-mono text-base">{shortAddress(address)}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
+          <div className="min-w-0">
+            <CardTitle className="truncate font-mono text-base" title={address}>{shortAddress(address)}</CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
               {active ? "Pool member" : "Not a member yet"} · {isConfigured ? "Hedera testnet" : "demo"}
             </p>
@@ -429,13 +429,13 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
                 <span className="font-mono">{formatHbar(pot.data ?? 0n)} HBAR</span> this round.
               </p>
               <div className="flex flex-wrap items-end gap-3">
-                <div className="space-y-1.5">
+                <div className="w-full space-y-1.5 sm:w-auto">
                   <Label htmlFor="contribute" className="text-xs text-muted-foreground">
                     Amount (HBAR)
                   </Label>
                   <Input
                     id="contribute"
-                    className="w-40 font-mono"
+                    className="w-full font-mono sm:w-40"
                     value={contributeAmount}
                     onChange={(e) => setContributeAmount(e.target.value)}
                   />
@@ -462,13 +462,13 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
                     Commit phase. Your discount is sealed behind a hash until the reveal window opens.
                   </p>
                   <div className="flex flex-wrap items-end gap-3">
-                    <div className="space-y-1.5">
+                    <div className="w-full space-y-1.5 sm:w-auto">
                       <Label htmlFor="discount" className="text-xs text-muted-foreground">
                         Discount you want (%)
                       </Label>
                       <Input
                         id="discount"
-                        className="w-32 font-mono"
+                        className="w-full font-mono sm:w-32"
                         value={discountPct}
                         onChange={(e) => setDiscountPct(e.target.value)}
                       />
@@ -494,24 +494,24 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
                         No local bid for this round. If you committed from another device, enter your discount and salt:
                       </p>
                       <div className="flex flex-wrap items-end gap-3">
-                        <div className="space-y-1.5">
+                        <div className="w-full space-y-1.5 sm:w-auto">
                           <Label htmlFor="manual-discount" className="text-xs text-muted-foreground">
                             Discount (%)
                           </Label>
                           <Input
                             id="manual-discount"
-                            className="w-24 font-mono"
+                            className="w-full font-mono sm:w-24"
                             value={discountPct}
                             onChange={(e) => setDiscountPct(e.target.value)}
                           />
                         </div>
-                        <div className="space-y-1.5">
+                        <div className="w-full space-y-1.5 sm:w-auto">
                           <Label htmlFor="manual-salt" className="text-xs text-muted-foreground">
                             Salt (0x…)
                           </Label>
                           <Input
                             id="manual-salt"
-                            className="w-64 font-mono"
+                            className="w-full font-mono sm:w-64"
                             placeholder="0x..."
                             value={manualSalt}
                             onChange={(e) => setManualSalt(e.target.value)}
@@ -577,13 +577,13 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
                     , one-hour term.
                   </p>
                   <div className="flex flex-wrap items-end gap-3">
-                    <div className="space-y-1.5">
+                    <div className="w-full space-y-1.5 sm:w-auto">
                       <Label htmlFor="borrow" className="text-xs text-muted-foreground">
                         Amount (HBAR)
                       </Label>
                       <Input
                         id="borrow"
-                        className="w-40 font-mono"
+                        className="w-full font-mono sm:w-40"
                         placeholder={limit.data ? formatHbar(limit.data) : "0"}
                         value={borrowAmount}
                         onChange={(e) => setBorrowAmount(e.target.value)}

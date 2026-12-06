@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { ArrowUpRight, Gavel, Users, Wallet } from "lucide-react";
-import { formatHbar } from "../lib/chain";
+import { displayAgent, formatHbar } from "../lib/chain";
 import { AGENT_NAMES, agentNameFor, useCommon } from "../lib/useCommon";
 import { useNow } from "../lib/useNow";
 import { formatConsensusTime } from "../lib/hcs";
@@ -43,7 +43,7 @@ export default function Dashboard() {
 
   const winnerName =
     pool && pool.winner !== "0x0000000000000000000000000000000000000000"
-      ? agentNameFor(members, pool.winner)
+      ? displayAgent(agentNameFor(members, pool.winner))
       : null;
 
   const remaining = pool?.auctionOpen ? Number(pool.revealEndsAt) * 1000 - now : 0;
@@ -141,7 +141,9 @@ export default function Dashboard() {
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
               // Members
             </p>
-            <h2 className="mt-1 font-serif text-3xl font-normal tracking-[-0.02em]">The three agents</h2>
+            <h2 className="mt-1 font-serif text-3xl font-normal tracking-[-0.02em]">
+              {members.length === 3 ? "The three agents" : `Pool members (${members.length})`}
+            </h2>
           </div>
           <p className="text-sm text-muted-foreground">each agent sells one x402 service</p>
         </div>
@@ -194,11 +196,14 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent className="space-y-4">
             {members.map((m, i) => {
-              const name = AGENT_NAMES[i] ?? m.wallet;
+              const rawName = AGENT_NAMES[i] ?? m.wallet;
+              const name = displayAgent(rawName);
               const pct = Math.max(0, Math.min(100, Number(m.bid) / 100));
               return (
-                <div key={m.wallet} className="grid grid-cols-[110px_1fr_56px] items-center gap-3">
-                  <div className="flex items-center gap-2 text-sm capitalize">{name}</div>
+                <div key={m.wallet} className="grid grid-cols-[104px_1fr_52px] items-center gap-3 sm:grid-cols-[124px_1fr_56px]">
+                  <div className="min-w-0 truncate text-sm capitalize" title={rawName}>
+                    {name}
+                  </div>
                   <Progress
                     value={pct}
                     className="h-2 bg-white/10 [&>div]:bg-[#d7a762]"
@@ -210,7 +215,7 @@ export default function Dashboard() {
                 </div>
               );
             })}
-            <div className="flex justify-between pl-[122px] pr-[68px] text-[10px] text-white/40">
+            <div className="flex justify-between pl-[116px] pr-[64px] text-[10px] text-white/40 sm:pl-[136px] sm:pr-[68px]">
               <span>0%</span>
               <span>25%</span>
               <span>50%</span>
@@ -262,7 +267,9 @@ export default function Dashboard() {
                           {e.type}
                         </Badge>
                       </TableCell>
-                      <TableCell className="capitalize">{e.agent ?? "—"}</TableCell>
+                      <TableCell className="max-w-[140px] truncate capitalize" title={e.agent ?? undefined}>
+                        {displayAgent(e.agent)}
+                      </TableCell>
                       <TableCell
                         className="max-w-[520px] whitespace-normal text-muted-foreground"
                         title={detail}
@@ -292,7 +299,7 @@ export default function Dashboard() {
           <TooltipTrigger asChild>
             <button
               type="button"
-              className="cursor-help underline decoration-dotted underline-offset-4"
+              className="cursor-help border-0 bg-transparent p-0 font-mono text-xs text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground"
             >
               How the score is priced
             </button>

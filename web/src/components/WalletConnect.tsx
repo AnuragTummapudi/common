@@ -64,8 +64,8 @@ export function WalletConnect() {
   }
 
   return (
-    <div className="flex items-center gap-1.5">
-      <Badge variant="outline" className="font-mono">
+    <div className="flex shrink-0 items-center gap-1.5">
+      <Badge variant="outline" className="max-w-[126px] truncate font-mono" title={address}>
         {shortAddress(address!)}
       </Badge>
       <Button

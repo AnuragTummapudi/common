@@ -149,7 +149,7 @@ export default function Layout() {
             </SheetContent>
           </Sheet>
 
-          <span className="app-title">{title}</span>
+          <span className="app-title min-w-0 truncate">{title}</span>
           <div className="app-spacer" />
 
           <CommandPalette />
@@ -158,17 +158,17 @@ export default function Layout() {
 
           {!isConfigured ? (
             <>
-              <Badge variant="warning">Demo mode</Badge>
-              <Badge variant="outline" className="hidden sm:inline-flex">
+              <Badge variant="warning" className="hidden sm:inline-flex">Demo mode</Badge>
+              <Badge variant="outline" className="hidden md:inline-flex">
                 Simulated round {pool?.round.toString() ?? "—"}
               </Badge>
             </>
           ) : pool?.auctionOpen ? (
-            <Badge variant="success">Auction live</Badge>
+            <Badge variant="success" className="hidden sm:inline-flex">Auction live</Badge>
           ) : (
-            <Badge variant="outline">Round {pool?.round.toString() ?? "—"}</Badge>
+            <Badge variant="outline" className="hidden sm:inline-flex">Round {pool?.round.toString() ?? "—"}</Badge>
           )}
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" className="hidden sm:inline-flex" asChild>
             <NavLink to="/how-it-works">Docs</NavLink>
           </Button>
         </header>

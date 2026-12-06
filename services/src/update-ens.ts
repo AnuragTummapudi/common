@@ -57,17 +57,10 @@ async function main() {
   const signers = loadScoreSigners();
   const bureauIssuer = privateKeyToAccount(signers[0]).address;
   const scoreAddr = privateKeyToAccount(scoreAgent.privateKey).address;
+  const onlyArg = args.find((a) => a.startsWith("--only="));
+  const onlySet = onlyArg ? new Set(onlyArg.replace("--only=", "").split(",").map((s) => s.trim())) : null;
 
-  const targets = [
-    ...loadAgents().map((a) => ({
-      sublabel: a.name,
-      displayName: `Common ${a.name[0].toUpperCase()}${a.name.slice(1)} Agent`,
-      description: `Common credit union member agent (${a.description}) on Hedera testnet`,
-      strategy: strategyForAgent(a.name),
-      accountId: a.accountId,
-      evmAddress: privateKeyToAccount(a.privateKey).address,
-      serviceUrl: `${publicBureauBase}`, // routes via public gateway metadata until dedicated tunnel per agent
-    })),
+  const allTargets = [
     {
       sublabel: "score",
       displayName: "Common Credit Bureau",
@@ -77,7 +70,21 @@ async function main() {
       evmAddress: scoreAddr,
       serviceUrl: `${publicBureauBase}/score`,
     },
+    ...loadAgents().map((a) => ({
+      sublabel: a.name,
+      displayName: `Common ${a.name[0].toUpperCase()}${a.name.slice(1)} Agent`,
+      description: `Common credit union member agent (${a.description}) on Hedera testnet`,
+      strategy: strategyForAgent(a.name),
+      accountId: a.accountId,
+      evmAddress: privateKeyToAccount(a.privateKey).address,
+      serviceUrl: `${publicBureauBase}`, // routes via public gateway metadata until dedicated per-agent tunnel
+    })),
   ];
+
+  const targets = onlySet ? allTargets.filter((t) => onlySet.has(t.sublabel)) : allTargets;
+  if (targets.length === 0) {
+    throw new Error(`No matching ENS targets for ${onlyArg}`);
+  }
 
   const planned: PlannedEnsWrite[] = [];
   for (const t of targets) {
@@ -139,34 +146,53 @@ async function main() {
   });
 
   const key = getSepoliaPrivateKey();
+  const batches = targets.map((t) => {
+    const fqdn = `${t.sublabel}.${parentName}`;
+    const calls = planned.filter((p) => p.fqdn === fqdn);
+    const multicallData = encodeFunctionData({
+      abi: permissionedResolverV2Abi,
+      functionName: "multicall",
+      args: [calls.map((c) => c.calldata)],
+    });
+    return { fqdn, recordCount: calls.length, multicallData };
+  });
+
   if (!execute || !key) {
     console.log("\nDry-run mode (no Sepolia transactions sent).");
     if (!key) {
-      console.log(`BLOCKED: Parent owner is ${parent.owner}. Set a dedicated Sepolia operator ENS_PRIVATE_KEY authorized on ${resolver} (never paste seed phrases) or approve in MetaMask, then run: npm --workspace services run ens:update -- --execute`);
+      console.log(`BLOCKED: Parent owner is ${parent.owner}. Set an authorized ENS_PRIVATE_KEY in .env (never paste seed phrases) or submit the multicall batch(es) via MetaMask from ${parent.owner} to resolver ${resolver}.`);
     }
-    for (const sample of planned.slice(0, 6)) {
-      console.log(`  ${sample.fqdn} [${sample.category}] ${sample.key}=${sample.value}`);
+    for (const batch of batches) {
+      let sim = "UNCHECKED";
+      try {
+        await pub.call({ account: parent.owner, to: resolver, data: batch.multicallData });
+        sim = "SIMULATION_OK";
+      } catch (e) {
+        sim = `SIMULATION_REVERT: ${e instanceof Error ? e.message.slice(0, 100) : String(e)}`;
+      }
+      console.log(`\nBatch ${batch.fqdn} (${batch.recordCount} records, ${sim}):`);
+      console.log(`  to: ${resolver}`);
+      console.log(`  dataPrefix: ${batch.multicallData.slice(0, 66)}... (${batch.multicallData.length} hex chars)`);
     }
-    console.log(`  ... (${planned.length} total ENSv2 PermissionedResolver setText calls)`);
     return;
   }
 
   const signer = privateKeyToAccount(key);
   const wallet = createWalletClient({ account: signer, chain: sepolia, transport: http(config.sepoliaRpcUrl) });
-  console.log(`Executing ${planned.length} ENSv2 setText transactions via signer ${signer.address}...`);
+  console.log(`Executing ${batches.length} ENSv2 multicall batch transaction(s) (${planned.length} records total) via signer ${signer.address}...`);
 
-  for (const item of planned) {
+  for (const batch of batches) {
     const hash = await wallet.writeContract({
-      address: item.resolver,
+      address: resolver,
       abi: permissionedResolverV2Abi,
-      functionName: "setText",
-      args: [item.dnsName, item.key, item.value],
+      functionName: "multicall",
+      args: [planned.filter((p) => p.fqdn === batch.fqdn).map((p) => p.calldata)],
     });
     const receipt = await pub.waitForTransactionReceipt({ hash, timeout: 60_000 });
     if (receipt.status !== "success") {
-      throw new Error(`ENSv2 setText reverted for ${item.fqdn} ${item.key}: ${hash}`);
+      throw new Error(`ENSv2 multicall reverted for ${batch.fqdn}: ${hash}`);
     }
-    console.log(`[ensv2] ${item.fqdn} ${item.key} -> https://sepolia.etherscan.io/tx/${hash}`);
+    console.log(`[ensv2] ${batch.fqdn} (${batch.recordCount} records) -> https://sepolia.etherscan.io/tx/${hash}`);
   }
 
   // Read-back verify via UniversalResolverV2

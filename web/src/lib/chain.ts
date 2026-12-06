@@ -175,6 +175,14 @@ export function shortAddress(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
+/** Shortens raw 0x addresses for compact UI slots while preserving named agents. */
+export function displayAgent(value?: string | null): string {
+  if (!value) return "—";
+  const trimmed = value.trim();
+  if (/^0x[0-9a-fA-F]{12,}$/.test(trimmed)) return shortAddress(trimmed);
+  return trimmed;
+}
+
 export async function loadCredit(wallet: `0x${string}`): Promise<CreditView> {
   if (!isConfigured) return demoCredit(wallet);
   const [score, limit, feeBps, advance] = await Promise.all([

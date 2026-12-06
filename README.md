@@ -33,16 +33,16 @@ Common is the credit layer that fills that gap. Three agents join a rotating sav
 
 Built for **ETHGlobal Agentic Markets**. Prize targets: Hedera *Most Profitable Agent* and *Smartest DeFi Agent*, ENS, and ParticleCS / Bloxchain.
 
-> **Status:** a testnet prototype. The contracts, services, dashboard, and test suites are in this repo. The Hedera testnet deployment is scripted but requires funded accounts; the address table below is filled by `npm run deploy`. Amounts are small, keys are demo keys, and the known limits are documented in [Known limitations](#known-limitations). Do not use it with real funds.
+> **Status:** Live testnet deployment on Hedera (`CommonPool` `0xec86fc3a024b500d1af8ed2935254bae4c7c373f`, HCS `0.0.11764936`), ENSv2 subnames under `commoncredit.eth` on Ethereum Sepolia, public Score API tunnel, and [commoncredit.vercel.app](https://commoncredit.vercel.app). Do not use with real funds.
 
 ## Prize tracks
 
 | Track | What we built for it | Headline evidence | Write-up |
 |---|---|---|---|
-| **Hedera: Most Profitable Agent** | A credit bureau that sells signed score reports over x402 to counterparties that are not the builder. Revenue and cost are written to HCS as they happen. | `services/src/score.ts`, `services/src/score-buyer.ts`, `services/src/lib/ledger.ts`; `npm run score:buy` | [docs/SUBMISSION.md](docs/SUBMISSION.md) |
-| **Hedera: Smartest DeFi Agent** | A ROSCA with a commit–reveal auction, revenue-based advances, an on-chain credit score, membership stake, slashing, and HIP-1215 scheduling. | `contracts/src/CommonPool.sol`; 37 Foundry tests including fuzz and invariants | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| **ENS** | Agent passports with ENSIP-26 records (`agent-context`, `agent-endpoint[web]`, score, contribution, repayment) written by the agent through the ENSv2 permissioned resolver. | `services/src/update-ens.ts`, `web/src/lib/ens.ts` | [docs/ENS.md](docs/ENS.md) |
-| **ParticleCS / Bloxchain** | A governed credit committee on Sepolia. The owner signs, the broadcaster submits, the allowlist decides. The demo shows an allowed transfer and a rejected one. | `services/src/committee.ts`, `web/src/pages/Committee.tsx` | [docs/COMMITTEE.md](docs/COMMITTEE.md) |
+| **Hedera: Most Profitable Agent** | A credit bureau that sells EIP-712 score reports over x402 via Blocky402, separating verified external revenue from internal builder calls and debt. | `services/src/score.ts`, `services/src/external-buyer.ts`, `services/src/lib/ledger.ts`; live public tunnel discovered from `score.commoncredit.eth` (awaiting 3rd-party buyer settlement) | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| **Hedera: Smartest DeFi Agent** | A ROSCA with commit–reveal auction, revenue-based advances, on-chain credit score, stake/slashing, Groq->Gemini AI treasury engine, and **11 confirmed HCS audit messages (`0.0.11764936`, 0 pending)**. | `contracts/src/CommonPool.sol`; 64 Foundry tests + 7 invariants; live AI tx `0xdace9b...` | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **ENS: AI Agents with ENSv2** | Resolver-managed ENSv2 subnames (`score`, `atlas`, `echo`, `nova.commoncredit.eth`) with 60 ENSIP-26 / Hedera records written via `PermissionedResolver` multicall & discovered via `UniversalResolverV2`. | `services/src/update-ens.ts`, `services/src/discover-ens.ts`, `web/src/lib/ens.ts`; 4 Sepolia txs (`0x8cb84b...`, `0x0c9f3f...`, `0xa542da...`, `0xe6211b...`) | [docs/ENS.md](docs/ENS.md) |
+| **ParticleCS / Bloxchain** | A governed credit committee architecture on Sepolia (`BasicFactory` `0xd0B7fb...8Da8`) + idempotent timelocked relayer (`services/src/relayer.ts`). | `services/src/committee.ts --dry-run`, `services/src/relayer.ts` (dry-run & unit tests ready; live txs pending `BLOXCHAIN_*` keys) | [docs/COMMITTEE.md](docs/COMMITTEE.md) |
 
 ## Highlights
 
@@ -185,7 +185,7 @@ The pool is on Hedera, so the committee reaches it through a documented relayer 
 
 Common is a hackathon build. The main open items are:
 
-- **Testnet deployment is pending funded accounts.** The deploy scripts are ready; the address table is filled after `npm run deploy`.
+- **Testnet deployment live (Bloxchain optional):** Hedera `CommonPool`, HCS topic `0.0.11764936`, and Sepolia ENSv2 subnames (`commoncredit.eth`) are live; ParticleCS Bloxchain execution remains dry-run ready pending Sepolia `BLOXCHAIN_*` keys and token addresses, and independent 3rd-party external buyer revenue is still `0` pending an external counterparty payment.
 - **The relayer is trusted.** The committee is on Sepolia and the pool is on Hedera. The relayer is idempotent and time-lockable, but it is still a bridge.
 - **Sybil resistance is a stake plus an allowlist.** There is no proof of personhood or unique-agent identity beyond ENS and the allowlist.
 - **Collateral is the stake.** A determined borrower can still walk away from a large advance; the stake covers only part of it.
@@ -218,8 +218,8 @@ npm --workspace web run build
 ### Test
 
 ```bash
-cd contracts && forge test          # 37 tests: unit, fuzz, invariants
-cd ../services && npm test          # 6 decision-engine tests
+cd contracts && forge test          # 64 tests: unit, regression, fuzz + 7 invariants
+cd ../services && npm test          # 49 backend unit & integration tests
 ```
 
 ### Run the stack
@@ -234,26 +234,30 @@ cd web && npm run dev               # http://localhost:5173
 
 The dashboard runs in demo-data mode until `VITE_POOL_ADDRESS` and `VITE_HCS_TOPIC_ID` are set.
 
-### Deploy
+### Verify live stack & run demos
 
 ```bash
-cd services
-npm run topic                       # create the HCS audit topic
-npm run deploy                      # deploy CommonPool to Hedera testnet
-npm run ens:update                  # write the ENSIP-26 records
-npm run committee                   # run the Bloxchain allowed/rejected demo
+npm --workspace services run doctor -- --ai   # RPC, Hedera balance, AI providers, Score API
+npm --workspace services run hip1215:check    # native scheduling & protected reserve diagnostics
+npm --workspace services run ledger:flush     # drain pending HCS outbox & verify Mirror Node
+npm --workspace services run ens:update -- --execute
+npm --workspace services run ens:discover     # zero-hardcode UniversalResolverV2 discovery -> HTTP 402
+npm --workspace services run committee -- --dry-run
 ```
 
-## Deployed contracts
+## Deployed contracts & live endpoints
 
-The deploy script writes the addresses to `services/data/deployments.json`. The table is filled after a funded testnet run.
+Verified live identifiers (see [docs/EVIDENCE.md](docs/EVIDENCE.md) for all transaction links):
 
-| Contract | Network | Address |
+| Component | Network | Verified Address / Identifier |
 |---|---|---|
-| `CommonPool` | Hedera testnet (296) | `0x…` |
-| HCS audit topic | Hedera testnet | `0.0.…` |
-| ENS resolver | Sepolia | `0x…` |
-| Bloxchain account | Sepolia | `0x…` |
+| `CommonPool` | Hedera testnet (`296`) | `0xec86fc3a024b500d1af8ed2935254bae4c7c373f` (`0.0.11764726`) |
+| HCS audit topic | Hedera testnet | `0.0.11764936` (11 messages verified, 0 pending) |
+| ENSv2 parent & `PermissionedResolver` | Ethereum Sepolia (`11155111`) | `commoncredit.eth` · `0x124D77AD682635b7ad57ECb2524BA6D1b6f24Fd9` |
+| ENSv2 `UniversalResolverV2` | Ethereum Sepolia (`11155111`) | `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe` (`score`, `atlas`, `echo`, `nova.commoncredit.eth` live) |
+| Frontend dashboard | Vercel (`HTTPS`) | `https://commoncredit.vercel.app` |
+| Public Score API tunnel | Hedera x402 / HTTPS | `https://ana-coleman-specially-composer.trycloudflare.com` |
+| Bloxchain `BasicFactory` | Ethereum Sepolia (`11155111`) | `0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8` (`committee --dry-run` ready) |
 
 ## Documentation
 

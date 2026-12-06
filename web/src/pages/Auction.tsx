@@ -1,4 +1,4 @@
-import { formatHbar, isConfigured } from "../lib/chain";
+import { displayAgent, formatHbar, isConfigured } from "../lib/chain";
 import { AGENT_NAMES, agentNameFor, useCommon } from "../lib/useCommon";
 import { useNow } from "../lib/useNow";
 import { BidBar, Section, Stat } from "../components/ui";
@@ -21,7 +21,7 @@ export default function Auction() {
 
   const winnerName =
     pool && pool.winner !== "0x0000000000000000000000000000000000000000"
-      ? agentNameFor(members, pool.winner)
+      ? displayAgent(agentNameFor(members, pool.winner))
       : null;
 
   return (
