@@ -120,7 +120,7 @@ export default function Score() {
           <textarea
             value={report}
             onChange={(e) => setReport(e.target.value)}
-            placeholder='{"agent":"0x...","score":610,"limit":"18000000000000000","feeBps":895,"updatedAt":1765000000,"issuer":"0x...","signature":"0x..."}'
+            placeholder='{"agent":"0x...","score":610,"limit":"1800000","feeBps":895,"updatedAt":1765000000,"issuer":"0x...","signature":"0x..."}'
             rows={7}
           />
           <div className="verify-actions">

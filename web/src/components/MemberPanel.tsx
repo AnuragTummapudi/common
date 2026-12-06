@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useAccount, useChainId, useReadContract, useWriteContract } from "wagmi";
-import { encodeAbiParameters, keccak256, parseEther, toHex } from "viem";
+import { useReadContract, useWriteContract } from "wagmi";
+import { encodeAbiParameters, keccak256, toHex } from "viem";
 import { Coins, Gavel, HandCoins, LogIn, LogOut, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -13,16 +13,20 @@ import { Separator } from "@/components/ui/separator";
 import {
   formatHbar,
   hederaClient,
+  hederaTestnet,
   isConfigured,
+  parseHbarToTinybars,
   poolAbi,
   poolAddress,
   shortAddress,
+  tinybarsToWeibars,
 } from "../lib/chain";
 import { useNow } from "../lib/useNow";
 
 type SendFn = () => Promise<`0x${string}`>;
 
 interface StoredBid {
+  auctionId: number;
   round: number;
   discountBps: number;
   salt: `0x${string}`;
@@ -33,9 +37,9 @@ function scorePct(score: bigint): number {
   return Math.max(0, Math.min(100, (Number(score) - 300) / 5.5));
 }
 
-function loadBid(address: `0x${string}`): StoredBid | null {
+function loadBid(address: `0x${string}`, auctionId: number): StoredBid | null {
   try {
-    const raw = localStorage.getItem(`common-bid:${address}`);
+    const raw = localStorage.getItem(`common-bid:${address}:${auctionId}`);
     return raw ? (JSON.parse(raw) as StoredBid) : null;
   } catch {
     return null;
@@ -47,13 +51,10 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
   const [contributeAmount, setContributeAmount] = useState("0.001");
   const [borrowAmount, setBorrowAmount] = useState("");
   const [discountPct, setDiscountPct] = useState("40");
+  const [manualSalt, setManualSalt] = useState("");
   const [storedBid, setStoredBid] = useState<StoredBid | null>(null);
 
   const { writeContractAsync } = useWriteContract();
-
-  useEffect(() => {
-    setStoredBid(loadBid(address));
-  }, [address]);
 
   const reads = {
     enabled: isConfigured && !!address,
@@ -61,6 +62,7 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
   } as const;
 
   const round = useReadContract({ abi: poolAbi, address: poolAddress, functionName: "round", query: reads });
+  const auctionId = useReadContract({ abi: poolAbi, address: poolAddress, functionName: "auctionId", query: reads });
   const pot = useReadContract({ abi: poolAbi, address: poolAddress, functionName: "pot", query: reads });
   const payout = useReadContract({ abi: poolAbi, address: poolAddress, functionName: "payout", query: reads });
   const auctionOpen = useReadContract({ abi: poolAbi, address: poolAddress, functionName: "auctionOpen", query: reads });
@@ -81,6 +83,7 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
   const feeBps = useReadContract({ abi: poolAbi, address: poolAddress, functionName: "advanceFeeBps", args: [address], query: reads });
   const advance = useReadContract({ abi: poolAbi, address: poolAddress, functionName: "advanceOf", args: [address], query: reads });
   const onchainBid = useReadContract({ abi: poolAbi, address: poolAddress, functionName: "getBid", args: [address], query: reads });
+  const claimablePayout = useReadContract({ abi: poolAbi, address: poolAddress, functionName: "pendingPayout", args: [address], query: reads });
 
   const m = member.data as
     | [boolean, bigint, bigint, bigint, bigint, boolean, boolean]
@@ -91,7 +94,8 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
   const delinquent = m?.[6] ?? false;
   const hasWon = m?.[5] ?? false;
   const advanceActive = adv?.[4] ?? false;
-  const owedWei = adv ? adv[0] + adv[1] - adv[2] : 0n;
+  const owedTinybars = adv ? adv[0] + adv[1] - adv[2] : 0n;
+  const claimableTinybars = (claimablePayout.data as bigint | undefined) ?? 0n;
 
   const nowSec = Math.floor(now / 1000);
   const phase = !auctionOpen.data
@@ -103,7 +107,13 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
         : "settling";
 
   const currentRound = round.data ? Number(round.data) : 0;
-  const localBidMatches = storedBid && storedBid.round === currentRound && !storedBid.revealed;
+  const currentAuctionId = auctionId.data ? Number(auctionId.data) : 0;
+
+  useEffect(() => {
+    setStoredBid(loadBid(address, currentAuctionId));
+  }, [address, currentAuctionId]);
+
+  const localBidMatches = storedBid && storedBid.auctionId === currentAuctionId && !storedBid.revealed;
 
   async function refetchAll() {
     await Promise.allSettled([
@@ -114,10 +124,12 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
       feeBps.refetch(),
       advance.refetch(),
       onchainBid.refetch(),
+      claimablePayout.refetch(),
       pot.refetch(),
       payout.refetch(),
       auctionOpen.refetch(),
       round.refetch(),
+      auctionId.refetch(),
     ]);
   }
 
@@ -151,61 +163,83 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
   }
 
   function persistBid(bid: StoredBid) {
-    localStorage.setItem(`common-bid:${address}`, JSON.stringify(bid));
+    localStorage.setItem(`common-bid:${address}:${bid.auctionId}`, JSON.stringify(bid));
     setStoredBid(bid);
   }
 
-  function clearBid() {
-    localStorage.removeItem(`common-bid:${address}`);
-    setStoredBid(null);
-  }
-
   function onJoin() {
-    const value = joinStake.data ?? 10_000_000_000_000_000n;
+    const stakeTinybars = joinStake.data ?? 1_000_000n;
     send("Joined the pool", () =>
-      writeContractAsync({ address: poolAddress, abi: poolAbi, functionName: "join", value }),
+      writeContractAsync({
+        address: poolAddress,
+        abi: poolAbi,
+        functionName: "join",
+        value: tinybarsToWeibars(stakeTinybars),
+      }),
     );
   }
 
   function onContribute() {
-    let value: bigint;
+    let tinybars: bigint;
     try {
-      value = parseEther(contributeAmount);
-      if (value <= 0n) throw new Error();
+      tinybars = parseHbarToTinybars(contributeAmount);
+      if (tinybars <= 0n) throw new Error();
     } catch {
-      toast.error("Enter a valid HBAR amount.");
+      toast.error("Enter a valid HBAR amount (up to 8 decimals).");
       return;
     }
     send("Contribution sent", () =>
-      writeContractAsync({ address: poolAddress, abi: poolAbi, functionName: "contribute", value }),
+      writeContractAsync({
+        address: poolAddress,
+        abi: poolAbi,
+        functionName: "contribute",
+        value: tinybarsToWeibars(tinybars),
+      }),
     );
   }
 
   function onCommit() {
     const pct = Number(discountPct);
-    if (!Number.isFinite(pct) || pct <= 0 || pct > 100) {
-      toast.error("Discount must be between 0 and 100%.");
+    if (!Number.isFinite(pct) || pct < 0 || pct > 50) {
+      toast.error("Discount must be between 0% and 50%.");
       return;
     }
     const discountBps = Math.round(pct * 100);
     const salt = keccak256(toHex(crypto.getRandomValues(new Uint8Array(32))));
+    const aid = BigInt(currentAuctionId);
     const commitment = keccak256(
       encodeAbiParameters(
-        [{ type: "uint256" }, { type: "bytes32" }, { type: "address" }, { type: "uint256" }],
-        [BigInt(discountBps), salt, address, BigInt(currentRound)],
+        [
+          { type: "uint256" },
+          { type: "bytes32" },
+          { type: "address" },
+          { type: "uint256" },
+          { type: "uint256" },
+          { type: "address" },
+          { type: "uint256" },
+        ],
+        [
+          BigInt(discountBps),
+          salt,
+          address,
+          BigInt(currentRound),
+          aid,
+          poolAddress,
+          BigInt(hederaTestnet.id),
+        ],
       ),
     );
-    persistBid({ round: currentRound, discountBps, salt, revealed: false });
-    send(
-      "Bid committed",
-      () => writeContractAsync({ address: poolAddress, abi: poolAbi, functionName: "commitBid", args: [commitment] }),
-      clearBidOnlyOnFail,
+    const pendingBid: StoredBid = {
+      auctionId: currentAuctionId,
+      round: currentRound,
+      discountBps,
+      salt,
+      revealed: false,
+    };
+    persistBid(pendingBid);
+    send("Bid committed", () =>
+      writeContractAsync({ address: poolAddress, abi: poolAbi, functionName: "commitBid", args: [commitment] }),
     );
-  }
-
-  function clearBidOnlyOnFail() {
-    // kept for clarity: if the commit tx failed, the catch in send already toasted;
-    // we keep the local bid so the user can retry reveal without losing the salt.
   }
 
   function onReveal() {
@@ -223,20 +257,41 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
     );
   }
 
-  function onBorrow() {
-    let value: bigint;
-    try {
-      value = parseEther(borrowAmount);
-      if (value <= 0n) throw new Error();
-    } catch {
-      toast.error("Enter a valid HBAR amount.");
+  function onManualReveal() {
+    const pct = Number(discountPct);
+    if (!Number.isFinite(pct) || pct < 0 || pct > 50) {
+      toast.error("Discount must be between 0% and 50%.");
       return;
     }
-    if (limit.data && value > limit.data) {
+    if (!/^0x[0-9a-fA-F]{64}$/.test(manualSalt.trim())) {
+      toast.error("Salt must be a 0x-prefixed 32-byte hex string.");
+      return;
+    }
+    const discountBps = Math.round(pct * 100);
+    send("Bid revealed", () =>
+      writeContractAsync({
+        address: poolAddress,
+        abi: poolAbi,
+        functionName: "revealBid",
+        args: [BigInt(discountBps), manualSalt.trim() as `0x${string}`],
+      }),
+    );
+  }
+
+  function onBorrow() {
+    let amountTinybars: bigint;
+    try {
+      amountTinybars = parseHbarToTinybars(borrowAmount);
+      if (amountTinybars <= 0n) throw new Error();
+    } catch {
+      toast.error("Enter a valid HBAR amount (up to 8 decimals).");
+      return;
+    }
+    if (limit.data !== undefined && amountTinybars > limit.data) {
       toast.error("Amount is above your credit limit.");
       return;
     }
-    if (stake.data && stake.data * 100n < value) {
+    if (stake.data !== undefined && stake.data * 100n < amountTinybars) {
       toast.error("Amount is above your collateral (stake × 100).");
       return;
     }
@@ -247,14 +302,19 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
           address: poolAddress,
           abi: poolAbi,
           functionName: "requestAdvance",
-          args: [value, 3600n],
+          args: [amountTinybars, 3600n],
         }),
     );
   }
 
   function onRepay() {
     send("Advance repaid", () =>
-      writeContractAsync({ address: poolAddress, abi: poolAbi, functionName: "repayAdvance", value: owedWei }),
+      writeContractAsync({
+        address: poolAddress,
+        abi: poolAbi,
+        functionName: "repayAdvance",
+        value: tinybarsToWeibars(owedTinybars),
+      }),
     );
   }
 
@@ -429,10 +489,37 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
                       <Button onClick={onReveal}>Reveal bid</Button>
                     </div>
                   ) : (
-                    <p className="text-sm text-muted-foreground">
-                      No local bid for this round. If you committed from another device, bring the
-                      same salt.
-                    </p>
+                    <div className="space-y-3">
+                      <p className="text-sm text-muted-foreground">
+                        No local bid for this round. If you committed from another device, enter your discount and salt:
+                      </p>
+                      <div className="flex flex-wrap items-end gap-3">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="manual-discount" className="text-xs text-muted-foreground">
+                            Discount (%)
+                          </Label>
+                          <Input
+                            id="manual-discount"
+                            className="w-24 font-mono"
+                            value={discountPct}
+                            onChange={(e) => setDiscountPct(e.target.value)}
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="manual-salt" className="text-xs text-muted-foreground">
+                            Salt (0x…)
+                          </Label>
+                          <Input
+                            id="manual-salt"
+                            className="w-64 font-mono"
+                            placeholder="0x..."
+                            value={manualSalt}
+                            onChange={(e) => setManualSalt(e.target.value)}
+                          />
+                        </div>
+                        <Button onClick={onManualReveal}>Reveal bid</Button>
+                      </div>
+                    </div>
                   )}
                 </div>
               ) : (
@@ -469,11 +556,11 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
                     </div>
                     <div>
                       <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Owed</p>
-                      <p className="font-mono text-sm">{formatHbar(owedWei)} HBAR</p>
+                      <p className="font-mono text-sm">{formatHbar(owedTinybars)} HBAR</p>
                     </div>
                   </div>
                   <Button onClick={onRepay}>
-                    <HandCoins className="h-4 w-4" /> Repay {formatHbar(owedWei)} HBAR
+                    <HandCoins className="h-4 w-4" /> Repay {formatHbar(owedTinybars)} HBAR
                   </Button>
                 </div>
               ) : (
@@ -516,9 +603,9 @@ export function MemberPanel({ address }: { address: `0x${string}` }) {
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center gap-3">
-              {hasWon && (
+              {claimableTinybars > 0n && (
                 <Button variant="outline" onClick={onWithdraw}>
-                  Withdraw payout
+                  Withdraw {formatHbar(claimableTinybars)} HBAR
                 </Button>
               )}
               <Button variant="outline" onClick={onLeave}>

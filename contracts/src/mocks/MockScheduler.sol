@@ -2,7 +2,8 @@
 pragma solidity ^0.8.24;
 
 /// @notice Local stand-in for the Hedera Schedule Service (0x16b).
-///         Records scheduled calls and can execute them on demand in tests.
+///         Records scheduled calls, supports simulated failure/revert modes,
+///         and executes scheduled calls on demand in tests.
 contract MockScheduler {
     struct Scheduled {
         address to;
@@ -15,9 +16,14 @@ contract MockScheduler {
 
     Scheduled[] public scheduled;
     int64 public responseCode = 22;
+    bool public revertOnSchedule;
 
     function setResponseCode(int64 _code) external {
         responseCode = _code;
+    }
+
+    function setRevertOnSchedule(bool _revert) external {
+        revertOnSchedule = _revert;
     }
 
     function scheduleCall(
@@ -27,6 +33,10 @@ contract MockScheduler {
         uint64 value,
         bytes calldata callData
     ) external returns (int64, address) {
+        require(!revertOnSchedule, "scheduler reverted");
+        if (responseCode != 22) {
+            return (responseCode, address(0));
+        }
         scheduled.push(
             Scheduled({
                 to: to,
@@ -48,7 +58,15 @@ contract MockScheduler {
         Scheduled storage s = scheduled[index];
         require(!s.executed, "already executed");
         s.executed = true;
-        (bool ok, ) = s.to.call{value: s.value}(s.data);
+        (bool ok,) = s.to.call{value: s.value}(s.data);
+        require(ok, "call failed");
+    }
+
+    /// @notice Execute a scheduled entry without flipping its executed flag,
+    ///         to verify contract-level duplicate/stale schedule protection.
+    function executeRaw(uint256 index) external {
+        Scheduled storage s = scheduled[index];
+        (bool ok,) = s.to.call{value: s.value}(s.data);
         require(ok, "call failed");
     }
 }

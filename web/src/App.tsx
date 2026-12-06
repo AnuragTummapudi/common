@@ -15,6 +15,7 @@ import Ledger from "./pages/Ledger";
 import Committee from "./pages/Committee";
 import Me from "./pages/Me";
 import Landing from "./pages/Landing";
+import Demo from "./pages/Demo";
 
 export default function App() {
   return (
@@ -36,6 +37,7 @@ export default function App() {
               <Route path="activity" element={<Activity />} />
               <Route path="how-it-works" element={<HowItWorks />} />
               <Route path="me" element={<Me />} />
+              <Route path="demo" element={<Demo />} />
               <Route path="*" element={<Landing />} />
             </Route>
           </Routes>

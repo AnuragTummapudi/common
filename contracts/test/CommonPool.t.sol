@@ -5,6 +5,9 @@ import {Test} from "forge-std/Test.sol";
 import {CommonPool} from "../src/CommonPool.sol";
 import {MockScheduler} from "../src/mocks/MockScheduler.sol";
 
+/// @notice Unit and fuzz tests modeling Hedera EVM native tinybar accounting (1 HBAR = 10^8 tinybars).
+///         In Foundry local EVM, vm.deal and {value: x} inject raw EVM units directly, matching
+///         Hedera EVM internal tinybar semantics (whereas JSON-RPC relays scale tx.value by 10^10).
 contract CommonPoolTest is Test {
     CommonPool pool;
     MockScheduler scheduler;
@@ -14,7 +17,8 @@ contract CommonPoolTest is Test {
     address echo = address(0xE0);
     address nova = address(0x4E0A);
 
-    uint256 constant STAKE = 0.01 ether;
+    uint256 constant HBAR = 100_000_000; // 1 HBAR = 10^8 tinybars
+    uint256 constant STAKE = 1_000_000; // 0.01 HBAR in tinybars
     bytes32 constant SALT_A = keccak256("atlas");
     bytes32 constant SALT_E = keccak256("echo");
     bytes32 constant SALT_N = keccak256("nova");
@@ -22,9 +26,9 @@ contract CommonPoolTest is Test {
     function setUp() public {
         scheduler = new MockScheduler();
         pool = new CommonPool(address(scheduler));
-        vm.deal(atlas, 100 ether);
-        vm.deal(echo, 100 ether);
-        vm.deal(nova, 100 ether);
+        vm.deal(atlas, 100 * HBAR);
+        vm.deal(echo, 100 * HBAR);
+        vm.deal(nova, 100 * HBAR);
     }
 
     function _joinAll() internal {
@@ -45,8 +49,12 @@ contract CommonPoolTest is Test {
         pool.contribute{value: amount}();
     }
 
-    function _commitment(address member, uint256 discount, bytes32 salt) internal view returns (bytes32) {
-        return keccak256(abi.encode(discount, salt, member, pool.round()));
+    function _commitment(address member, uint256 discount, bytes32 salt)
+        internal
+        view
+        returns (bytes32)
+    {
+        return pool.computeCommitment(discount, salt, member);
     }
 
     function _commit(address member, uint256 discount, bytes32 salt) internal {
@@ -115,27 +123,27 @@ contract CommonPoolTest is Test {
 
         vm.prank(atlas);
         vm.expectRevert("paused");
-        pool.contribute{value: 1 ether}();
+        pool.contribute{value: 1 * HBAR}();
 
         pool.unpause();
         vm.prank(atlas);
-        pool.contribute{value: 1 ether}();
-        assertEq(pool.pot(), 1 ether);
+        pool.contribute{value: 1 * HBAR}();
+        assertEq(pool.pot(), 1 * HBAR);
     }
 
     function test_advance_requires_collateral() public {
-        pool.setJoinStake(0.000001 ether);
+        pool.setJoinStake(100);
         vm.prank(atlas);
-        pool.join{value: 0.000001 ether}();
+        pool.join{value: 100}();
         vm.prank(echo);
-        pool.join{value: 0.000001 ether}();
+        pool.join{value: 100}();
         vm.prank(nova);
-        pool.join{value: 0.000001 ether}();
-        _contributeAll(1 ether);
+        pool.join{value: 100}();
+        _contributeAll(1 * HBAR);
 
         vm.prank(atlas);
         vm.expectRevert("insufficient collateral");
-        pool.requestAdvance(0.001 ether, 3600);
+        pool.requestAdvance(100_000, 3600); // 0.001 HBAR > 100 * 100
     }
 
     function test_leave_returns_stake() public {
@@ -153,33 +161,33 @@ contract CommonPoolTest is Test {
 
     function test_contribute() public {
         _joinAll();
-        _contributeAll(1 ether);
-        assertEq(pool.pot(), 3 ether);
-        assertEq(pool.getMember(atlas).contributed, 1 ether);
+        _contributeAll(1 * HBAR);
+        assertEq(pool.pot(), 3 * HBAR);
+        assertEq(pool.getMember(atlas).contributed, 1 * HBAR);
     }
 
     function test_non_member_cannot_contribute() public {
         vm.prank(atlas);
         vm.expectRevert("not member");
-        pool.contribute{value: 1 ether}();
+        pool.contribute{value: 1 * HBAR}();
     }
 
     // ── Commit-reveal auction ──────────────────────────────────────
 
     function test_auction_picks_highest_discount() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         _runAuction(1000, 2000, 1500);
 
         assertEq(pool.winner(), echo);
         assertEq(pool.discountBps(), 2000);
-        assertEq(pool.payout(), 2.4 ether);
-        assertEq(pool.pot(), 0.6 ether);
+        assertEq(pool.payout(), 240_000_000); // 2.4 HBAR
+        assertEq(pool.pot(), 60_000_000); // 0.6 HBAR
     }
 
     function test_tie_goes_to_earliest_reveal() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         pool.openAuction();
         _commit(atlas, 1000, SALT_A);
         _commit(echo, 1000, SALT_E);
@@ -195,7 +203,7 @@ contract CommonPoolTest is Test {
 
     function test_unrevealed_commitment_does_not_win() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         pool.openAuction();
         _commit(atlas, 5000, SALT_A); // highest, never revealed
         _commit(echo, 1000, SALT_E);
@@ -209,7 +217,7 @@ contract CommonPoolTest is Test {
 
     function test_reveal_with_wrong_salt_reverts() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         pool.openAuction();
         _commit(atlas, 1000, SALT_A);
         vm.warp(block.timestamp + pool.commitDuration() + 1);
@@ -220,7 +228,7 @@ contract CommonPoolTest is Test {
 
     function test_reveal_before_commit_ends_reverts() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         pool.openAuction();
         _commit(atlas, 1000, SALT_A);
         vm.prank(atlas);
@@ -230,7 +238,7 @@ contract CommonPoolTest is Test {
 
     function test_close_before_reveal_ends_reverts() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         pool.openAuction();
         _commit(atlas, 1000, SALT_A);
         vm.warp(block.timestamp + pool.commitDuration() + 1);
@@ -241,7 +249,7 @@ contract CommonPoolTest is Test {
 
     function test_commit_after_commit_window_reverts() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         pool.openAuction();
         vm.warp(block.timestamp + pool.commitDuration() + 1);
         bytes32 commitment = _commitment(atlas, 1000, SALT_A);
@@ -252,7 +260,7 @@ contract CommonPoolTest is Test {
 
     function test_winner_cannot_bid_again() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         _runAuction(1000, 2000, 1500); // echo wins
 
         vm.prank(echo);
@@ -267,7 +275,7 @@ contract CommonPoolTest is Test {
 
     function test_withdraw_only_by_winner() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         _runAuction(1000, 2000, 1500); // echo wins
 
         vm.prank(atlas);
@@ -277,17 +285,17 @@ contract CommonPoolTest is Test {
         uint256 before = echo.balance;
         vm.prank(echo);
         pool.withdraw();
-        assertEq(echo.balance, before + 2.4 ether);
+        assertEq(echo.balance, before + 240_000_000);
     }
 
     function test_zero_discount_bid_is_valid() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         _runAuction(0, 0, 0);
 
         assertEq(pool.winner(), atlas);
         assertEq(pool.discountBps(), 0);
-        assertEq(pool.payout(), 3 ether);
+        assertEq(pool.payout(), 3 * HBAR);
     }
 
     function test_auction_requires_min_pot() public {
@@ -300,21 +308,26 @@ contract CommonPoolTest is Test {
 
     function test_slash_delinquent() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
+
+        vm.prank(atlas);
+        pool.requestAdvance(10_000_000, 60); // 0.1 HBAR
+        vm.warp(block.timestamp + 61);
 
         pool.markDelinquent(atlas);
         uint256 potBefore = pool.pot();
         pool.slash(atlas);
 
-        assertEq(pool.getMember(atlas).contributed, 0.5 ether);
+        assertEq(pool.getMember(atlas).contributed, 50_000_000); // 0.5 HBAR
         assertEq(pool.stakeOf(atlas), 0);
-        assertEq(pool.pot(), potBefore + 0.51 ether);
+        assertEq(pool.pot(), potBefore + STAKE);
         assertEq(pool.totalStakes(), 2 * STAKE);
+        assertEq(pool.totalAccountedBalance(), address(pool).balance);
     }
 
     function test_slash_non_delinquent_reverts() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         vm.expectRevert("not delinquent");
         pool.slash(atlas);
     }
@@ -330,7 +343,7 @@ contract CommonPoolTest is Test {
 
     function test_tick_advances_round_and_reschedules() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         pool.start();
         scheduler.execute(0);
         assertEq(pool.round(), 2);
@@ -363,30 +376,30 @@ contract CommonPoolTest is Test {
     function test_credit_score_baseline() public {
         _joinAll();
         assertEq(pool.creditScore(atlas), 300);
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         assertEq(pool.creditScore(atlas), 450);
     }
 
     function test_max_advance() public {
         _joinAll();
-        _contributeAll(1 ether);
-        assertEq(pool.maxAdvance(atlas), 0.75 ether);
+        _contributeAll(1 * HBAR);
+        assertEq(pool.maxAdvance(atlas), 75_000_000); // 0.75 HBAR
     }
 
     function test_advance_roundtrip() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
 
         uint256 feeBps = pool.advanceFeeBps(atlas);
         uint256 before = atlas.balance;
 
         vm.prank(atlas);
-        pool.requestAdvance(0.5 ether, 3600);
-        assertEq(atlas.balance, before + 0.5 ether);
+        pool.requestAdvance(50_000_000, 3600); // 0.5 HBAR
+        assertEq(atlas.balance, before + 50_000_000);
 
-        uint256 fee = (0.5 ether * feeBps) / 10_000;
+        uint256 fee = (50_000_000 * feeBps) / 10_000;
         vm.prank(atlas);
-        pool.repayAdvance{value: 0.5 ether + fee}();
+        pool.repayAdvance{value: 50_000_000 + fee}();
 
         assertEq(pool.getMember(atlas).repayments, 1);
         assertEq(pool.getMember(atlas).advancesTaken, 1);
@@ -396,43 +409,43 @@ contract CommonPoolTest is Test {
 
     function test_advance_over_limit_reverts() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         vm.prank(atlas);
         vm.expectRevert("over limit");
-        pool.requestAdvance(1 ether, 3600);
+        pool.requestAdvance(1 * HBAR, 3600);
     }
 
     function test_advance_twice_reverts() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         vm.prank(atlas);
-        pool.requestAdvance(0.1 ether, 3600);
+        pool.requestAdvance(10_000_000, 3600);
         vm.prank(atlas);
         vm.expectRevert("advance active");
-        pool.requestAdvance(0.1 ether, 3600);
+        pool.requestAdvance(10_000_000, 3600);
     }
 
     function test_fee_falls_as_score_rises() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         uint256 feeBefore = pool.advanceFeeBps(atlas);
 
-        uint256 fee = (0.1 ether * feeBefore) / 10_000;
+        uint256 fee = (10_000_000 * feeBefore) / 10_000;
         vm.prank(atlas);
-        pool.requestAdvance(0.1 ether, 3600);
+        pool.requestAdvance(10_000_000, 3600);
         vm.prank(atlas);
-        pool.repayAdvance{value: 0.1 ether + fee}();
+        pool.repayAdvance{value: 10_000_000 + fee}();
 
         assertLt(pool.advanceFeeBps(atlas), feeBefore);
     }
 
     function test_overdue_advance_lowers_score() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
         uint256 before = pool.creditScore(atlas);
 
         vm.prank(atlas);
-        pool.requestAdvance(0.1 ether, 60);
+        pool.requestAdvance(10_000_000, 60);
         vm.warp(block.timestamp + 61);
 
         assertLt(pool.creditScore(atlas), before);
@@ -440,10 +453,10 @@ contract CommonPoolTest is Test {
 
     function test_overdue_member_cannot_commit() public {
         _joinAll();
-        _contributeAll(1 ether);
+        _contributeAll(1 * HBAR);
 
         vm.prank(atlas);
-        pool.requestAdvance(0.1 ether, 60);
+        pool.requestAdvance(10_000_000, 60);
         vm.warp(block.timestamp + 61);
 
         pool.openAuction();
@@ -455,8 +468,8 @@ contract CommonPoolTest is Test {
 
     // ── Fuzz ───────────────────────────────────────────────────────
 
-    function testFuzz_discount_stays_in_pot(uint96 amount, uint16 discountBps) public {
-        amount = uint96(bound(amount, 0.01 ether, 10 ether));
+    function testFuzz_discount_stays_in_pot(uint64 amount, uint16 discountBps) public {
+        amount = uint64(bound(amount, 1_000_000, 10 * HBAR)); // 0.01 .. 10 HBAR
         discountBps = uint16(bound(discountBps, 0, 5000));
 
         _joinAll();
@@ -473,17 +486,20 @@ contract CommonPoolTest is Test {
         assertEq(pool.payout() + pool.pot(), potBefore);
     }
 
-    function testFuzz_score_is_bounded(uint96 amount, uint8 repayments) public {
-        amount = uint96(bound(amount, 0.01 ether, 10 ether));
+    function testFuzz_score_is_bounded(uint64 amount, uint8 repayments) public {
+        amount = uint64(bound(amount, 6_000_000, 10 * HBAR)); // > 0.05 HBAR so score >= 450
         repayments = uint8(bound(repayments, 0, 10));
 
         _joinAll();
         _contributeAll(amount);
+        uint256 minAdv = pool.minAdvanceAmount();
         for (uint256 i = 0; i < repayments; i++) {
+            uint256 feeBps = pool.advanceFeeBps(atlas);
+            uint256 fee = (minAdv * feeBps) / 10_000;
             vm.prank(atlas);
-            pool.requestAdvance(1, 60);
+            pool.requestAdvance(minAdv, 60);
             vm.prank(atlas);
-            pool.repayAdvance{value: 2}();
+            pool.repayAdvance{value: minAdv + fee}();
         }
 
         uint256 score = pool.creditScore(atlas);

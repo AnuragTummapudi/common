@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { privateKeyToAccount } from "viem/accounts";
 
 function required(name: string): string {
   const v = process.env[name];
@@ -10,6 +11,10 @@ function required(name: string): string {
 
 function optional(name: string, fallback: string): string {
   return process.env[name] || fallback;
+}
+
+function isConfiguredValue(v?: string): v is string {
+  return Boolean(v && !v.includes("xxxxx") && v !== "0x...");
 }
 
 export const config = {
@@ -77,17 +82,18 @@ export function loadScoreAgent() {
     name: "score",
     accountId: required("SCORE_ACCOUNT_ID"),
     privateKey: required("SCORE_PRIVATE_KEY") as `0x${string}`,
-    port: Number(optional("SCORE_PORT", "4024")),
+    port: Number(optional("PORT", optional("SCORE_PORT", "4024"))),
   };
 }
 
-/// @notice Signer rotation: comma-separated keys, the first is active.
+/** Signer rotation: comma-separated keys, the first is active. */
 export function loadScoreSigners(): `0x${string}`[] {
   const raw = process.env.SCORE_SIGNER_KEYS || process.env.SCORE_PRIVATE_KEY || "";
   const keys = raw
     .split(",")
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .filter((s) => s !== "0x...");
   if (keys.length === 0) throw new Error("SCORE_SIGNER_KEYS or SCORE_PRIVATE_KEY required");
   return keys as `0x${string}`[];
 }
@@ -95,10 +101,11 @@ export function loadScoreSigners(): `0x${string}`[] {
 export function loadExternalBuyer() {
   const accountId = process.env.EXTERNAL_BUYER_ACCOUNT_ID;
   const privateKey = process.env.EXTERNAL_BUYER_PRIVATE_KEY;
-  if (accountId && privateKey && !accountId.includes("xxxxx")) {
-    return { accountId, privateKey: privateKey as `0x${string}` };
+  if (isConfiguredValue(accountId) && isConfiguredValue(privateKey)) {
+    return { accountId, privateKey: privateKey as `0x${string}`, isExplicitExternal: true };
   }
-  return loadBuyer();
+  const fallback = loadBuyer();
+  return { ...fallback, isExplicitExternal: false };
 }
 
 export function loadBuyer() {
@@ -109,5 +116,44 @@ export function loadBuyer() {
 }
 
 export function requirePool(): `0x${string}` {
-  return required("POOL_ADDRESS") as `0x${string}`;
+  const addr = required("POOL_ADDRESS");
+  if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) {
+    throw new Error(`Invalid POOL_ADDRESS format: ${addr}`);
+  }
+  return addr as `0x${string}`;
+}
+
+/**
+ * Known builder account IDs and EVM addresses configured in this environment.
+ * Used conservatively to prevent misclassifying internal builder payments as independent external revenue.
+ */
+export function loadKnownBuilderIdentities(): Set<string> {
+  const ids = new Set<string>();
+  const prefixes = ["OWNER", "BUYER", "ATLAS", "ECHO", "NOVA", "SCORE"];
+  for (const prefix of prefixes) {
+    const acc = process.env[`${prefix}_ACCOUNT_ID`];
+    if (isConfiguredValue(acc)) ids.add(acc.toLowerCase());
+    const pk = process.env[`${prefix}_PRIVATE_KEY`];
+    if (isConfiguredValue(pk) && /^0x[0-9a-fA-F]{64}$/.test(pk)) {
+      ids.add(privateKeyToAccount(pk as `0x${string}`).address.toLowerCase());
+    }
+  }
+  return ids;
+}
+
+/** Validate only the environment variables needed for a given standalone role. */
+export function validateServiceEnv(role: "score" | "deploy" | "agents" | "topic"): void {
+  if (role === "score") {
+    loadScoreAgent();
+    loadScoreSigners();
+    requirePool();
+    return;
+  }
+  if (role === "deploy" || role === "topic") {
+    loadOwner();
+    return;
+  }
+  loadOwner();
+  loadAgents();
+  requirePool();
 }

@@ -4,6 +4,7 @@ import {
   Activity,
   BookOpen,
   ExternalLink,
+  FlaskConical,
   Gavel,
   Landmark,
   LayoutDashboard,
@@ -45,7 +46,10 @@ const NAV = [
   },
   {
     group: "Learn",
-    items: [{ to: "/how-it-works", label: "How it works", icon: BookOpen }],
+    items: [
+      { to: "/how-it-works", label: "How it works", icon: BookOpen },
+      { to: "/demo", label: "Simulated demo", icon: FlaskConical },
+    ],
   },
 ];
 
@@ -59,6 +63,7 @@ const TITLES: Record<string, string> = {
   "/activity": "Activity",
   "/how-it-works": "How it works",
   "/me": "My position",
+  "/demo": "Simulated demo",
   "/score": "Score",
 };
 
@@ -98,12 +103,20 @@ function Sidebar() {
 
       <div className="side-proof">
         <Separator />
-        <a href={`https://hashscan.io/testnet/contract/${poolAddress}`} target="_blank" rel="noreferrer">
-          <ExternalLink className="h-3.5 w-3.5" /> Contract
-        </a>
-        <a href={`https://hashscan.io/testnet/topic/${topicId}`} target="_blank" rel="noreferrer">
-          <ExternalLink className="h-3.5 w-3.5" /> Audit topic
-        </a>
+        {isConfigured ? (
+          <>
+            <a href={`https://hashscan.io/testnet/contract/${poolAddress}`} target="_blank" rel="noreferrer">
+              <ExternalLink className="h-3.5 w-3.5" /> Contract
+            </a>
+            {topicId && (
+              <a href={`https://hashscan.io/testnet/topic/${topicId}`} target="_blank" rel="noreferrer">
+                <ExternalLink className="h-3.5 w-3.5" /> Audit topic
+              </a>
+            )}
+          </>
+        ) : (
+          <p className="side-note">Demo mode — deploy to Hedera testnet for HashScan links.</p>
+        )}
         <p className="side-note">Read-only console. No keys are held in the browser.</p>
       </div>
     </div>

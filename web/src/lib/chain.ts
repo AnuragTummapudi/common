@@ -28,6 +28,7 @@ export const sepoliaClient = createPublicClient({
 export const poolAbi = parseAbi([
   "function pot() view returns (uint256)",
   "function round() view returns (uint256)",
+  "function auctionId() view returns (uint256)",
   "function auctionOpen() view returns (bool)",
   "function commitEndsAt() view returns (uint256)",
   "function revealEndsAt() view returns (uint256)",
@@ -35,6 +36,7 @@ export const poolAbi = parseAbi([
   "function winner() view returns (address)",
   "function discountBps() view returns (uint256)",
   "function payout() view returns (uint256)",
+  "function pendingPayout(address) view returns (uint256)",
   "function memberCount() view returns (uint256)",
   "function joinStake() view returns (uint256)",
   "function getMembers() view returns (address[])",
@@ -123,17 +125,33 @@ export async function loadMembers(): Promise<MemberView[]> {
   );
 }
 
-export function formatHbar(wei: bigint): string {
-  const whole = wei / 10n ** 18n;
-  const frac = (wei % 10n ** 18n).toString().padStart(18, "0").slice(0, 4);
+export function formatHbar(tinybars: bigint): string {
+  const whole = tinybars / 10n ** 8n;
+  const frac = (tinybars % 10n ** 8n).toString().padStart(8, "0").slice(0, 4);
   return `${whole}.${frac}`;
 }
 
-/** HCS ledger amounts are recorded in tinybar (8 decimals), not wei. */
+/** HCS ledger amounts are recorded in tinybar (8 decimals), matching Hedera EVM internal units. */
 export function formatTinybar(tinybar: bigint): string {
   const whole = tinybar / 10n ** 8n;
   const frac = (tinybar % 10n ** 8n).toString().padStart(8, "0").slice(0, 4);
   return `${whole}.${frac}`;
+}
+
+export function parseHbarToTinybars(hbarDecimal: string): bigint {
+  const trimmed = hbarDecimal.trim();
+  if (!/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    throw new Error("Invalid HBAR amount");
+  }
+  const [wholePart, fracPart = ""] = trimmed.split(".");
+  if (fracPart.length > 8) {
+    throw new Error("Max 8 decimal places (1 tinybar) supported on Hedera");
+  }
+  return BigInt(wholePart) * 10n ** 8n + BigInt(fracPart.padEnd(8, "0"));
+}
+
+export function tinybarsToWeibars(tinybars: bigint): bigint {
+  return tinybars * 10_000_000_000n;
 }
 
 export function shortAddress(address: string): string {
@@ -155,7 +173,7 @@ export async function loadCredit(wallet: `0x${string}`): Promise<CreditView> {
 function demoCredit(wallet: `0x${string}`): CreditView {
   const idx = demoMembers().findIndex((m) => m.wallet === wallet);
   const scores = [610n, 530n, 690n];
-  const limits = [18_000_000_000_000_000n, 12_000_000_000_000_000n, 21_000_000_000_000_000n];
+  const limits = [1_800_000n, 1_200_000n, 2_100_000n]; // 8-decimal tinybars
   const i = idx >= 0 ? idx : 0;
   return {
     score: scores[i],
@@ -169,12 +187,12 @@ function demoCredit(wallet: `0x${string}`): CreditView {
   };
 }
 
-// ── Demo data (used until VITE_POOL_ADDRESS is set) ──────────────
+// ── Demo data (used until VITE_POOL_ADDRESS is set; 8-decimal tinybars) ──
 const DEMO_NOW = Math.floor(Date.now() / 1000);
 
 function demoPool(): PoolView {
   return {
-    pot: 84_200_000_000_000_000n,
+    pot: 8_420_000n, // 0.0842 HBAR
     round: 4n,
     auctionOpen: true,
     commitEndsAt: BigInt(DEMO_NOW - 5),
@@ -192,38 +210,38 @@ function demoMembers(): MemberView[] {
     {
       wallet: "0xA11CE0000000000000000000000000000000A11C",
       active: true,
-      contributed: 31_000_000_000_000_000n,
+      contributed: 3_100_000n, // 0.0310 HBAR
       received: 0n,
       repayments: 2n,
       advancesTaken: 3n,
       hasWon: false,
       delinquent: false,
       bid: 4800n,
-      stake: 10_000_000_000_000_000n,
+      stake: 1_000_000n, // 0.0100 HBAR
     },
     {
       wallet: "0xEC00000000000000000000000000000000000EC0",
       active: true,
-      contributed: 27_400_000_000_000_000n,
+      contributed: 2_740_000n, // 0.0274 HBAR
       received: 0n,
       repayments: 1n,
       advancesTaken: 1n,
       hasWon: false,
       delinquent: false,
       bid: 2400n,
-      stake: 10_000_000_000_000_000n,
+      stake: 1_000_000n,
     },
     {
       wallet: "0x4E0A000000000000000000000000000000004E0A",
       active: true,
-      contributed: 25_800_000_000_000_000n,
+      contributed: 2_580_000n, // 0.0258 HBAR
       received: 0n,
       repayments: 3n,
       advancesTaken: 4n,
       hasWon: false,
       delinquent: false,
       bid: 5000n,
-      stake: 10_000_000_000_000_000n,
+      stake: 1_000_000n,
     },
   ];
 }

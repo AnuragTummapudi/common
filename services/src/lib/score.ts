@@ -2,14 +2,15 @@ import { privateKeyToAccount } from "viem/accounts";
 import { publicClient } from "./hedera.js";
 import { poolAbi } from "./abi.js";
 import { poolAddress } from "./pool.js";
+import { withRetry } from "./transactions.js";
 
 export interface ScoreReport {
   agent: `0x${string}`;
   score: number;
-  limit: string;
+  limit: string; // tinybars (8 decimals)
   feeBps: number;
-  contributed: string;
-  received: string;
+  contributed: string; // tinybars (8 decimals)
+  received: string; // tinybars (8 decimals)
   repayments: number;
   advances: number;
   delinquent: boolean;
@@ -40,12 +41,14 @@ export const scoreTypes = {
 
 export async function computeScore(agent: `0x${string}`): Promise<ScoreReport> {
   const address = poolAddress();
-  const [score, limit, feeBps, member] = await Promise.all([
-    publicClient.readContract({ address, abi: poolAbi, functionName: "creditScore", args: [agent] }),
-    publicClient.readContract({ address, abi: poolAbi, functionName: "maxAdvance", args: [agent] }),
-    publicClient.readContract({ address, abi: poolAbi, functionName: "advanceFeeBps", args: [agent] }),
-    publicClient.readContract({ address, abi: poolAbi, functionName: "getMember", args: [agent] }),
-  ]);
+  const [score, limit, feeBps, member] = await withRetry(() =>
+    Promise.all([
+      publicClient.readContract({ address, abi: poolAbi, functionName: "creditScore", args: [agent] }),
+      publicClient.readContract({ address, abi: poolAbi, functionName: "maxAdvance", args: [agent] }),
+      publicClient.readContract({ address, abi: poolAbi, functionName: "advanceFeeBps", args: [agent] }),
+      publicClient.readContract({ address, abi: poolAbi, functionName: "getMember", args: [agent] }),
+    ]),
+  );
   const [active, contributed, received, repayments, advancesTaken, , delinquent] = member;
 
   return {

@@ -5,6 +5,7 @@ import {
   BookOpen,
   Copy,
   ExternalLink,
+  FlaskConical,
   Gavel,
   Home,
   Landmark,
@@ -38,6 +39,7 @@ const NAV = [
   { to: "/activity", label: "Activity", icon: Activity },
   { to: "/score", label: "Score", icon: ScrollText },
   { to: "/me", label: "My position", icon: Users },
+  { to: "/demo", label: "Simulated demo", icon: FlaskConical },
   { to: "/how-it-works", label: "How it works", icon: BookOpen },
 ];
 

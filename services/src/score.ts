@@ -1,51 +1,212 @@
-import express from "express";
+import { createHash } from "node:crypto";
+import express, { type Express, type RequestHandler } from "express";
 import { privateKeyToAccount } from "viem/accounts";
-import { config, loadScoreAgent, loadScoreSigners } from "./lib/config.js";
+import { config, loadScoreAgent, loadScoreSigners, validateServiceEnv } from "./lib/config.js";
 import { makePaymentMiddleware } from "./lib/x402.js";
-import { computeScore, signScore } from "./lib/score.js";
-import { recordLedger } from "./lib/ledger.js";
+import { computeScore, signScore, type ScoreReport } from "./lib/score.js";
+import { DurableStore, defaultStore } from "./lib/store.js";
+import { publicClient } from "./lib/hedera.js";
+import { poolAddress } from "./lib/pool.js";
+import { withRetry } from "./lib/transactions.js";
 
-async function main() {
-  const agent = loadScoreAgent();
-  const signers = loadScoreSigners();
-  const activeKey = signers[0];
-  const issuerAddresses = signers.map((key) => privateKeyToAccount(key).address);
+interface CacheEntry {
+  body: Record<string, unknown>;
+  expires: number;
+}
+
+export interface ScoreAppDeps {
+  issuerKeys: `0x${string}`[];
+  accountId: string;
+  privateKey: `0x${string}`;
+  store?: DurableStore;
+  computeScoreFn?: (address: `0x${string}`) => Promise<ScoreReport>;
+  signScoreFn?: (
+    report: ScoreReport,
+    privateKey: `0x${string}`,
+  ) => Promise<{ issuer: `0x${string}`; signature: `0x${string}` }>;
+  checkReadyFn?: () => Promise<{ ok: boolean; detail?: string }>;
+  paymentMiddleware?: RequestHandler;
+  rateLimitMax?: number;
+  rateLimitWindowMs?: number;
+  maxCacheEntries?: number;
+  cacheTtlMs?: number;
+  requestTimeoutMs?: number;
+}
+
+/**
+ * Build the standalone Score API Express application.
+ *
+ * Payment-safe idempotency note:
+ * - @x402/express settles valid 200 responses via the facilitator; invalid addresses (400)
+ *   trigger cancellation without settlement.
+ * - Because x402 payments are verified per request, cached responses are NEVER returned to
+ *   unauthenticated callers and cache keys bind (network, path, normalizedAddress, authDigest,
+ *   idempotencyKey). Confirmed revenue is recorded solely inside onAfterSettle, deduplicated
+ *   by settled transaction ID.
+ */
+export async function createScoreApp(deps: ScoreAppDeps): Promise<Express> {
+  const activeKey = deps.issuerKeys[0];
+  const issuerAddresses = deps.issuerKeys.map((key) => privateKeyToAccount(key).address);
+  const store = deps.store ?? defaultStore;
+  const compute = deps.computeScoreFn ?? computeScore;
+  const sign = deps.signScoreFn ?? signScore;
+  const maxCache = deps.maxCacheEntries ?? 500;
+  const ttlMs = deps.cacheTtlMs ?? 5 * 60 * 1000;
+  const rateMax = deps.rateLimitMax ?? 120;
+  const rateWindowMs = deps.rateLimitWindowMs ?? 60_000;
+  const requestTimeoutMs = deps.requestTimeoutMs ?? 15_000;
+
   const app = express();
-  const price = BigInt(config.priceTinybar);
+  app.disable("x-powered-by");
 
-  let revenueTinybar = 0n;
-  let sales = 0;
+  const cache = new Map<string, CacheEntry>();
+  const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 
-  const cache = new Map<string, { body: Record<string, unknown>; expires: number }>();
-  const TTL_MS = 5 * 60 * 1000;
+  function pruneCache(now: number) {
+    for (const [k, v] of cache.entries()) {
+      if (v.expires <= now) cache.delete(k);
+    }
+    while (cache.size > maxCache) {
+      const oldest = cache.keys().next().value;
+      if (!oldest) break;
+      cache.delete(oldest);
+    }
+  }
+
+  // CORS + bounded timeout + per-IP rate limiting
+  app.use((req, res, next) => {
+    const origin = process.env.CORS_ORIGIN || "*";
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Idempotency-Key, Payment-Signature, X-Payment",
+    );
+    res.setHeader("Access-Control-Expose-Headers", "Payment-Required, Payment-Response, Idempotent-Replay");
+    if (req.method === "OPTIONS") {
+      res.status(204).end();
+      return;
+    }
+
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    const now = Date.now();
+    const bucket = rateBuckets.get(ip);
+    if (!bucket || bucket.resetAt <= now) {
+      rateBuckets.set(ip, { count: 1, resetAt: now + rateWindowMs });
+    } else {
+      bucket.count += 1;
+      if (bucket.count > rateMax) {
+        res.status(429).json({ error: "rate_limit_exceeded" });
+        return;
+      }
+    }
+    if (rateBuckets.size > 2000) {
+      for (const [k, b] of rateBuckets.entries()) {
+        if (b.resetAt <= now) rateBuckets.delete(k);
+      }
+    }
+
+    res.setTimeout(requestTimeoutMs, () => {
+      if (!res.headersSent) {
+        res.status(504).json({ error: "request_timeout" });
+      }
+    });
+    next();
+  });
 
   app.get("/issuers", (_req, res) => {
     res.json({ active: issuerAddresses[0], issuers: issuerAddresses });
   });
 
   app.get("/health", (_req, res) => {
+    const rev = store.getAgentRevenue("score");
+    const payments = Object.values(store.read().payments).filter((p) => p.service === "score");
     res.json({
       ok: true,
-      agent: "score",
+      service: "score",
+      network: `hedera:${config.network}`,
       active: issuerAddresses[0],
-      sales,
-      revenueTinybar: revenueTinybar.toString(),
+      sales: payments.length,
+      revenueTinybar: rev.totalTinybars.toString(),
+      externalRevenueTinybar: rev.externalTinybars.toString(),
+      internalRevenueTinybar: rev.internalTinybars.toString(),
     });
   });
 
-  app.use(await makePaymentMiddleware(agent.accountId, "/score", "Signed credit score for an AI agent"));
+  app.get("/ready", async (_req, res) => {
+    try {
+      if (deps.checkReadyFn) {
+        const check = await deps.checkReadyFn();
+        if (!check.ok) {
+          res.status(503).json({ ready: false, error: check.detail ?? "not ready" });
+          return;
+        }
+        res.json({ ready: true, service: "score", network: `hedera:${config.network}` });
+        return;
+      }
+      const addr = poolAddress();
+      const [chainId, code] = await withRetry(() =>
+        Promise.all([publicClient.getChainId(), publicClient.getCode({ address: addr })]),
+      );
+      if (chainId !== 296 || !code || code === "0x") {
+        res.status(503).json({ ready: false, error: `Pool ${addr} unavailable on chain ${chainId}` });
+        return;
+      }
+      res.json({ ready: true, service: "score", chainId, pool: addr });
+    } catch (err) {
+      res.status(503).json({ ready: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.get("/stats", (_req, res) => {
+    const rev = store.getAgentRevenue("score");
+    const payments = Object.values(store.read().payments).filter((p) => p.service === "score");
+    res.json({
+      agent: "score",
+      revenueTinybar: rev.totalTinybars.toString(),
+      externalRevenueTinybar: rev.externalTinybars.toString(),
+      internalRevenueTinybar: rev.internalTinybars.toString(),
+      sales: payments.length,
+    });
+  });
+
+  const paywall =
+    deps.paymentMiddleware ??
+    (await makePaymentMiddleware({
+      service: "score",
+      payTo: deps.accountId,
+      accountId: deps.accountId,
+      privateKey: deps.privateKey,
+      path: "/score",
+      description: "Signed credit score for an AI agent",
+      store,
+    }));
+
+  app.use(paywall);
 
   app.get("/score", async (req, res) => {
-    const address = String(req.query.address || "");
-    if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
-      res.status(400).json({ error: "address query param required" });
+    const rawAddress = String(req.query.address || "");
+    if (!/^0x[0-9a-fA-F]{40}$/.test(rawAddress)) {
+      res.status(400).json({ error: "invalid_address", message: "address query param (0x40-hex) required" });
       return;
     }
+    const normalizedAddress = rawAddress.toLowerCase() as `0x${string}`;
 
-    const key = req.header("idempotency-key");
-    if (key) {
-      const hit = cache.get(key);
-      if (hit && hit.expires > Date.now()) {
+    const paymentHeader = req.header("payment-signature") || req.header("x-payment") || "";
+    const authDigest = paymentHeader
+      ? createHash("sha256").update(paymentHeader).digest("hex").slice(0, 16)
+      : "none";
+    const idempotencyKey = req.header("idempotency-key");
+    const now = Date.now();
+    pruneCache(now);
+
+    const compositeKey = idempotencyKey
+      ? `hedera:${config.network}:GET:/score:${normalizedAddress}:${authDigest}:${idempotencyKey}`
+      : null;
+
+    if (compositeKey) {
+      const hit = cache.get(compositeKey);
+      if (hit && hit.expires > now) {
         res.setHeader("Idempotent-Replay", "true");
         res.json(hit.body);
         return;
@@ -53,34 +214,49 @@ async function main() {
     }
 
     try {
-      const report = await computeScore(address as `0x${string}`);
-      const { issuer, signature } = await signScore(report, activeKey);
-      revenueTinybar += price;
-      sales += 1;
-      await recordLedger(agent.accountId, agent.privateKey, {
-        kind: "revenue",
-        agent: "score",
-        amountTinybar: price,
-        memo: `score:${address}`,
-      });
+      const report = await compute(normalizedAddress);
+      const { issuer, signature } = await sign(report, activeKey);
       const body = { ...report, issuer, signature, domain: "CommonScore/1" };
-      if (key) cache.set(key, { body, expires: Date.now() + TTL_MS });
+      if (compositeKey) {
+        cache.set(compositeKey, { body, expires: now + ttlMs });
+        pruneCache(now);
+      }
       res.json(body);
     } catch (err) {
-      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      res.status(500).json({ error: "score_computation_failed", message: err instanceof Error ? err.message : String(err) });
     }
   });
 
-  app.get("/stats", (_req, res) => {
-    res.json({ agent: "score", revenueTinybar: revenueTinybar.toString(), sales });
-  });
-
-  app.listen(agent.port, () => {
-    console.log(`score listening on http://localhost:${agent.port}/score`);
-  });
+  return app;
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+export async function startScoreServer() {
+  validateServiceEnv("score");
+  const agent = loadScoreAgent();
+  const signers = loadScoreSigners();
+  const app = await createScoreApp({
+    issuerKeys: signers,
+    accountId: agent.accountId,
+    privateKey: agent.privateKey,
+  });
+
+  const server = app.listen(agent.port, "0.0.0.0", () => {
+    console.log(`score listening on http://0.0.0.0:${agent.port}/score`);
+  });
+
+  const shutdown = (signal: string) => {
+    console.log(`received ${signal}, shutting down score service`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(1), 5000).unref();
+  };
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  return server;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  startScoreServer().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

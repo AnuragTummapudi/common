@@ -19,20 +19,36 @@ export async function createTopic(accountId: string, privateKey: string): Promis
   }
 }
 
+export interface HcsSubmissionResult {
+  published: boolean;
+  topicId: string;
+  transactionId?: string;
+  status?: string;
+}
+
 export async function submitAudit(
   accountId: string,
   privateKey: string,
   payload: Record<string, unknown>,
-): Promise<string> {
-  if (!config.hcsTopicId) return "";
+  topicOverride?: string,
+): Promise<HcsSubmissionResult> {
+  const topicId = topicOverride || config.hcsTopicId;
+  if (!topicId) {
+    return { published: false, topicId: "" };
+  }
   const client = clientFor(accountId, privateKey);
   try {
     const tx = await new TopicMessageSubmitTransaction({
-      topicId: config.hcsTopicId,
-      message: JSON.stringify({ ...payload, ts: Date.now() }),
+      topicId,
+      message: JSON.stringify({ ...payload, ts: payload.ts ?? Date.now() }),
     }).execute(client);
     const receipt = await tx.getReceipt(client);
-    return receipt.status.toString();
+    return {
+      published: receipt.status.toString() === "SUCCESS",
+      topicId,
+      transactionId: tx.transactionId.toString(),
+      status: receipt.status.toString(),
+    };
   } finally {
     client.close();
   }

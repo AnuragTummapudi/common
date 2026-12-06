@@ -24,7 +24,7 @@ export default function HowItWorks() {
               A rotating savings and credit association. Members contribute 10% of every payment and take
               turns receiving the pot through an auction.
             </p>
-            <Link to="/" className="link">Open the pool</Link>
+            <Link to="/pool" className="link">Open the pool</Link>
           </div>
           <div className="card">
             <span className="card-num">02</span>

@@ -11,7 +11,10 @@ via_ir = false
 line_length = 100
 tab_width = 4
 
+[fuzz]
+runs = 512
+
 [invariant]
-runs = 64
-depth = 32
+runs = 128
+depth = 40
 fail_on_revert = false
