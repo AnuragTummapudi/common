@@ -4,6 +4,8 @@ import {
   type Hex,
   type Log,
   type TransactionReceipt,
+  encodeFunctionData,
+  keccak256,
   parseEventLogs,
 } from "viem";
 import { hederaTestnet, publicClient as defaultPublicClient, walletFor } from "./hedera.js";
@@ -70,10 +72,18 @@ export interface TxPublicClientLike {
   waitForTransactionReceipt: (args: { hash: Hex; timeout?: number }) => Promise<TransactionReceipt>;
   getTransactionReceipt: (args: { hash: Hex }) => Promise<TransactionReceipt>;
   getTransaction: (args: { hash: Hex }) => Promise<{ nonce: number; from: Address } | null>;
+  sendRawTransaction?: (args: { serializedTransaction: Hex }) => Promise<Hex>;
 }
 
 export interface TxWalletClientLike {
   account: { address: Address };
+  signTransaction?: (args: {
+    to: Address;
+    data: Hex;
+    value?: bigint;
+    nonce: number;
+    account: unknown;
+  }) => Promise<Hex>;
   writeContract: (args: {
     address: Address;
     abi: Abi;
@@ -269,6 +279,27 @@ export async function executeContractTx<TReconciled = unknown>(
       if ((existing.status === "submitted" || existing.status === "pending" || existing.status === "unknown") && existing.hash) {
         return reconcileExistingHash(params, publicClient, store, existing.hash, sender, existing.nonce);
       }
+      if (existing.status === "prepared") {
+        const knownHash = existing.signedTxHash ?? existing.hash;
+        if (knownHash) {
+          return reconcileExistingHash(params, publicClient, store, knownHash, sender, existing.nonce);
+        }
+        if (existing.nonce !== undefined) {
+          const latestNonce = await withRetry(() =>
+            publicClient.getTransactionCount({ address: sender, blockTag: "latest" }),
+          );
+          if (latestNonce > existing.nonce) {
+            const error = `Prepared tx ${params.opId} at nonce ${existing.nonce} was consumed before hash persistence; refusing duplicate broadcast`;
+            await store.upsertPendingOp({
+              ...existing,
+              status: "unknown",
+              error,
+              updatedAt: Date.now(),
+            });
+            return { opId: params.opId, status: "unknown", nonce: existing.nonce, events: [], error };
+          }
+        }
+      }
     }
 
     const chainId = await withRetry(() => publicClient.getChainId());
@@ -294,30 +325,66 @@ export async function executeContractTx<TReconciled = unknown>(
 
     const nonce = await withRetry(() => publicClient.getTransactionCount({ address: sender, blockTag: "pending" }));
     const createdAt = Date.now();
-    await store.upsertPendingOp({
-      opId: params.opId,
-      agent: params.agent,
-      kind: params.kind,
-      chainId,
-      contract: params.address,
-      sender,
-      functionName: params.functionName,
-      valueWeibars: valueWeibars.toString(),
-      nonce,
-      status: "prepared",
-      createdAt,
-      updatedAt: createdAt,
-    });
+    let hash: Hex;
 
-    const hash = await walletClient!.writeContract({
-      address: params.address,
-      abi: params.abi,
-      functionName: params.functionName,
-      args: params.args,
-      value: valueWeibars,
-      nonce,
-      account: walletClient!.account,
-    });
+    if (walletClient!.signTransaction && publicClient.sendRawTransaction) {
+      const data = encodeFunctionData({
+        abi: params.abi,
+        functionName: params.functionName,
+        args: params.args,
+      });
+      const serialized = await walletClient!.signTransaction({
+        to: params.address,
+        data,
+        value: valueWeibars,
+        nonce,
+        account: walletClient!.account,
+      });
+      const precomputedHash = keccak256(serialized);
+      await store.upsertPendingOp({
+        opId: params.opId,
+        agent: params.agent,
+        kind: params.kind,
+        chainId,
+        contract: params.address,
+        sender,
+        functionName: params.functionName,
+        valueWeibars: valueWeibars.toString(),
+        nonce,
+        hash: precomputedHash,
+        signedTxHash: precomputedHash,
+        preBroadcast: true,
+        status: "prepared",
+        createdAt,
+        updatedAt: createdAt,
+      });
+      hash = await publicClient.sendRawTransaction({ serializedTransaction: serialized });
+    } else {
+      await store.upsertPendingOp({
+        opId: params.opId,
+        agent: params.agent,
+        kind: params.kind,
+        chainId,
+        contract: params.address,
+        sender,
+        functionName: params.functionName,
+        valueWeibars: valueWeibars.toString(),
+        nonce,
+        status: "prepared",
+        createdAt,
+        updatedAt: createdAt,
+      });
+
+      hash = await walletClient!.writeContract({
+        address: params.address,
+        abi: params.abi,
+        functionName: params.functionName,
+        args: params.args,
+        value: valueWeibars,
+        nonce,
+        account: walletClient!.account,
+      });
+    }
 
     await store.upsertPendingOp({
       opId: params.opId,

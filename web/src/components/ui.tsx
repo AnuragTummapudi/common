@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { formatHbar, formatTinybar, shortAddress, type CreditView, type MemberView } from "../lib/chain";
+import { AGENT_STRATEGIES, formatHbar, formatTinybar, shortAddress, type CreditView, type DataSourceStatus, type MemberView } from "../lib/chain";
 import { formatConsensusTime, type AuditEntry } from "../lib/hcs";
 import { AgentMark, AGENT_ROLES } from "./Logo";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +37,16 @@ export function Section({
       {children}
     </motion.section>
   );
+}
+
+export function SourceBadge({ status }: { status: DataSourceStatus }) {
+  const variant =
+    status === "Live"
+      ? "default"
+      : status === "Failed"
+        ? "destructive"
+        : "secondary";
+  return <Badge variant={variant}>{status}</Badge>;
 }
 
 export function Stat({ label, value, unit }: { label: string; value: string; unit?: string }) {
@@ -82,9 +92,12 @@ export function AgentCard({
               </p>
             </div>
           </div>
-          <Badge variant={member.delinquent ? "destructive" : member.hasWon ? "default" : "secondary"}>
-            {member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"}
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            <Badge variant="outline">{AGENT_STRATEGIES[name.toLowerCase()] ?? "standard"}</Badge>
+            <Badge variant={member.delinquent ? "destructive" : member.hasWon ? "default" : "secondary"}>
+              {member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"}
+            </Badge>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="font-mono text-xs text-muted-foreground">{name}.common.eth</p>
@@ -163,9 +176,9 @@ export function LogList({ entries }: { entries: AuditEntry[] }) {
           <span className="log-agent">{e.agent ?? "—"}</span>
           <span className="log-detail">
             {e.type === "decision"
-              ? `${e.action ?? "decide"} — ${truncate(e.reasoning ?? "", 150)}`
+              ? `${e.finalAction ?? e.action ?? "decide"} (${e.decisionSource ?? "policy"}${e.policyApproved === false ? " · REJECTED" : ""}) — ${truncate(e.rejectionReason || e.reasoning || e.memo || "", 140)}`
               : e.amount
-                ? formatTinybarValue(e.amount)
+                ? `${formatTinybarValue(e.amount)}${e.classification ? ` [${e.classification}]` : ""}`
                 : e.discountBps
                   ? `${e.discountBps / 100}%`
                   : ""}

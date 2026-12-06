@@ -31,6 +31,8 @@ const defaultPublisher: LedgerPublisher = {
 
 export interface LedgerSummary {
   externalRevenueTinybars: bigint;
+  verifiedExternalRevenueTinybars: bigint;
+  unverifiedExternalRevenueTinybars: bigint;
   internalRevenueTinybars: bigint;
   operatingExpensesTinybars: bigint;
   poolContributionsTinybars: bigint;
@@ -41,7 +43,8 @@ export interface LedgerSummary {
   transactionFeesTinybars: bigint;
   auctionPayoutsTinybars: bigint;
   realizedLossesTinybars: bigint;
-  netOperatingProfitTinybars: bigint; // externalRevenue - operatingExpenses - financingFees - transactionFees
+  netOperatingProfitTinybars: bigint; // total external revenue - expenses - fees
+  verifiedNetOperatingProfitTinybars: bigint; // strictly verified external revenue - expenses - fees
   uniqueEventCount: number;
 }
 
@@ -167,6 +170,8 @@ export function summarizeLedger(entries: LedgerOutboxEntry[]): LedgerSummary {
   const seen = new Set<string>();
   const s: LedgerSummary = {
     externalRevenueTinybars: 0n,
+    verifiedExternalRevenueTinybars: 0n,
+    unverifiedExternalRevenueTinybars: 0n,
     internalRevenueTinybars: 0n,
     operatingExpensesTinybars: 0n,
     poolContributionsTinybars: 0n,
@@ -178,6 +183,7 @@ export function summarizeLedger(entries: LedgerOutboxEntry[]): LedgerSummary {
     auctionPayoutsTinybars: 0n,
     realizedLossesTinybars: 0n,
     netOperatingProfitTinybars: 0n,
+    verifiedNetOperatingProfitTinybars: 0n,
     uniqueEventCount: 0,
   };
 
@@ -187,7 +193,13 @@ export function summarizeLedger(entries: LedgerOutboxEntry[]): LedgerSummary {
     s.uniqueEventCount += 1;
     const amt = BigInt(entry.amountTinybars);
     switch (entry.classification) {
+      case "external_verified":
+        s.verifiedExternalRevenueTinybars += amt;
+        s.externalRevenueTinybars += amt;
+        break;
+      case "external_unverified":
       case "external_revenue":
+        s.unverifiedExternalRevenueTinybars += amt;
         s.externalRevenueTinybars += amt;
         break;
       case "internal_revenue":
@@ -227,11 +239,15 @@ export function summarizeLedger(entries: LedgerOutboxEntry[]): LedgerSummary {
 
   s.netOperatingProfitTinybars =
     s.externalRevenueTinybars - s.operatingExpensesTinybars - s.financingFeesTinybars - s.transactionFeesTinybars;
+  s.verifiedNetOperatingProfitTinybars =
+    s.verifiedExternalRevenueTinybars - s.operatingExpensesTinybars - s.financingFeesTinybars - s.transactionFeesTinybars;
   return s;
 }
 
 function legacyTypeFor(classification: LedgerClassification): string {
   switch (classification) {
+    case "external_verified":
+    case "external_unverified":
     case "external_revenue":
     case "internal_revenue":
       return "revenue";

@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { formatHbar } from "../lib/chain";
 import { AGENT_NAMES, useCommon } from "../lib/useCommon";
-import { Section, Stat } from "../components/ui";
+import { Section, SourceBadge, Stat } from "../components/ui";
 
 export default function Credit() {
-  const { members, credits } = useCommon();
+  const { isLive, members, credits, decisions, audit } = useCommon();
   const [selected, setSelected] = useState(0);
   const [amount, setAmount] = useState("0.001");
   const [termDays, setTermDays] = useState(30);
@@ -22,12 +22,15 @@ export default function Credit() {
   return (
     <>
       <section className="page-head">
-        <span className="label">product 02</span>
+        <div className="flex items-center gap-2">
+          <span className="label">product 02</span>
+          <SourceBadge status={isLive ? "Live" : "Simulated"} />
+        </div>
         <h1 className="page-title">Advances</h1>
         <p className="page-copy">
-          An agent borrows against its verified x402 revenue. The pool funds the advance, the agent repays
-          from future payments, and the fee is priced by its on-chain credit score. No collateral, no
-          human underwriter.
+          An agent borrows only the working-capital shortage needed to fulfill an eligible paid job.
+          AI proposes actions, deterministic risk guardrails enforce limits, and settled revenue automatically
+          allocates repayments while protecting operating reserves.
         </p>
       </section>
 
@@ -120,6 +123,75 @@ export default function Credit() {
             <p>−200 for delinquency. A single default outweighs several good rounds.</p>
           </div>
         </div>
+      </Section>
+
+      <Section title="Autonomous financial decisions" note="AI proposal + deterministic policy gate">
+        {decisions.length > 0 ? (
+          <table className="table">
+            <thead>
+              <tr>
+                <th>agent</th>
+                <th>strategy</th>
+                <th>source</th>
+                <th>action</th>
+                <th>amount</th>
+                <th>gate</th>
+                <th>tx</th>
+              </tr>
+            </thead>
+            <tbody>
+              {decisions.slice(0, 10).map((d) => (
+                <tr key={d.decisionId}>
+                  <td className="mono">{d.agent}</td>
+                  <td className="mono">{d.strategy}</td>
+                  <td className="mono">{d.decisionSource}</td>
+                  <td className="mono">{d.finalAction}</td>
+                  <td className="mono">{formatHbar(BigInt(d.amountTinybars))}</td>
+                  <td>
+                    <SourceBadge status={d.policyApproved ? "Live" : "Failed"} />
+                  </td>
+                  <td className="mono">
+                    {d.txHash ? (
+                      <a className="link" href={`https://hashscan.io/testnet/transaction/${d.txHash}`} target="_blank" rel="noreferrer">
+                        {d.txHash.slice(0, 10)}…
+                      </a>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <table className="table">
+            <thead>
+              <tr>
+                <th>agent</th>
+                <th>source</th>
+                <th>action</th>
+                <th>gate</th>
+                <th>rationale</th>
+              </tr>
+            </thead>
+            <tbody>
+              {audit
+                .filter((e) => e.type === "decision")
+                .slice(0, 8)
+                .map((e, idx) => (
+                  <tr key={`${e.decisionId ?? idx}`}>
+                    <td className="mono">{e.agent ?? "—"}</td>
+                    <td className="mono">{e.decisionSource ?? (isLive ? "Live" : "Simulated")}</td>
+                    <td className="mono">{e.finalAction ?? e.action ?? "—"}</td>
+                    <td>
+                      <SourceBadge status={e.policyApproved === false ? "Failed" : isLive ? "Live" : "Simulated"} />
+                    </td>
+                    <td className="mono">{e.rejectionReason || e.reasoning || e.memo || "—"}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        )}
       </Section>
     </>
   );

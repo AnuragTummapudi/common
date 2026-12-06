@@ -5,7 +5,7 @@ import { defaultStore } from "./store.js";
 
 export async function startAgentService(
   name: AgentName,
-  payloadFactory: () => Record<string, unknown>,
+  payloadFactory: () => Record<string, unknown> | Promise<Record<string, unknown>>,
 ): Promise<Express> {
   const agent = loadAgent(name);
   const app = express();
@@ -39,8 +39,9 @@ export async function startAgentService(
     }),
   );
 
-  app.get(agent.path, (_req, res) => {
-    res.json({ ...payloadFactory(), source: agent.name, ts: Date.now() });
+  app.get(agent.path, async (_req, res) => {
+    const payload = await payloadFactory();
+    res.json({ ...payload, source: agent.name, ts: Date.now() });
   });
 
   app.listen(agent.port, () => {

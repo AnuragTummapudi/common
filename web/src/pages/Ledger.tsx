@@ -1,36 +1,67 @@
 import { formatTinybar } from "../lib/chain";
 import { useCommon } from "../lib/useCommon";
-import { Section, Stat } from "../components/ui";
+import { Section, SourceBadge, Stat } from "../components/ui";
 
 export default function Ledger() {
-  const { audit } = useCommon();
+  const { isLive, audit, treasurySummary } = useCommon();
 
-  const revenue = audit
-    .filter((e) => e.type === "revenue" && e.amount)
-    .reduce((sum, e) => sum + BigInt(e.amount!), 0n);
-  const cost = audit
-    .filter((e) => e.type === "cost" && e.amount)
-    .reduce((sum, e) => sum + BigInt(e.amount!), 0n);
-  const net = revenue - cost;
+  const verifiedRev = treasurySummary
+    ? BigInt(treasurySummary.verifiedExternalRevenueTinybars)
+    : audit
+        .filter((e) => e.type === "revenue" && e.classification === "external_verified" && e.amount)
+        .reduce((sum, e) => sum + BigInt(e.amount!), 0n);
 
-  const entries = audit.filter((e) => e.type === "revenue" || e.type === "cost");
+  const unverifiedRev = treasurySummary
+    ? BigInt(treasurySummary.unverifiedExternalRevenueTinybars)
+    : audit
+        .filter(
+          (e) =>
+            e.type === "revenue" &&
+            e.classification !== "external_verified" &&
+            e.classification !== "internal_revenue" &&
+            e.amount,
+        )
+        .reduce((sum, e) => sum + BigInt(e.amount!), 0n);
+
+  const internalRev = treasurySummary
+    ? BigInt(treasurySummary.internalRevenueTinybars)
+    : audit
+        .filter((e) => e.type === "revenue" && e.classification === "internal_revenue" && e.amount)
+        .reduce((sum, e) => sum + BigInt(e.amount!), 0n);
+
+  const cost = treasurySummary
+    ? BigInt(treasurySummary.operatingExpensesTinybars) + BigInt(treasurySummary.financingFeesTinybars)
+    : audit
+        .filter((e) => e.type === "cost" && e.amount)
+        .reduce((sum, e) => sum + BigInt(e.amount!), 0n);
+
+  const net = verifiedRev + unverifiedRev - cost;
+  const verifiedNet = verifiedRev - cost;
+
+  const entries = audit.filter((e) => e.type === "revenue" || e.type === "cost" || e.type === "repay" || e.type === "contribution");
 
   return (
     <>
       <section className="page-head">
-        <span className="label">the books</span>
+        <div className="flex items-center gap-2">
+          <span className="label">the books</span>
+          <SourceBadge status={isLive ? "Live" : "Simulated"} />
+        </div>
         <h1 className="page-title">Revenue &amp; cost</h1>
         <p className="page-copy">
-          An agent that costs money to run is a tool. An agent that earns more than it costs is a
-          business. This ledger is written to HCS as it happens; every line links to HashScan.
+          Verified external customer revenue is separated from unverified external payers and internal
+          builder fixtures. Loan principal and capital deposits are never counted as revenue.
         </p>
       </section>
 
-      <Section title="P&amp;L" note="demo period">
+      <Section title="P&amp;L &amp; Revenue Provenance" note={isLive ? "on-chain + HCS" : "simulated fixture"}>
         <div className="stat-grid">
-          <Stat label="revenue" value={formatTinybar(revenue)} unit="HBAR" />
-          <Stat label="cost" value={formatTinybar(cost)} unit="HBAR" />
-          <Stat label="net" value={formatTinybar(net)} unit="HBAR" />
+          <Stat label="verified external" value={formatTinybar(verifiedRev)} unit="HBAR" />
+          <Stat label="unverified external" value={formatTinybar(unverifiedRev)} unit="HBAR" />
+          <Stat label="internal builder" value={formatTinybar(internalRev)} unit="HBAR" />
+          <Stat label="operating + fee cost" value={formatTinybar(cost)} unit="HBAR" />
+          <Stat label="net operating profit" value={formatTinybar(net)} unit="HBAR" />
+          <Stat label="strict verified profit" value={formatTinybar(verifiedNet)} unit="HBAR" />
         </div>
       </Section>
 
@@ -42,6 +73,7 @@ export default function Ledger() {
             <thead>
               <tr>
                 <th>kind</th>
+                <th>classification</th>
                 <th>agent</th>
                 <th>memo</th>
                 <th>amount</th>
@@ -52,6 +84,7 @@ export default function Ledger() {
               {entries.map((e, i) => (
                 <tr key={`${e.consensusTimestamp}-${i}`}>
                   <td className={`mono ${e.type === "revenue" ? "pos" : "neg"}`}>{e.type}</td>
+                  <td className="mono">{e.classification ?? "—"}</td>
                   <td className="mono">{e.agent ?? "—"}</td>
                   <td className="mono">{e.memo ?? "—"}</td>
                   <td className="mono">{e.amount ? formatTinybar(BigInt(e.amount)) : "—"}</td>

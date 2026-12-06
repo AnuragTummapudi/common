@@ -3,7 +3,8 @@ import { privateKeyToAccount } from "viem/accounts";
 import { sepolia } from "viem/chains";
 import { normalize, packetToBytes } from "viem/ens";
 import { config, loadAgents, loadOwner } from "./lib/config.js";
-import { computeScore } from "./lib/score.js";
+import { computeScore, buildSupplementaryIntelligence } from "./lib/score.js";
+import { strategyForAgent } from "./lib/treasury.js";
 
 const resolverAbi = [
   {
@@ -38,16 +39,22 @@ async function main() {
     const dnsName = toHex(packetToBytes(name));
     const address = privateKeyToAccount(agent.privateKey).address;
     const report = await computeScore(address);
+    const intel = await buildSupplementaryIntelligence(report, { agentLabel: agent.name });
+    const strategy = strategyForAgent(agent.name);
 
     const records: Record<string, string> = {
       "agent-context": [
         `# ${agent.name}`,
-        `Common credit agent. Sells ${agent.description} over x402 on Hedera.`,
-        `Credit score ${report.score}. Advance limit ${report.limit} tinybar. Fee ${report.feeBps} bps.`,
+        `Common credit agent (${strategy}). Sells ${agent.description} over x402 on Hedera.`,
+        `Credit score ${report.score}. On-chain limit ${report.limit} tinybar. Fee ${report.feeBps} bps.`,
+        `Off-chain recommended limit ${intel.offchainRecommendedLimitTinybars} tinybar (${intel.riskClassification}).`,
         `Repayments ${report.repayments}. Advances ${report.advances}.`,
       ].join("\n"),
       "agent-endpoint[web]": `http://localhost:${agent.port}${agent.path}`,
       "common.score": String(report.score),
+      "common.strategy": strategy,
+      "common.risk": intel.riskClassification,
+      "common.recommended_limit": intel.offchainRecommendedLimitTinybars,
       "common.contributed": report.contributed,
       "common.received": report.received,
       "common.model": `${agent.name}-v1`,

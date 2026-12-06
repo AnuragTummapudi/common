@@ -14,6 +14,15 @@ export const isConfigured = poolAddress !== "0x000000000000000000000000000000000
 export const topicId = import.meta.env.VITE_HCS_TOPIC_ID || "";
 export const mirrorUrl = import.meta.env.VITE_HEDERA_MIRROR_URL || "https://testnet.mirrornode.hedera.com";
 export const ensParent = import.meta.env.VITE_ENS_PARENT || "common.eth";
+export const scoreApiUrl = import.meta.env.VITE_SCORE_API_URL || "";
+
+export const AGENT_STRATEGIES: Record<string, "conservative" | "growth" | "opportunistic"> = {
+  atlas: "conservative",
+  echo: "growth",
+  nova: "opportunistic",
+};
+
+export type DataSourceStatus = "Live" | "Simulated" | "Unverified" | "Pending" | "Failed";
 
 export const hederaClient = createPublicClient({
   chain: hederaTestnet,
@@ -126,16 +135,16 @@ export async function loadMembers(): Promise<MemberView[]> {
 }
 
 export function formatHbar(tinybars: bigint): string {
-  const whole = tinybars / 10n ** 8n;
-  const frac = (tinybars % 10n ** 8n).toString().padStart(8, "0").slice(0, 4);
-  return `${whole}.${frac}`;
+  const neg = tinybars < 0n;
+  const abs = neg ? -tinybars : tinybars;
+  const whole = abs / 10n ** 8n;
+  const frac = (abs % 10n ** 8n).toString().padStart(8, "0").slice(0, 4);
+  return `${neg ? "-" : ""}${whole}.${frac}`;
 }
 
 /** HCS ledger amounts are recorded in tinybar (8 decimals), matching Hedera EVM internal units. */
 export function formatTinybar(tinybar: bigint): string {
-  const whole = tinybar / 10n ** 8n;
-  const frac = (tinybar % 10n ** 8n).toString().padStart(8, "0").slice(0, 4);
-  return `${whole}.${frac}`;
+  return formatHbar(tinybar);
 }
 
 export function parseHbarToTinybars(hbarDecimal: string): bigint {

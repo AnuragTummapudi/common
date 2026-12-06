@@ -1,7 +1,11 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-export type RevenueClassification = "external_revenue" | "internal_revenue";
+export type RevenueClassification =
+  | "external_verified"
+  | "external_unverified"
+  | "internal_revenue"
+  | "external_revenue"; // legacy alias -> counted as external_unverified (conservative)
 
 export interface PaymentRecord {
   paymentId: string; // canonical key: `${network}:${transaction}`
@@ -37,6 +41,8 @@ export interface PendingTxOp {
   valueWeibars: string;
   nonce?: number;
   hash?: `0x${string}`;
+  signedTxHash?: `0x${string}`;
+  preBroadcast?: boolean;
   status: TxLifecycleStatus;
   blockNumber?: string;
   error?: string;
@@ -58,6 +64,8 @@ export interface PersistedAuctionSalt {
 }
 
 export type LedgerClassification =
+  | "external_verified"
+  | "external_unverified"
   | "external_revenue"
   | "internal_revenue"
   | "operating_expense"
@@ -93,27 +101,93 @@ export interface LedgerOutboxEntry {
   details?: Record<string, string | number | boolean>;
 }
 
+export interface PendingSettlementRecord {
+  paymentId: string;
+  service: string;
+  network: string;
+  amountTinybars: string;
+  payer: string;
+  payTo: string;
+  transaction: string;
+  classification: RevenueClassification;
+  status: "pending_reconciliation" | "reconciled" | "failed";
+  error?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface RevenueAllocationRecord {
+  allocationId: string;
+  agent: string;
+  paymentId: string;
+  confirmedPaymentTinybars: string;
+  repaidTinybars: string;
+  contributedTinybars: string;
+  retainedTinybars: string;
+  unpaidContributionCarriedTinybars: string;
+  repayTx?: string;
+  contributeTx?: string;
+  status: "completed" | "partial" | "skipped";
+  createdAt: number;
+}
+
+export interface PersistedDecisionRecord {
+  decisionId: string;
+  agent: string;
+  strategy: string;
+  decisionSource: "ai_model" | "deterministic_fallback" | "human_manual";
+  provider?: string;
+  model?: string;
+  opportunityId?: string;
+  auctionId?: string;
+  proposedAction: string;
+  finalAction: string;
+  amountTinybars: string;
+  policyApproved: boolean;
+  rejectionReasons: string[];
+  justification: string;
+  expectedBenefitTinybars: string;
+  riskClassification: string;
+  executionStatus: "proposed" | "rejected" | "executed" | "failed" | "held";
+  txHash?: string;
+  ledgerEventIds: string[];
+  timestamp: number;
+}
+
+export interface AgentRevenueCounters {
+  externalVerifiedTinybars?: string;
+  externalUnverifiedTinybars?: string;
+  externalTinybars: string;
+  internalTinybars: string;
+}
+
 export interface AgentStateSnapshot {
   payments: Record<string, PaymentRecord>;
-  revenueByAgent: Record<string, { externalTinybars: string; internalTinybars: string }>;
+  pendingSettlements: Record<string, PendingSettlementRecord>;
+  revenueByAgent: Record<string, AgentRevenueCounters>;
   expensesByAgent: Record<string, string>;
   contributionsByAgent: Record<string, { confirmedTinybars: string }>;
+  allocatedPayments: Record<string, RevenueAllocationRecord>;
   pendingOps: Record<string, PendingTxOp>;
   auctionSalts: Record<string, PersistedAuctionSalt>;
   ledgerOutbox: LedgerOutboxEntry[];
   processedLedgerIds: Record<string, boolean>;
+  decisions: PersistedDecisionRecord[];
 }
 
 function emptyState(): AgentStateSnapshot {
   return {
     payments: {},
+    pendingSettlements: {},
     revenueByAgent: {},
     expensesByAgent: {},
     contributionsByAgent: {},
+    allocatedPayments: {},
     pendingOps: {},
     auctionSalts: {},
     ledgerOutbox: [],
     processedLedgerIds: {},
+    decisions: [],
   };
 }
 
@@ -122,6 +196,58 @@ export function resolveStateFile(customPath?: string): string {
 }
 
 const locks = new Map<string, Promise<unknown>>();
+
+function isProcessAlive(pid: number): boolean {
+  if (!Number.isFinite(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function acquireProcessFileLock(filePath: string, timeoutMs = 10_000): Promise<() => void> {
+  mkdirSync(dirname(filePath), { recursive: true });
+  const lockPath = `${filePath}.lock`;
+  const start = Date.now();
+
+  for (;;) {
+    try {
+      const fd = openSync(lockPath, "wx");
+      writeFileSync(fd, JSON.stringify({ pid: process.pid, ts: Date.now() }), "utf8");
+      closeSync(fd);
+      return () => {
+        try {
+          unlinkSync(lockPath);
+        } catch {
+          // ignore if already removed
+        }
+      };
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code !== "EEXIST") throw err;
+
+      // Check for stale cross-process lock held by dead PID or exceeding age threshold
+      try {
+        const raw = readFileSync(lockPath, "utf8");
+        const parsed = JSON.parse(raw) as { pid?: number; ts?: number };
+        const age = Date.now() - (parsed.ts ?? statSync(lockPath).mtimeMs);
+        if ((parsed.pid && !isProcessAlive(parsed.pid)) || age > 30_000) {
+          unlinkSync(lockPath);
+          continue;
+        }
+      } catch {
+        // retry loop
+      }
+
+      if (Date.now() - start > timeoutMs) {
+        throw new Error(`Timed out acquiring inter-process state lock for ${filePath}`);
+      }
+      await new Promise((r) => setTimeout(r, 15));
+    }
+  }
+}
 
 async function withFileLock<T>(filePath: string, fn: () => Promise<T> | T): Promise<T> {
   const prev = locks.get(filePath) ?? Promise.resolve();
@@ -132,9 +258,12 @@ async function withFileLock<T>(filePath: string, fn: () => Promise<T> | T): Prom
   const chained = prev.then(() => current);
   locks.set(filePath, chained);
   await prev;
+  let releaseProcessLock: (() => void) | undefined;
   try {
+    releaseProcessLock = await acquireProcessFileLock(filePath);
     return await fn();
   } finally {
+    releaseProcessLock?.();
     release();
     if (locks.get(filePath) === chained) {
       locks.delete(filePath);
@@ -148,13 +277,16 @@ function readSnapshot(filePath: string): AgentStateSnapshot {
   const parsed = JSON.parse(raw) as Partial<AgentStateSnapshot>;
   return {
     payments: parsed.payments ?? {},
+    pendingSettlements: parsed.pendingSettlements ?? {},
     revenueByAgent: parsed.revenueByAgent ?? {},
     expensesByAgent: parsed.expensesByAgent ?? {},
     contributionsByAgent: parsed.contributionsByAgent ?? {},
+    allocatedPayments: parsed.allocatedPayments ?? {},
     pendingOps: parsed.pendingOps ?? {},
     auctionSalts: parsed.auctionSalts ?? {},
     ledgerOutbox: parsed.ledgerOutbox ?? [],
     processedLedgerIds: parsed.processedLedgerIds ?? {},
+    decisions: parsed.decisions ?? [],
   };
 }
 
@@ -200,9 +332,18 @@ export class DurableStore {
         return { recorded: false, record: existing };
       }
       state.payments[record.paymentId] = record;
-      const rev = state.revenueByAgent[record.service] ?? { externalTinybars: "0", internalTinybars: "0" };
+      const rev = state.revenueByAgent[record.service] ?? {
+        externalVerifiedTinybars: "0",
+        externalUnverifiedTinybars: "0",
+        externalTinybars: "0",
+        internalTinybars: "0",
+      };
       const amt = BigInt(record.amountTinybars);
-      if (record.classification === "external_revenue") {
+      if (record.classification === "external_verified") {
+        rev.externalVerifiedTinybars = (BigInt(rev.externalVerifiedTinybars ?? "0") + amt).toString();
+        rev.externalTinybars = (BigInt(rev.externalTinybars) + amt).toString();
+      } else if (record.classification === "external_unverified" || record.classification === "external_revenue") {
+        rev.externalUnverifiedTinybars = (BigInt(rev.externalUnverifiedTinybars ?? "0") + amt).toString();
         rev.externalTinybars = (BigInt(rev.externalTinybars) + amt).toString();
       } else {
         rev.internalTinybars = (BigInt(rev.internalTinybars) + amt).toString();
@@ -219,11 +360,85 @@ export class DurableStore {
     });
   }
 
-  getAgentRevenue(agent: string): { externalTinybars: bigint; internalTinybars: bigint; totalTinybars: bigint } {
+  getAgentExpenses(agent: string): bigint {
+    return BigInt(this.read().expensesByAgent[agent] ?? "0");
+  }
+
+  getAgentRevenue(agent: string): {
+    externalVerifiedTinybars: bigint;
+    externalUnverifiedTinybars: bigint;
+    externalTinybars: bigint;
+    internalTinybars: bigint;
+    totalTinybars: bigint;
+  } {
     const rev = this.read().revenueByAgent[agent];
     const externalTinybars = BigInt(rev?.externalTinybars ?? "0");
+    const externalVerifiedTinybars = BigInt(rev?.externalVerifiedTinybars ?? "0");
+    const externalUnverifiedTinybars =
+      rev?.externalUnverifiedTinybars !== undefined
+        ? BigInt(rev.externalUnverifiedTinybars)
+        : externalTinybars - externalVerifiedTinybars;
     const internalTinybars = BigInt(rev?.internalTinybars ?? "0");
-    return { externalTinybars, internalTinybars, totalTinybars: externalTinybars + internalTinybars };
+    return {
+      externalVerifiedTinybars,
+      externalUnverifiedTinybars,
+      externalTinybars,
+      internalTinybars,
+      totalTinybars: externalTinybars + internalTinybars,
+    };
+  }
+
+  async recordPendingSettlement(entry: PendingSettlementRecord): Promise<void> {
+    await this.mutate((state) => {
+      const existing = state.pendingSettlements[entry.paymentId];
+      if (existing && existing.status === "reconciled") return;
+      state.pendingSettlements[entry.paymentId] = entry;
+    });
+  }
+
+  async markSettlementReconciled(paymentId: string): Promise<void> {
+    await this.mutate((state) => {
+      const existing = state.pendingSettlements[paymentId];
+      if (existing) {
+        state.pendingSettlements[paymentId] = { ...existing, status: "reconciled", error: undefined, updatedAt: Date.now() };
+      }
+    });
+  }
+
+  getPendingSettlements(): PendingSettlementRecord[] {
+    return Object.values(this.read().pendingSettlements).filter((s) => s.status !== "reconciled");
+  }
+
+  getAllocation(paymentId: string): RevenueAllocationRecord | undefined {
+    return this.read().allocatedPayments[paymentId];
+  }
+
+  async recordAllocation(record: RevenueAllocationRecord): Promise<{ recorded: boolean; record: RevenueAllocationRecord }> {
+    return this.mutate((state) => {
+      const existing = state.allocatedPayments[record.paymentId];
+      if (existing) return { recorded: false, record: existing };
+      state.allocatedPayments[record.paymentId] = record;
+      return { recorded: true, record };
+    });
+  }
+
+  async recordDecision(decision: PersistedDecisionRecord): Promise<void> {
+    await this.mutate((state) => {
+      const idx = state.decisions.findIndex((d) => d.decisionId === decision.decisionId);
+      if (idx >= 0) {
+        state.decisions[idx] = decision;
+      } else {
+        state.decisions.push(decision);
+        if (state.decisions.length > 500) {
+          state.decisions.splice(0, state.decisions.length - 500);
+        }
+      }
+    });
+  }
+
+  getDecisions(agent?: string): PersistedDecisionRecord[] {
+    const all = this.read().decisions;
+    return agent ? all.filter((d) => d.agent === agent) : all;
   }
 
   getConfirmedContribution(agent: string): bigint {

@@ -2,10 +2,10 @@ import { useState } from "react";
 import { formatHbar } from "../lib/chain";
 import { AGENT_NAMES, useCommon } from "../lib/useCommon";
 import { verifyReport } from "../lib/score";
-import { Section, Stat } from "../components/ui";
+import { Section, SourceBadge } from "../components/ui";
 
 export default function Score() {
-  const { members, credits } = useCommon();
+  const { isLive, members, credits } = useCommon();
   const [report, setReport] = useState("");
   const [result, setResult] = useState<string | null>(null);
 
@@ -21,16 +21,18 @@ export default function Score() {
   return (
     <>
       <section className="page-head">
-        <span className="label">product 00</span>
-        <h1 className="page-title">Credit bureau</h1>
+        <div className="flex items-center gap-2">
+          <span className="label">product 00</span>
+          <SourceBadge status={isLive ? "Live" : "Simulated"} />
+        </div>
+        <h1 className="page-title">Common Credit Bureau</h1>
         <p className="page-copy">
-          Agents and protocols buy a signed credit score over x402. The score is the same number that
-          prices advances inside the union. This is how the agent earns from counterparties that are not
-          its builder.
+          Counterparty credit intelligence over x402. Returns EIP-712 signed on-chain risk scores
+          explicitly separated from unsigned ledger &amp; off-chain underwriting evidence.
         </p>
       </section>
 
-      <Section title="API" note="x402-gated, EIP-712 signed">
+      <Section title="API" note="x402-gated, EIP-712 signed + supplementary evidence">
         <div className="api-card">
           <div className="api-row">
             <span className="label">endpoint</span>
@@ -38,11 +40,15 @@ export default function Score() {
           </div>
           <div className="api-row">
             <span className="label">price</span>
-            <code>0.001 HBAR</code>
+            <code>0.001 HBAR (100,000 tinybars)</code>
           </div>
           <div className="api-row">
-            <span className="label">returns</span>
-            <code>{`{ score, limit, feeBps, issuer, signature }`}</code>
+            <span className="label">signed</span>
+            <code>{`signedPayload { agent, score, limit, feeBps, updatedAt } + signature`}</code>
+          </div>
+          <div className="api-row">
+            <span className="label">unsigned intel</span>
+            <code>{`supplementaryEvidence { riskClassification, repaymentReliabilityBps, revenueQuality, offchainRecommendedLimitTinybars, dataFreshnessSec, validUntil }`}</code>
           </div>
           <div className="api-row">
             <span className="label">verify</span>

@@ -21,6 +21,7 @@
     "deploy": "tsx src/deploy.ts",
     "topic": "tsx src/create-topic.ts",
     "probe": "tsx src/probe.ts",
+    "workflow": "tsx src/workflow.ts",
     "score:buy": "tsx src/external-buyer.ts",
     "ens:update": "tsx src/update-ens.ts",
     "committee": "tsx src/committee.ts",

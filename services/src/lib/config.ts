@@ -141,6 +141,63 @@ export function loadKnownBuilderIdentities(): Set<string> {
   return ids;
 }
 
+/**
+ * Counterparty Hedera account IDs or EVM addresses independently verified as external customers.
+ * Unknown wallets not in this set and not in builder identities are treated as external_unverified.
+ */
+export function loadVerifiedExternalPayers(): Set<string> {
+  const raw = process.env.VERIFIED_EXTERNAL_PAYERS || "";
+  const ids = new Set<string>();
+  for (const item of raw.split(",").map((s) => s.trim()).filter(Boolean)) {
+    if (isConfiguredValue(item)) ids.add(item.toLowerCase());
+  }
+  return ids;
+}
+
+export type AiProviderKind = "openai" | "gemini" | "anthropic" | "none";
+
+export interface AiProviderConfig {
+  provider: AiProviderKind;
+  apiKey?: string;
+  baseUrl?: string;
+  model?: string;
+}
+
+/**
+ * Inspect environment credentials for optional AI financial proposal generation.
+ * Never logs or returns secret values outside in-memory provider configuration.
+ */
+export function loadAiProviderConfig(): AiProviderConfig {
+  const forced = (process.env.AI_PROVIDER || "").toLowerCase();
+  if ((forced === "openai" || (!forced && isConfiguredValue(process.env.OPENAI_API_KEY))) && isConfiguredValue(process.env.OPENAI_API_KEY)) {
+    return {
+      provider: "openai",
+      apiKey: process.env.OPENAI_API_KEY,
+      baseUrl: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
+      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+    };
+  }
+  const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if ((forced === "gemini" || (!forced && isConfiguredValue(geminiKey))) && isConfiguredValue(geminiKey)) {
+    return {
+      provider: "gemini",
+      apiKey: geminiKey,
+      baseUrl: process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta",
+      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    };
+  }
+  const anthropicKey = process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  if ((forced === "anthropic" || (!forced && isConfiguredValue(anthropicKey))) && isConfiguredValue(anthropicKey)) {
+    return {
+      provider: "anthropic",
+      apiKey: anthropicKey,
+      baseUrl: process.env.ANTHROPIC_BASE_URL || process.env.AI_GATEWAY_URL || "https://api.anthropic.com",
+      model: process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest",
+    };
+  }
+  return { provider: "none" };
+}
+
 /** Validate only the environment variables needed for a given standalone role. */
 export function validateServiceEnv(role: "score" | "deploy" | "agents" | "topic"): void {
   if (role === "score") {

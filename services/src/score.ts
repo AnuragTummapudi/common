@@ -4,12 +4,20 @@ import { pathToFileURL } from "node:url";
 import express, { type Express, type RequestHandler } from "express";
 import { privateKeyToAccount } from "viem/accounts";
 import { config, loadScoreAgent, loadScoreSigners, validateServiceEnv } from "./lib/config.js";
-import { makePaymentMiddleware } from "./lib/x402.js";
-import { computeScore, signScore, type ScoreReport } from "./lib/score.js";
+import { makePaymentMiddleware, reconcilePendingSettlements } from "./lib/x402.js";
+import {
+  buildSupplementaryIntelligence,
+  computeScore,
+  signScore,
+  type CounterpartyIntelligence,
+  type ScoreReport,
+} from "./lib/score.js";
 import { DurableStore, defaultStore } from "./lib/store.js";
 import { publicClient } from "./lib/hedera.js";
 import { poolAddress } from "./lib/pool.js";
 import { withRetry } from "./lib/transactions.js";
+import { loadAiProviderConfig } from "./lib/config.js";
+import { summarizeLedger } from "./lib/ledger.js";
 
 interface CacheEntry {
   body: Record<string, unknown>;
@@ -22,6 +30,7 @@ export interface ScoreAppDeps {
   privateKey: `0x${string}`;
   store?: DurableStore;
   computeScoreFn?: (address: `0x${string}`) => Promise<ScoreReport>;
+  buildIntelligenceFn?: (report: ScoreReport) => Promise<CounterpartyIntelligence>;
   signScoreFn?: (
     report: ScoreReport,
     privateKey: `0x${string}`,
@@ -166,9 +175,46 @@ export async function createScoreApp(deps: ScoreAppDeps): Promise<Express> {
     res.json({
       agent: "score",
       revenueTinybar: rev.totalTinybars.toString(),
+      externalVerifiedRevenueTinybar: rev.externalVerifiedTinybars.toString(),
+      externalUnverifiedRevenueTinybar: rev.externalUnverifiedTinybars.toString(),
       externalRevenueTinybar: rev.externalTinybars.toString(),
       internalRevenueTinybar: rev.internalTinybars.toString(),
       sales: payments.length,
+    });
+  });
+
+  // Read-only AI decisions & treasury intelligence endpoints (no secret values exposed)
+  app.get("/decisions", (req, res) => {
+    const agent = typeof req.query.agent === "string" && req.query.agent ? req.query.agent : undefined;
+    const decisions = store.getDecisions(agent).slice(-50).reverse();
+    const aiCfg = loadAiProviderConfig();
+    res.json({
+      configuredProvider: aiCfg.provider,
+      configuredModel: aiCfg.model ?? null,
+      count: decisions.length,
+      decisions,
+    });
+  });
+
+  app.get("/treasury", (_req, res) => {
+    const snap = store.read();
+    const summary = summarizeLedger(snap.ledgerOutbox);
+    res.json({
+      revenueByAgent: snap.revenueByAgent,
+      expensesByAgent: snap.expensesByAgent,
+      contributionsByAgent: snap.contributionsByAgent,
+      allocations: Object.values(snap.allocatedPayments).slice(-25),
+      pendingSettlements: store.getPendingSettlements().length,
+      pendingOps: Object.keys(snap.pendingOps).length,
+      ledgerSummary: {
+        verifiedExternalRevenueTinybars: summary.verifiedExternalRevenueTinybars.toString(),
+        unverifiedExternalRevenueTinybars: summary.unverifiedExternalRevenueTinybars.toString(),
+        internalRevenueTinybars: summary.internalRevenueTinybars.toString(),
+        operatingExpensesTinybars: summary.operatingExpensesTinybars.toString(),
+        financingFeesTinybars: summary.financingFeesTinybars.toString(),
+        netOperatingProfitTinybars: summary.netOperatingProfitTinybars.toString(),
+        verifiedNetOperatingProfitTinybars: summary.verifiedNetOperatingProfitTinybars.toString(),
+      },
     });
   });
 
@@ -218,7 +264,28 @@ export async function createScoreApp(deps: ScoreAppDeps): Promise<Express> {
     try {
       const report = await compute(normalizedAddress);
       const { issuer, signature } = await sign(report, activeKey);
-      const body = { ...report, issuer, signature, domain: "CommonScore/1" };
+      const supplementaryEvidence = deps.buildIntelligenceFn
+        ? await deps.buildIntelligenceFn(report)
+        : await buildSupplementaryIntelligence(report, { store });
+      const body = {
+        ...report,
+        issuer,
+        signature,
+        domain: "CommonScore/1",
+        signedPayload: {
+          agent: report.agent,
+          score: report.score,
+          limit: report.limit,
+          feeBps: report.feeBps,
+          updatedAt: report.updatedAt,
+        },
+        attestationScope: {
+          signatureFormat: "EIP-712 CommonScore/1",
+          signedFields: ["agent", "score", "limit", "feeBps", "updatedAt"],
+          unsignedFields: ["supplementaryEvidence", "validUntil", "dataFreshnessSec"],
+        },
+        supplementaryEvidence,
+      };
       if (compositeKey) {
         cache.set(compositeKey, { body, expires: now + ttlMs });
         pruneCache(now);
@@ -236,6 +303,13 @@ export async function startScoreServer() {
   validateServiceEnv("score");
   const agent = loadScoreAgent();
   const signers = loadScoreSigners();
+  await reconcilePendingSettlements({
+    serviceFilter: "score",
+    accountId: agent.accountId,
+    privateKey: agent.privateKey,
+  }).catch((err) => {
+    console.warn("score settlement recovery skipped:", err instanceof Error ? err.message : String(err));
+  });
   const app = await createScoreApp({
     issuerKeys: signers,
     accountId: agent.accountId,

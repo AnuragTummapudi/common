@@ -7,8 +7,8 @@ import { AfterSettleAbortError, HTTPFacilitatorClient } from "@x402/core/server"
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { isValidHederaEntityId } from "@x402/hedera";
 import type { RequestHandler } from "express";
-import { config, loadKnownBuilderIdentities } from "./config.js";
-import { DurableStore, defaultStore, type PaymentRecord } from "./store.js";
+import { config, loadKnownBuilderIdentities, loadVerifiedExternalPayers } from "./config.js";
+import { DurableStore, defaultStore, type PaymentRecord, type RevenueClassification } from "./store.js";
 import { recordLedgerEvent } from "./ledger.js";
 
 export interface FacilitatorStatus {
@@ -40,7 +40,115 @@ export interface PaidResourceOptions {
   priceTinybar?: string;
   store?: DurableStore;
   builderIdentities?: Set<string>;
+  verifiedExternalPayers?: Set<string>;
   onSettled?: (record: PaymentRecord) => void | Promise<void>;
+}
+
+/**
+ * Classify settled payer using conservative 3-tier provenance:
+ * - internal_revenue: builder / own-agent wallets
+ * - external_verified: explicitly attested/configured independent customers
+ * - external_unverified: unknown external wallet (never auto-promoted to verified)
+ */
+export function classifyPayer(
+  payer: string,
+  builderIdentities: Set<string>,
+  verifiedExternalPayers: Set<string>,
+): RevenueClassification {
+  const norm = payer.toLowerCase();
+  if (builderIdentities.has(norm)) return "internal_revenue";
+  if (verifiedExternalPayers.has(norm)) return "external_verified";
+  return "external_unverified";
+}
+
+/**
+ * Persist and reconcile a settled payment without ever double-counting or charging twice.
+ * Can be called directly from recovery paths when an x402 tx settled on-chain before
+ * post-settlement local persistence completed.
+ */
+export async function finalizeConfirmedSettlement(
+  record: PaymentRecord,
+  opts: {
+    store?: DurableStore;
+    accountId?: string;
+    privateKey?: string;
+    onSettled?: (record: PaymentRecord) => void | Promise<void>;
+  } = {},
+): Promise<{ recorded: boolean; record: PaymentRecord }> {
+  const store = opts.store ?? defaultStore;
+  const now = Date.now();
+  await store.recordPendingSettlement({
+    paymentId: record.paymentId,
+    service: record.service,
+    network: record.network,
+    amountTinybars: record.amountTinybars,
+    payer: record.payer,
+    payTo: record.payTo,
+    transaction: record.transaction,
+    classification: record.classification,
+    status: "pending_reconciliation",
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const { recorded, record: storedRecord } = await store.recordConfirmedPayment(record);
+  await recordLedgerEvent(
+    opts.accountId || undefined,
+    opts.privateKey || undefined,
+    {
+      eventId: `x402:${record.paymentId}`,
+      relatedOperationId: record.paymentId,
+      classification: record.classification,
+      agent: record.service,
+      amountTinybars: BigInt(record.amountTinybars),
+      tx: record.transaction,
+      counterparty: record.payer,
+      memo: `x402:${record.service}`,
+    },
+    { store },
+  );
+  if (recorded) {
+    await opts.onSettled?.(storedRecord);
+  }
+  await store.markSettlementReconciled(record.paymentId);
+  return { recorded, record: storedRecord };
+}
+
+/** Reconcile any interrupted settlements saved prior to crash/abort without re-charging payer. */
+export async function reconcilePendingSettlements(
+  opts: {
+    store?: DurableStore;
+    serviceFilter?: string;
+    accountId?: string;
+    privateKey?: string;
+    onSettled?: (record: PaymentRecord) => void | Promise<void>;
+  } = {},
+): Promise<number> {
+  const store = opts.store ?? defaultStore;
+  const pending = store
+    .getPendingSettlements()
+    .filter((s) => !opts.serviceFilter || s.service === opts.serviceFilter);
+  let reconciled = 0;
+  for (const s of pending) {
+    await finalizeConfirmedSettlement(
+      {
+        paymentId: s.paymentId,
+        service: s.service,
+        network: s.network,
+        asset: "0.0.0",
+        amountTinybars: s.amountTinybars,
+        payer: s.payer,
+        payTo: s.payTo,
+        transaction: s.transaction,
+        classification: s.classification,
+        status: "settled",
+        settledAt: s.createdAt,
+      },
+      opts,
+    );
+    reconciled += 1;
+  }
+  return reconciled;
 }
 
 /**
@@ -78,6 +186,7 @@ export async function makePaymentMiddleware(
   const facilitator = new HTTPFacilitatorClient({ url: facilitatorStatus.url });
   const store = opts.store ?? defaultStore;
   const builderIdentities = opts.builderIdentities ?? loadKnownBuilderIdentities();
+  const verifiedExternalPayers = opts.verifiedExternalPayers ?? loadVerifiedExternalPayers();
 
   const server = new x402ResourceServer(facilitator).register("hedera:*", new ExactHederaScheme());
 
@@ -95,8 +204,7 @@ export async function makePaymentMiddleware(
     }
 
     const payer = ctx.result.payer ?? "unknown";
-    const isInternal = builderIdentities.has(payer.toLowerCase());
-    const classification = isInternal ? "internal_revenue" : "external_revenue";
+    const classification = classifyPayer(payer, builderIdentities, verifiedExternalPayers);
     const paymentId = `${ctx.result.network}:${ctx.result.transaction}`;
 
     const record: PaymentRecord = {
@@ -114,26 +222,31 @@ export async function makePaymentMiddleware(
     };
 
     try {
-      const { recorded } = await store.recordConfirmedPayment(record);
-      if (recorded) {
-        await recordLedgerEvent(
-          opts.accountId || undefined,
-          opts.privateKey || undefined,
-          {
-            eventId: `x402:${paymentId}`,
-            relatedOperationId: paymentId,
-            classification,
-            agent: opts.service,
-            amountTinybars: BigInt(settledAmount),
-            tx: ctx.result.transaction,
-            counterparty: payer,
-            memo: `x402:${opts.path}`,
-          },
-          { store },
-        );
-        await opts.onSettled?.(record);
-      }
+      await finalizeConfirmedSettlement(record, {
+        store,
+        accountId: opts.accountId,
+        privateKey: opts.privateKey,
+        onSettled: opts.onSettled,
+      });
     } catch (err) {
+      try {
+        await store.recordPendingSettlement({
+          paymentId,
+          service: opts.service,
+          network: ctx.result.network,
+          amountTinybars: settledAmount,
+          payer,
+          payTo: opts.payTo,
+          transaction: ctx.result.transaction,
+          classification,
+          status: "failed",
+          error: err instanceof Error ? err.message : String(err),
+          createdAt: record.settledAt,
+          updatedAt: Date.now(),
+        });
+      } catch {
+        // best-effort recovery journal before surfacing AfterSettleAbortError
+      }
       throw new AfterSettleAbortError(err instanceof Error ? err.message : String(err));
     }
   });

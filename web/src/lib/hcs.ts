@@ -4,11 +4,19 @@ const DEMO_AUDIT_BASE = Math.floor(Date.now() / 1000);
 
 export interface AuditEntry {
   type: string;
+  classification?: string;
   agent?: string;
+  strategy?: string;
   amount?: string;
   discountBps?: number;
   memo?: string;
   action?: string;
+  proposedAction?: string;
+  finalAction?: string;
+  decisionId?: string;
+  decisionSource?: "ai_model" | "deterministic_fallback" | "human_manual";
+  policyApproved?: boolean;
+  rejectionReason?: string;
   reasoning?: string;
   tx?: string;
   ts?: number;
@@ -35,9 +43,37 @@ export async function loadAudit(limit = 25): Promise<AuditEntry[]> {
 function demoAudit(): AuditEntry[] {
   const base = DEMO_AUDIT_BASE;
   return [
-    { type: "decision", agent: "atlas", action: "borrow", reasoning: "Score 610 clears the floor, fee 8.95% is under the ceiling, limit is positive. Borrowing is accretive.", consensusTimestamp: `${base - 15}.000000000` },
-    { type: "revenue", agent: "score", amount: "100000", memo: "score:atlas", consensusTimestamp: `${base - 20}.000000000` },
-    { type: "cost", agent: "score", amount: "100000", memo: "price feed", consensusTimestamp: `${base - 25}.000000000` },
+    {
+      type: "decision",
+      agent: "echo",
+      strategy: "growth",
+      decisionId: "demo-echo-borrow-1",
+      decisionSource: "deterministic_fallback",
+      proposedAction: "BORROW",
+      finalAction: "BORROW",
+      action: "BORROW",
+      policyApproved: true,
+      amount: "150000",
+      reasoning: "Shortfall borrow of 150000 tinybars funds input cost for +200000 net EV opportunity.",
+      consensusTimestamp: `${base - 10}.000000000`,
+    },
+    {
+      type: "decision",
+      agent: "atlas",
+      strategy: "conservative",
+      decisionId: "demo-atlas-reject-1",
+      decisionSource: "deterministic_fallback",
+      proposedAction: "BORROW",
+      finalAction: "REJECT_OPPORTUNITY",
+      action: "REJECT_OPPORTUNITY",
+      policyApproved: false,
+      rejectionReason: "Speculative demand cannot justify committed borrowing.",
+      amount: "0",
+      reasoning: "Deterministic guardrail rejected speculative unfunded demand.",
+      consensusTimestamp: `${base - 12}.000000000`,
+    },
+    { type: "revenue", classification: "external_unverified", agent: "score", amount: "100000", memo: "score:atlas (unverified external)", consensusTimestamp: `${base - 20}.000000000` },
+    { type: "cost", classification: "operating_expense", agent: "score", amount: "50000", memo: "nova pool risk feed", consensusTimestamp: `${base - 25}.000000000` },
     { type: "payout", agent: "nova", amount: "4380000", consensusTimestamp: `${base - 40}.000000000` },
     { type: "bid", agent: "nova", discountBps: 5000, consensusTimestamp: `${base - 55}.000000000` },
     { type: "bid", agent: "atlas", discountBps: 4800, consensusTimestamp: `${base - 56}.000000000` },

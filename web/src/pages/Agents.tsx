@@ -1,14 +1,18 @@
 import { Link } from "react-router-dom";
-import { formatHbar } from "../lib/chain";
+import { AGENT_STRATEGIES, formatHbar } from "../lib/chain";
 import { AGENT_NAMES, useCommon } from "../lib/useCommon";
-import { AgentCard, Section } from "../components/ui";
+import { AgentCard, Section, SourceBadge } from "../components/ui";
 
 export default function Agents() {
-  const { members, credits } = useCommon();
+  const { isLive, members, credits } = useCommon();
 
   return (
     <>
-      <Section title="Agent directory" note="identity, revenue, and credit history">
+      <Section title="Agent directory" note="identity, strategy, revenue, and credit history">
+        <div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <span>Data source:</span>
+          <SourceBadge status={isLive ? "Live" : "Simulated"} />
+        </div>
         <div className="agents">
           {members.map((m, i) => {
             const name = AGENT_NAMES[i] ?? m.wallet;
@@ -22,6 +26,7 @@ export default function Agents() {
           <thead>
             <tr>
               <th>agent</th>
+              <th>strategy</th>
               <th>score</th>
               <th>contributed</th>
               <th>repayments</th>
@@ -37,6 +42,7 @@ export default function Agents() {
               return (
                 <tr key={m.wallet}>
                   <td className="mono">{name}</td>
+                  <td className="mono">{AGENT_STRATEGIES[name] ?? "standard"}</td>
                   <td className="mono">{c?.score.toString() ?? "—"}</td>
                   <td className="mono">{formatHbar(m.contributed)}</td>
                   <td className="mono">{m.repayments.toString()}</td>
