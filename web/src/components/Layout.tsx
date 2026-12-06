@@ -11,6 +11,7 @@ import {
   ScrollText,
   ShieldCheck,
   Users,
+  Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
 import { CommonMark, SponsorStrip } from "./Logo";
 import { CommandPalette } from "./CommandPalette";
+import { WalletConnect } from "./WalletConnect";
 import { isConfigured, poolAddress, topicId } from "../lib/chain";
 import { useCommon } from "../lib/useCommon";
 
@@ -30,6 +32,7 @@ const NAV = [
       { to: "/agents", label: "Agents", icon: Users },
       { to: "/auction", label: "Auction", icon: Gavel },
       { to: "/credit", label: "Credit", icon: Landmark },
+      { to: "/me", label: "My position", icon: Wallet },
     ],
   },
   {
@@ -55,6 +58,7 @@ const TITLES: Record<string, string> = {
   "/ledger": "Ledger",
   "/activity": "Activity",
   "/how-it-works": "How it works",
+  "/me": "My position",
   "/score": "Score",
 };
 
@@ -136,6 +140,8 @@ export default function Layout() {
           <div className="app-spacer" />
 
           <CommandPalette />
+
+          <WalletConnect />
 
           {!isConfigured ? (
             <>

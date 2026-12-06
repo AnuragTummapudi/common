@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import Layout from "./components/Layout";
+import { WalletProvider } from "./lib/wallet";
 import { CommonProvider } from "./lib/useCommon";
 import Dashboard from "./pages/Dashboard";
 import Agents from "./pages/Agents";
@@ -12,11 +13,13 @@ import HowItWorks from "./pages/HowItWorks";
 import Score from "./pages/Score";
 import Ledger from "./pages/Ledger";
 import Committee from "./pages/Committee";
+import Me from "./pages/Me";
 
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <CommonProvider>
+      <WalletProvider>
+        <CommonProvider>
         <BrowserRouter>
           <Routes>
             <Route element={<Layout />}>
@@ -30,11 +33,13 @@ export default function App() {
               <Route path="ledger" element={<Ledger />} />
               <Route path="activity" element={<Activity />} />
               <Route path="how-it-works" element={<HowItWorks />} />
+              <Route path="me" element={<Me />} />
               <Route path="*" element={<Dashboard />} />
             </Route>
           </Routes>
         </BrowserRouter>
       </CommonProvider>
+      </WalletProvider>
     </MotionConfig>
   );
 }

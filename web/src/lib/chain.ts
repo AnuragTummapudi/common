@@ -36,6 +36,7 @@ export const poolAbi = parseAbi([
   "function discountBps() view returns (uint256)",
   "function payout() view returns (uint256)",
   "function memberCount() view returns (uint256)",
+  "function joinStake() view returns (uint256)",
   "function getMembers() view returns (address[])",
   "function getMember(address) view returns (bool active, uint256 contributed, uint256 received, uint256 repayments, uint256 advancesTaken, bool hasWon, bool delinquent)",
   "function getBid(address) view returns (uint256)",
