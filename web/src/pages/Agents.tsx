@@ -12,7 +12,7 @@ export default function Agents() {
         <div className="agents">
           {members.map((m, i) => {
             const name = AGENT_NAMES[i] ?? m.wallet;
-            return <AgentCard key={m.wallet} member={m} name={name} score={credits[m.wallet]?.score} />;
+            return <AgentCard key={m.wallet} member={m} name={name} credit={credits[m.wallet]} />;
           })}
         </div>
       </Section>

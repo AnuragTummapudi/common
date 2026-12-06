@@ -12,18 +12,33 @@ export default function Activity() {
 
   return (
     <Section title="Audit log" note={`${entries.length} events on HCS`}>
-      <div className="filters">
+      <div className="filters" role="group" aria-label="Filter events">
         {FILTERS.map((f) => (
           <button
             key={f}
+            type="button"
             className={filter === f ? "filter active" : "filter"}
+            aria-pressed={filter === f}
             onClick={() => setFilter(f)}
           >
             {f}
           </button>
         ))}
       </div>
-      <LogList entries={entries} />
+      {entries.length === 0 ? (
+        <div className="empty-state">
+          <p className="muted">
+            No {filter === "all" ? "" : `${filter} `}events in this round.
+          </p>
+          {filter !== "all" && (
+            <button type="button" className="filter" onClick={() => setFilter("all")}>
+              Clear filter
+            </button>
+          )}
+        </div>
+      ) : (
+        <LogList entries={entries} />
+      )}
     </Section>
   );
 }

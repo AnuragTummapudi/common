@@ -37,16 +37,16 @@ rounded:
   pill: "999px"
 spacing:
   shell: "1200px max-width, 32px gutter"
-  hero: "80px top, 56px bottom"
+  hero: "48px top, 40px bottom"
   panel: "56px vertical"
   grid: "16px gap"
 components:
   nav: "sticky white pill, blurred, active indigo pill"
   agent-card: "white 18px card, purple shadow, hover lift"
-  hero-side: "lavender gradient shell, white stat cards"
+  hero-side: "lavender shell, four white stat cards"
   auction-band: "dark #0b0b0c band, indigo/lavender bars"
   button: "8px radius, 44px, indigo/white/dark"
-  marquee: "50s linear infinite, edge-masked"
+  command: "⌘K palette, cmdk, Navigate/Proof groups"
 ---
 
 ## Overview
@@ -69,7 +69,7 @@ The palette is a light neutral system with one indigo accent and two supporting 
 | `--accent` | `#444ce7` | brand, active nav, primary CTA | observed |
 | `--accent-2` | `#6c52e6` | secondary purple | observed |
 | `--accent-soft` | `#ecedfd` | lavender surfaces | observed |
-| `--accent-lav` | `#9aa0f7` | gradients and dark-band accents | observed |
+| `--accent-lav` | `#9aa0f7` | dark-band accents | observed |
 | `--cream` | `#fdf1dc` | demo pill, warm surfaces | observed |
 | `--warm` | `#d98324` | cost and warnings | proposed |
 | `--bad` | `#d94a4a` | errors and delinquency | proposed |
@@ -97,7 +97,7 @@ Observed reference values: body `16px / 24px`, H1 `38.27px / 42.86px / 500 / -1.
 | Body | `16px` | 400 | `-0.01em` | Switzer |
 | Panel label | `10px` | 500 | `0.12em` uppercase | Geist Mono |
 | Data value | `22px` | 400 | `-0.02em` | Geist Mono |
-| Table header | `9px` | 500 | `0.12em` uppercase | Geist Mono |
+| Table header | `10px` | 500 | `0.12em` uppercase | Geist Mono |
 | Badge | `11px` | 600 | `-0.01em` | Switzer |
 
 Headlines are tight and confident; the hierarchy comes from scale and weight, not decoration.
@@ -107,11 +107,10 @@ Headlines are tight and confident; the hierarchy comes from scale and weight, no
 - **Shell**: `max-width: 1200px`, `32px` gutter, `96px` bottom padding.
 - **Header**: brand, tagline, and status pills on one row.
 - **Nav**: a sticky white pill, `top: 16px`, blurred, with the active route as an indigo pill.
-- **Hero**: `1.35fr 1fr` grid, `80px` top padding. The left column carries the pot and copy; the right column is a lavender shell holding four white stat cards and a roster card.
-- **Marquee**: a full-width, edge-masked strip below the hero.
+- **Hero**: `1.35fr 1fr` grid, `48px` top padding. The left column carries the pot and copy; the right column is a lavender shell holding four white stat cards. The roster lives in the agent grid.
 - **Panels**: `56px` vertical padding, separated by a hairline.
-- **Agent grid**: three equal columns on desktop, one column below `980px`.
-- **Auction band**: a dark `#0b0b0c` rounded band with a radial indigo glow, inserted between the members and activity sections.
+- **Agent grid**: three equal columns on desktop, one column below `1024px`.
+- **Auction band**: a flat `#0b0b0c` rounded band, inserted between the members and activity sections.
 - **Stat grids**: a `#f6f6f7` shell with `8px` padding and white cards inside.
 - **Tables**: white cards with a `#f6f6f7` header row and hairline rows.
 - **Footer**: sponsor pills, contract, audit topic, and ENS names.
@@ -122,15 +121,14 @@ The layout is asymmetric in the hero and auction, and strictly gridded in tables
 
 - **Purple-tinted shadows**: `0 10px 30px rgba(30,20,90,0.07)` for cards, `0 18px 50px rgba(30,20,90,0.14)` for hover.
 - **Hairline rings**: `0 0 0 1px rgba(15,15,15,0.06)` on white cards.
-- **Dark band**: `0 24px 60px rgba(11,11,12,0.24)` with a radial indigo glow.
+- **Dark band**: `0 24px 60px rgba(11,11,12,0.24)`.
 - **Buttons**: `0 1px 2px rgba(0,0,0,0.25), 0 4px 10px rgba(0,0,0,0.12)` for dark buttons; indigo glow for primary.
-- **Ambient**: a fixed indigo radial at the top of the canvas and a cream radial at the top-right.
 
 No heavy black shadows, no neon glows, no pure black.
 
 ## Shapes
 
-- Radii: `8px` buttons and inputs, `14px` small cards, `18px` cards and tables, `24px` hero/auction shells, `999px` pills.
+- Radii: `8px` buttons and inputs, `12px` shadcn cards, `18px` custom cards and tables, `24px` hero/auction shells, `999px` pills.
 - Pills are used for nav links, badges, filters, status pills, and sponsor tags.
 - The agent mascots are the only organic shapes; everything else is rectilinear.
 
@@ -142,19 +140,19 @@ A sticky white pill with `5px` padding, a hairline ring, a blurred `rgba(255,255
 
 ### Agent card
 
-A white `18px` card with a hairline ring and a purple-tinted shadow. Contents: mascot, name, role, ENS name, three data cells, wallet and stake. Hover lifts `4px` with a spring and deepens the shadow. The winner card gets an indigo ring and a lavender gradient.
+A white `12px` shadcn card with a hairline ring and a purple-tinted shadow. Contents: mascot, name, role, ENS name, contributed/received/repayments, a score meter, wallet and stake. Hover lifts `4px` with a spring and deepens the shadow. The winner card gets an indigo ring and a flat lavender tint.
 
 ### Hero side
 
-A `24px` lavender-to-cream gradient shell with `8px` padding. Inside: four white stat cards and a white roster card with three floating mascots.
+A `24px` lavender shell with `8px` padding and four white stat cards. The roster lives in the agent grid.
 
 ### Dark auction band
 
-A `24px` `#0b0b0c` band with a radial indigo glow. The heading is white with a lavender dot; the note is `rgba(255,255,255,0.6)`; the bars are indigo-to-lavender on a `rgba(255,255,255,0.1)` track.
+A `24px` flat `#0b0b0c` band. The heading is white with a lavender dot; the note is `rgba(255,255,255,0.6)`; the bars are flat indigo on a `rgba(255,255,255,0.1)` track, with a 0–100% scale.
 
-### Marquee
+### Command palette
 
-A full-width strip with a `50s` linear infinite track, duplicated content, and an edge mask. It pauses on hover.
+A `cmdk` dialog opened with `⌘K` or the top-bar search button. Groups: Navigate and Proof. Actions: open the contract, open the audit topic, copy the pool address.
 
 ### Button
 
@@ -162,11 +160,11 @@ An `8px` radius, `44px` tall button. Primary is indigo with a glow; ghost is whi
 
 ### Table
 
-A white card with a `#f6f6f7` header row, `9px` mono uppercase headers, hairline rows, and an indigo-tinted hover.
+A white card with a `#f6f6f7` header row, `10px` mono uppercase headers, hairline rows, and an indigo-tinted hover.
 
 ### Phase card
 
-A white `18px` card with a mono step number, title, and copy. The active phase gets a lavender gradient, an indigo ring, and a soft shadow.
+A white `18px` card with a mono step number, title, and copy. The active phase gets a flat lavender tint, an indigo ring, and a soft shadow.
 
 ## Do's and Don'ts
 
@@ -176,7 +174,7 @@ A white `18px` card with a mono step number, title, and copy. The active phase g
 - Use one accent: indigo `#444CE7`. Lavender and cream are surfaces, not second accents.
 - Use Switzer for UI and Geist Mono for data.
 - Use purple-tinted shadows, not black ones.
-- Use 18–24px radii for cards and 999px for pills.
+- Use 12–18px radii for cards, 24px for shells, and 999px for pills.
 - Use the dark band sparingly, for contrast.
 - Respect `prefers-reduced-motion`.
 
@@ -191,7 +189,7 @@ A white `18px` card with a mono step number, title, and copy. The active phase g
 
 ## Sources
 
-- [S1] Reference product UI, computed styles via the in-app browser — body `#fafafa`, ink `#0f0f0f`, accent `#444ce7`, lavender `#ecedfd`, cream `#fdf1dc`, Switzer, 14px cards, `0 10px 30px rgba(30,20,90,0.25)` shadow, `cubic-bezier(0.2,0.8,0.2,1)` transitions, 50s marquee, 36s orbit, 3.6s float.
+- [S1] Reference product UI, computed styles via the in-app browser — body `#fafafa`, ink `#0f0f0f`, accent `#444ce7`, lavender `#ecedfd`, cream `#fdf1dc`, Switzer, 14px cards, `0 10px 30px rgba(30,20,90,0.25)` shadow, `cubic-bezier(0.2,0.8,0.2,1)` transitions, flat bars, and a compact hero.
 - [S2] Common web source — `web/src/styles.css`, `web/src/components/`, `web/src/pages/`.
 - [S3] Common agent mascots — `web/src/components/AgentMascot.tsx` (original vector illustrations).
 - [S4] Fontshare Switzer and Google Fonts Geist, Geist Mono, Instrument Serif, loaded in `web/index.html`.
@@ -208,5 +206,5 @@ A white `18px` card with a mono step number, title, and copy. The active phase g
 
 - Whether to self-host Switzer and Geist for offline demo reliability.
 - Whether the nav should collapse into a command palette on mobile.
-- Whether the marquee should pause when off-screen.
+- Whether the command palette should include agent-level actions.
 - Whether the dark band should become a reusable section variant across more pages.

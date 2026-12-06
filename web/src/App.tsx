@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import Layout from "./components/Layout";
 import { CommonProvider } from "./lib/useCommon";
 import Dashboard from "./pages/Dashboard";
@@ -14,24 +15,26 @@ import Committee from "./pages/Committee";
 
 export default function App() {
   return (
-    <CommonProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="score" element={<Score />} />
-            <Route path="agents" element={<Agents />} />
-            <Route path="agents/:name" element={<AgentDetail />} />
-            <Route path="auction" element={<Auction />} />
-            <Route path="credit" element={<Credit />} />
-            <Route path="committee" element={<Committee />} />
-            <Route path="ledger" element={<Ledger />} />
-            <Route path="activity" element={<Activity />} />
-            <Route path="how-it-works" element={<HowItWorks />} />
-            <Route path="*" element={<Dashboard />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </CommonProvider>
+    <MotionConfig reducedMotion="user">
+      <CommonProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="score" element={<Score />} />
+              <Route path="agents" element={<Agents />} />
+              <Route path="agents/:name" element={<AgentDetail />} />
+              <Route path="auction" element={<Auction />} />
+              <Route path="credit" element={<Credit />} />
+              <Route path="committee" element={<Committee />} />
+              <Route path="ledger" element={<Ledger />} />
+              <Route path="activity" element={<Activity />} />
+              <Route path="how-it-works" element={<HowItWorks />} />
+              <Route path="*" element={<Dashboard />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </CommonProvider>
+    </MotionConfig>
   );
 }

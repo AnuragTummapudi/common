@@ -169,15 +169,16 @@ function demoCredit(wallet: `0x${string}`): CreditView {
 }
 
 // ── Demo data (used until VITE_POOL_ADDRESS is set) ──────────────
+const DEMO_NOW = Math.floor(Date.now() / 1000);
+
 function demoPool(): PoolView {
-  const now = Math.floor(Date.now() / 1000);
   return {
     pot: 84_200_000_000_000_000n,
     round: 4n,
     auctionOpen: true,
-    commitEndsAt: BigInt(now - 5),
-    revealEndsAt: BigInt(now + 30),
-    auctionEndsAt: BigInt(now + 30),
+    commitEndsAt: BigInt(DEMO_NOW - 5),
+    revealEndsAt: BigInt(DEMO_NOW + 90),
+    auctionEndsAt: BigInt(DEMO_NOW + 90),
     winner: "0x0000000000000000000000000000000000000000",
     discountBps: 0n,
     payout: 0n,

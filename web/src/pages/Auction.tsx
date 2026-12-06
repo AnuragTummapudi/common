@@ -1,4 +1,4 @@
-import { formatHbar } from "../lib/chain";
+import { formatHbar, isConfigured } from "../lib/chain";
 import { AGENT_NAMES, agentNameFor, useCommon } from "../lib/useCommon";
 import { useNow } from "../lib/useNow";
 import { BidBar, Section, Stat } from "../components/ui";
@@ -6,7 +6,6 @@ import { BidBar, Section, Stat } from "../components/ui";
 export default function Auction() {
   const { pool, members } = useCommon();
   const now = useNow();
-  const maxBid = members.reduce((max, m) => (m.bid > max ? m.bid : max), 0n);
 
   const nowSec = Math.floor(now / 1000);
   const phase = !pool?.auctionOpen
@@ -29,7 +28,9 @@ export default function Auction() {
     <>
       <section className="auction-hero">
         <div>
-          <span className="label">round {pool?.round.toString() ?? "—"} auction</span>
+          <span className="label">
+            {isConfigured ? `round ${pool?.round.toString() ?? "—"} auction` : `simulated round ${pool?.round.toString() ?? "—"}`}
+          </span>
           <h1 className="auction-title">
             {phase === "closed" ? (winnerName ? "settled" : "closed") : `${Math.floor(remaining / 1000)}s`}
           </h1>
@@ -78,8 +79,15 @@ export default function Auction() {
       >
         <div className="bids large">
           {members.map((m, i) => (
-            <BidBar key={m.wallet} name={AGENT_NAMES[i] ?? m.wallet} bid={m.bid} max={maxBid} />
+            <BidBar key={m.wallet} name={AGENT_NAMES[i] ?? m.wallet} bid={m.bid} />
           ))}
+          <div className="bid-scale" aria-hidden="true">
+            <span>0%</span>
+            <span>25%</span>
+            <span>50%</span>
+            <span>75%</span>
+            <span>100%</span>
+          </div>
         </div>
       </Section>
 

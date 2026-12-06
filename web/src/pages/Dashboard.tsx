@@ -1,13 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { animate, motion, useMotionValue, useTransform } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { ArrowUpRight, Gavel, Users, Wallet } from "lucide-react";
 import { formatHbar } from "../lib/chain";
 import { AGENT_NAMES, agentNameFor, useCommon } from "../lib/useCommon";
 import { useNow } from "../lib/useNow";
-import { AgentMark, AGENT_ROLES } from "../components/Logo";
+import { formatConsensusTime } from "../lib/hcs";
+import { AgentCard, formatTinybarValue } from "../components/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,44 +15,32 @@ import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const MARQUEE = [
-  "Atlas · reasoning",
-  "Echo · retrieval",
-  "Nova · synthesis",
-  "x402 revenue",
-  "commit–reveal",
-  "on-chain credit",
-  "HCS audit",
-];
-
 function AnimatedNumber({ value, fallback }: { value: number | null; fallback: string }) {
   const mv = useMotionValue(0);
   const text = useTransform(mv, (v) => v.toFixed(4));
+  const reduce = useReducedMotion();
+
   useEffect(() => {
     if (value === null) return;
+    if (reduce) {
+      mv.set(value);
+      return;
+    }
     const controls = animate(mv, value, {
-      duration: 1.4,
+      duration: 1.2,
       ease: [0.2, 0.8, 0.2, 1] as const,
     });
     return () => controls.stop();
-  }, [mv, value]);
+  }, [mv, value, reduce]);
+
   if (value === null) return <>{fallback}</>;
   return <motion.span>{text}</motion.span>;
-}
-
-function scorePct(score?: bigint) {
-  if (!score) return 0;
-  return Math.max(0, Math.min(100, (Number(score) - 300) / 5.5));
 }
 
 export default function Dashboard() {
   const { pool, members, credits, audit } = useCommon();
   const now = useNow();
-  const heroRef = useRef<HTMLElement>(null);
 
-  const maxBid = members.reduce((max, m) => (m.bid > max ? m.bid : max), 0n);
   const winnerName =
     pool && pool.winner !== "0x0000000000000000000000000000000000000000"
       ? agentNameFor(members, pool.winner)
@@ -62,37 +49,14 @@ export default function Dashboard() {
   const remaining = pool?.auctionOpen ? Number(pool.revealEndsAt) * 1000 - now : 0;
   const potValue = pool ? Number(formatHbar(pool.pot)) : null;
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.innerWidth < 980) return;
-    const ctx = gsap.context(() => {
-      gsap.to(".hero-glow", {
-        y: 120,
-        ease: "none",
-        scrollTrigger: { trigger: heroRef.current, start: "top top", end: "bottom top", scrub: true },
-      });
-      gsap.to(".hero-orbit-wrap", {
-        y: -80,
-        ease: "none",
-        scrollTrigger: { trigger: heroRef.current, start: "top top", end: "bottom top", scrub: true },
-      });
-    }, heroRef);
-    return () => ctx.revert();
-  }, []);
-
   return (
     <TooltipProvider delayDuration={200}>
-      <section className="hero" ref={heroRef}>
-        <div className="hero-glow" />
-        <div className="hero-orbit-wrap">
-          <div className="hero-orbit" />
-        </div>
-
+      <section className="hero">
         <motion.div
           className="hero-main"
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <span className="label">shared pot</span>
           <span className="big">
@@ -117,9 +81,9 @@ export default function Dashboard() {
 
         <motion.div
           className="hero-side"
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: 0.6, delay: 0.08, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <Card className="border-0 shadow-none">
             <CardHeader className="p-4 pb-1">
@@ -161,35 +125,15 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent className="p-4 pt-0">
               <p className="font-mono text-2xl">
-                {pool ? formatHbar(pool.payout) : "—"}
-                <span className="ml-1 text-xs text-muted-foreground">HBAR</span>
+                {pool && pool.payout > 0n ? formatHbar(pool.payout) : "—"}
+                {pool && pool.payout > 0n && (
+                  <span className="ml-1 text-xs text-muted-foreground">HBAR</span>
+                )}
               </p>
-            </CardContent>
-          </Card>
-
-          <Card className="col-span-2 border-0 shadow-none">
-            <CardContent className="flex items-center justify-around p-4">
-              {AGENT_NAMES.map((name) => (
-                <Link key={name} to={`/agents/${name}`} className="hero-roster-item">
-                  <AgentMark name={name} size={40} />
-                  <span>{name}</span>
-                  <em>{AGENT_ROLES[name] ?? "agent"}</em>
-                </Link>
-              ))}
             </CardContent>
           </Card>
         </motion.div>
       </section>
-
-      <div className="marquee">
-        <div className="marquee-track">
-          {[...MARQUEE, ...MARQUEE].map((item, i) => (
-            <span className="marquee-item" key={`${item}-${i}`}>
-              {item}
-            </span>
-          ))}
-        </div>
-      </div>
 
       <section className="space-y-5 pt-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -205,54 +149,14 @@ export default function Dashboard() {
         <div className="grid gap-4 lg:grid-cols-3">
           {members.map((m, i) => {
             const name = AGENT_NAMES[i] ?? m.wallet;
-            const score = credits[m.wallet]?.score;
-            const isWinner = pool?.winner.toLowerCase() === m.wallet.toLowerCase();
             return (
-              <Card key={m.wallet} className={isWinner ? "border-primary/40 shadow-md" : ""}>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <div className="flex items-center gap-3">
-                    <AgentMark name={name} size={44} />
-                    <div>
-                      <CardTitle className="text-lg capitalize">{name}</CardTitle>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">
-                        {AGENT_ROLES[name] ?? "agent"}
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant={m.delinquent ? "destructive" : m.hasWon ? "default" : "secondary"}>
-                    {m.delinquent ? "delinquent" : m.hasWon ? "funded" : "active"}
-                  </Badge>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="font-mono text-xs text-muted-foreground">{name}.common.eth</p>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Contributed</p>
-                      <p className="font-mono text-sm">{formatHbar(m.contributed)}</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Received</p>
-                      <p className="font-mono text-sm">{formatHbar(m.received)}</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Score</p>
-                      <p className="font-mono text-sm">{score?.toString() ?? "—"}</p>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground">Credit score</span>
-                      <span className="font-mono">{score?.toString() ?? "—"}</span>
-                    </div>
-                    <Progress value={scorePct(score)} className="h-1.5" />
-                  </div>
-                  <Button variant="outline" size="sm" className="w-full" asChild>
-                    <Link to={`/agents/${name}`}>
-                      View agent <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
+              <AgentCard
+                key={m.wallet}
+                member={m}
+                name={name}
+                credit={credits[m.wallet]}
+                isWinner={pool?.winner.toLowerCase() === m.wallet.toLowerCase()}
+              />
             );
           })}
         </div>
@@ -289,20 +193,28 @@ export default function Dashboard() {
           <CardContent className="space-y-4">
             {members.map((m, i) => {
               const name = AGENT_NAMES[i] ?? m.wallet;
-              const pct = maxBid > 0n ? Number((m.bid * 100n) / maxBid) : 0;
+              const pct = Math.max(0, Math.min(100, Number(m.bid) / 100));
               return (
                 <div key={m.wallet} className="grid grid-cols-[110px_1fr_56px] items-center gap-3">
-                  <div className="flex items-center gap-2 text-sm capitalize">
-                    <AgentMark name={name} size={20} />
-                    {name}
-                  </div>
-                  <Progress value={pct} className="h-2 bg-white/10" />
+                  <div className="flex items-center gap-2 text-sm capitalize">{name}</div>
+                  <Progress
+                    value={pct}
+                    className="h-2 bg-white/10"
+                    aria-label={`${name} bid ${pct}%`}
+                  />
                   <span className="text-right font-mono text-xs text-white/80">
                     {Number(m.bid) / 100}%
                   </span>
                 </div>
               );
             })}
+            <div className="flex justify-between pl-[122px] pr-[68px] text-[10px] text-white/40">
+              <span>0%</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100%</span>
+            </div>
           </CardContent>
         </Card>
       </section>
@@ -332,28 +244,35 @@ export default function Dashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {audit.slice(0, 6).map((e, i) => (
-                  <TableRow key={`${e.consensusTimestamp}-${i}`}>
-                    <TableCell className="pl-6">
-                      <Badge variant="outline" className="capitalize">
-                        {e.type}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="capitalize">{e.agent ?? "—"}</TableCell>
-                    <TableCell className="max-w-[520px] truncate text-muted-foreground">
-                      {e.type === "decision"
-                        ? `${e.action ?? "decide"} — ${e.reasoning ?? ""}`
-                        : e.amount
-                          ? `${e.amount} tinybar`
-                          : e.discountBps
-                            ? `${e.discountBps / 100}%`
-                            : "—"}
-                    </TableCell>
-                    <TableCell className="pr-6 text-right font-mono text-xs text-muted-foreground">
-                      {e.consensusTimestamp?.split(".")[0] ?? ""}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {audit.slice(0, 6).map((e, i) => {
+                  const detail =
+                    e.type === "decision"
+                      ? `${e.action ?? "decide"} — ${e.reasoning ?? ""}`
+                      : e.amount
+                        ? formatTinybarValue(e.amount)
+                        : e.discountBps
+                          ? `${e.discountBps / 100}%`
+                          : "—";
+                  return (
+                    <TableRow key={`${e.consensusTimestamp}-${i}`}>
+                      <TableCell className="pl-6">
+                        <Badge variant="outline" className="capitalize">
+                          {e.type}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="capitalize">{e.agent ?? "—"}</TableCell>
+                      <TableCell
+                        className="max-w-[520px] whitespace-normal text-muted-foreground"
+                        title={detail}
+                      >
+                        <span className="line-clamp-2">{detail}</span>
+                      </TableCell>
+                      <TableCell className="pr-6 text-right font-mono text-xs text-muted-foreground">
+                        {formatConsensusTime(e.consensusTimestamp)}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>
@@ -369,9 +288,12 @@ export default function Dashboard() {
         </span>
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="cursor-help underline decoration-dotted underline-offset-4">
+            <button
+              type="button"
+              className="cursor-help underline decoration-dotted underline-offset-4"
+            >
               How the score is priced
-            </span>
+            </button>
           </TooltipTrigger>
           <TooltipContent>
             Score 300–850. Higher scores get a lower advance fee and a larger limit.

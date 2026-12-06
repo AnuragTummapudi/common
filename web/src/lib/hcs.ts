@@ -1,5 +1,7 @@
 import { isConfigured, mirrorUrl, topicId } from "./chain";
 
+const DEMO_AUDIT_BASE = Math.floor(Date.now() / 1000);
+
 export interface AuditEntry {
   type: string;
   agent?: string;
@@ -31,7 +33,7 @@ export async function loadAudit(limit = 25): Promise<AuditEntry[]> {
 }
 
 function demoAudit(): AuditEntry[] {
-  const base = Math.floor(Date.now() / 1000);
+  const base = DEMO_AUDIT_BASE;
   return [
     { type: "decision", agent: "atlas", action: "borrow", reasoning: "Score 610 clears the floor, fee 8.95% is under the ceiling, limit is positive. Borrowing is accretive.", consensusTimestamp: `${base - 15}.000000000` },
     { type: "revenue", agent: "score", amount: "100000", memo: "score:atlas", consensusTimestamp: `${base - 20}.000000000` },
@@ -44,4 +46,15 @@ function demoAudit(): AuditEntry[] {
     { type: "contribution", agent: "echo", amount: "274000", consensusTimestamp: `${base - 71}.000000000` },
     { type: "contribution", agent: "nova", amount: "258000", consensusTimestamp: `${base - 72}.000000000` },
   ];
+}
+
+export function formatConsensusTime(ts?: string): string {
+  if (!ts) return "—";
+  const seconds = Number(ts.split(".")[0]);
+  if (!Number.isFinite(seconds)) return ts;
+  return new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(new Date(seconds * 1000));
 }

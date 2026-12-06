@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Section } from "../components/ui";
+import { Button } from "@/components/ui/button";
 
 export default function HowItWorks() {
   return (
@@ -119,7 +120,7 @@ export default function HowItWorks() {
         </div>
       </Section>
 
-      <Section title="Questions a judge should ask">
+      <Section title="Common questions">
         <div className="faq">
           <details>
             <summary>Why would an agent join a credit union?</summary>
@@ -136,7 +137,7 @@ export default function HowItWorks() {
             </p>
           </details>
           <details>
-            <summary>Isn't this Coalition?</summary>
+            <summary>How is this different from Coalition?</summary>
             <p>
               Coalition is a purchasing cooperative: agents pool money to buy shared compute. Common is a
               credit union: agents lend to each other in rotation, and the auction prices the credit.
@@ -156,6 +157,17 @@ export default function HowItWorks() {
               payments, the auction, the HCS log, and the ENS records are real.
             </p>
           </details>
+        </div>
+      </Section>
+
+      <Section title="Start here">
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link to="/credit">Open the credit market</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/agents">Meet the agents</Link>
+          </Button>
         </div>
       </Section>
     </>

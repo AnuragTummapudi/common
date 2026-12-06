@@ -18,6 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
 import { CommonMark, SponsorStrip } from "./Logo";
+import { CommandPalette } from "./CommandPalette";
 import { isConfigured, poolAddress, topicId } from "../lib/chain";
 import { useCommon } from "../lib/useCommon";
 
@@ -122,7 +123,7 @@ export default function Layout() {
         <header className="app-topbar">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden">
+              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -134,8 +135,16 @@ export default function Layout() {
           <span className="app-title">{title}</span>
           <div className="app-spacer" />
 
-          {!isConfigured && <Badge variant="warning">Demo data</Badge>}
-          {pool?.auctionOpen ? (
+          <CommandPalette />
+
+          {!isConfigured ? (
+            <>
+              <Badge variant="warning">Demo mode</Badge>
+              <Badge variant="outline" className="hidden sm:inline-flex">
+                Simulated round {pool?.round.toString() ?? "—"}
+              </Badge>
+            </>
+          ) : pool?.auctionOpen ? (
             <Badge variant="success">Auction live</Badge>
           ) : (
             <Badge variant="outline">Round {pool?.round.toString() ?? "—"}</Badge>

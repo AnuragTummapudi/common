@@ -1,11 +1,14 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { formatHbar, formatTinybar, shortAddress, type MemberView } from "../lib/chain";
-import type { AuditEntry } from "../lib/hcs";
+import { ArrowUpRight } from "lucide-react";
+import { formatHbar, formatTinybar, shortAddress, type CreditView, type MemberView } from "../lib/chain";
+import { formatConsensusTime, type AuditEntry } from "../lib/hcs";
 import { AgentMark, AGENT_ROLES } from "./Logo";
-
-const MotionLink = motion.create(Link);
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 
 const reveal = {
   initial: { opacity: 0, y: 24 },
@@ -51,64 +54,92 @@ export function Stat({ label, value, unit }: { label: string; value: string; uni
 export function AgentCard({
   member,
   name,
-  score,
+  credit,
   isWinner,
 }: {
   member: MemberView;
   name: string;
-  score?: bigint;
+  credit?: CreditView;
   isWinner?: boolean;
 }) {
+  const score = credit?.score;
+  const pct = score ? Math.max(0, Math.min(100, (Number(score) - 300) / 5.5)) : 0;
+
   return (
-    <MotionLink
-      to={`/agents/${name}`}
-      className={`agent ${isWinner ? "winner" : ""}`}
+    <motion.div
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
+      className="h-full"
     >
-      <div className="agent-top">
-        <div className="agent-id">
-          <AgentMark name={name} size={46} />
-          <div className="agent-id-text">
-            <h3>{name}</h3>
-            <span className="model-role">{AGENT_ROLES[name] ?? "agent"}</span>
+      <Card className={`h-full ${isWinner ? "border-primary/40 shadow-md" : ""}`}>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+          <div className="flex items-center gap-3">
+            <AgentMark name={name} size={44} />
+            <div>
+              <CardTitle className="text-lg capitalize">{name}</CardTitle>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">
+                {AGENT_ROLES[name] ?? "agent"}
+              </p>
+            </div>
           </div>
-        </div>
-        <span className={`badge ${member.hasWon ? "won" : ""} ${member.delinquent ? "bad" : ""}`}>
-          {member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"}
-        </span>
-      </div>
-      <p className="ens">{name}.common.eth</p>
-      <dl>
-        <div>
-          <dt>contributed</dt>
-          <dd>{formatHbar(member.contributed)}</dd>
-        </div>
-        <div>
-          <dt>received</dt>
-          <dd>{formatHbar(member.received)}</dd>
-        </div>
-        <div>
-          <dt>score</dt>
-          <dd>{score?.toString() ?? "—"}</dd>
-        </div>
-      </dl>
-      <p className="wallet">
-        {shortAddress(member.wallet)} · stake {formatHbar(member.stake)} HBAR
-      </p>
-    </MotionLink>
+          <Badge variant={member.delinquent ? "destructive" : member.hasWon ? "default" : "secondary"}>
+            {member.delinquent ? "delinquent" : member.hasWon ? "funded" : "active"}
+          </Badge>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="font-mono text-xs text-muted-foreground">{name}.common.eth</p>
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Contributed</p>
+              <p className="font-mono text-sm">{formatHbar(member.contributed)}</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Received</p>
+              <p className="font-mono text-sm">{formatHbar(member.received)}</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Repayments</p>
+              <p className="font-mono text-sm">{member.repayments.toString()}</p>
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">Credit score</span>
+              <span className="font-mono">{score?.toString() ?? "—"}</span>
+            </div>
+            <Progress value={pct} className="h-1.5" />
+          </div>
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span className="font-mono">{shortAddress(member.wallet)}</span>
+            <span>stake {formatHbar(member.stake)} HBAR</span>
+          </div>
+          <Button variant="outline" size="sm" className="w-full" asChild>
+            <Link to={`/agents/${name}`}>
+              View agent <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }
 
-export function BidBar({ name, bid, max }: { name: string; bid: bigint; max: bigint }) {
-  const pct = max > 0n ? Number((bid * 100n) / max) : 0;
+export function BidBar({ name, bid }: { name: string; bid: bigint }) {
+  const pct = Math.max(0, Math.min(100, Number(bid) / 100));
   return (
     <div className="bid-row">
       <span className="bid-name">
         <AgentMark name={name} size={22} />
         {name}
       </span>
-      <div className="bar">
+      <div
+        className="bar"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+        aria-label={`${name} bid ${pct}%`}
+      >
         <motion.div
           className="fill"
           initial={{ width: 0 }}
@@ -123,7 +154,7 @@ export function BidBar({ name, bid, max }: { name: string; bid: bigint; max: big
 }
 
 export function LogList({ entries }: { entries: AuditEntry[] }) {
-  if (entries.length === 0) return <p className="muted">no messages yet</p>;
+  if (entries.length === 0) return <p className="muted">No events in this round.</p>;
   return (
     <ul className="log">
       {entries.map((e, i) => (
@@ -139,7 +170,7 @@ export function LogList({ entries }: { entries: AuditEntry[] }) {
                   ? `${e.discountBps / 100}%`
                   : ""}
           </span>
-          <span className="log-ts">{e.consensusTimestamp?.split(".")[0] ?? ""}</span>
+          <span className="log-ts">{formatConsensusTime(e.consensusTimestamp)}</span>
         </li>
       ))}
     </ul>
